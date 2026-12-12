@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import CryptoKit
 
 /// Builds the course long image: certificate header + teaching reflection +
 /// personal display page + every PPT page. Encrypted into the shared vault.

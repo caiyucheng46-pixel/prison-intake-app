@@ -155,10 +155,12 @@ struct CourseManagementView: View {
                   Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key
               ),
               let img = UIImage(data: d) else { status = "长图解密失败"; return }
-        PHPhotoLibrary.requestAuthorization { granted in
+        PHPhotoLibrary.requestAuthorization { st in
             DispatchQueue.main.async {
-                if granted { UIImageWriteToSavedPhotosAlbum(img, nil, nil, nil); status = "已导出到相册" }
-                else { status = "相册权限未授权" }
+                if st == .authorized || st == .limited {
+                    UIImageWriteToSavedPhotosAlbum(img, nil, nil, nil)
+                    status = "已导出到相册"
+                } else { status = "相册权限未授权" }
             }
         }
     }
@@ -217,6 +219,19 @@ struct CourseExportSheet: View {
             }
             .navigationTitle("导出长图")
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { done() } } }
+        }
+    }
+}
+
+struct StatusRow: View {
+    let title: String
+    let ok: Bool
+    var body: some View {
+        HStack {
+            Image(systemName: ok ? "checkmark.circle.fill" : "circle")
+                .foregroundColor(ok ? Theme.success : Theme.text2)
+            Text(title).foregroundColor(Theme.text)
+            Spacer()
         }
     }
 }
