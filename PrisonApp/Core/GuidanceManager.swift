@@ -76,13 +76,18 @@ final class GuidanceManager: NSObject, ObservableObject, AVSpeechSynthesizerDele
     func speak(_ text: String) {
         guard !text.isEmpty else { return }
         pendingScript = []
+        sequenceToken += 1
         lastSpoken = text
         isSpeaking = true
-        liveSynthesizer.speak(makeUtterance(text))
+        let u = makeUtterance(text)
+        currentUtterance = u
+        liveSynthesizer.speak(u)
     }
 
     func stop() {
         sequenceToken += 1
+        pendingScript = []
+        currentUtterance = nil
         liveSynthesizer.stopSpeaking(at: .immediate)
         isSpeaking = false
     }
@@ -98,21 +103,24 @@ final class GuidanceManager: NSObject, ObservableObject, AVSpeechSynthesizerDele
         let script = lines.filter { !$0.isEmpty }
         guard !script.isEmpty else { return }
         isSpeaking = true
-        func step(_ i: Int) {
-            guard i < script.count, token == sequenceToken else { return }
-            let u = makeUtterance(script[i])
-            u.postUtteranceDelay = interval
-            liveSynthesizer.speak(u)
-            // Sequence progression handled by delegate below via pending queue.
-        }
         pendingScript = script
         pendingIndex = 0
-        step(0)
+        speakPending(interval: interval)
+    }
+
+    /// Speak the current pending line and remember which utterance belongs to
+    /// this sequence. Delegate callbacks from older utterances are ignored.
+    private func speakPending(interval: TimeInterval = 0.4) {
+        guard pendingIndex < pendingScript.count else { return }
+        let u = makeUtterance(pendingScript[pendingIndex])
+        u.postUtteranceDelay = interval
+        currentUtterance = u
+        liveSynthesizer.speak(u)
     }
 
     private var pendingScript: [String] = []
     private var pendingIndex = 0
-    private var sequenceDelegateSet = false
+    private var currentUtterance: AVSpeechUtterance?
 
 
     // MARK: - Speech delegate (sequence progression)
@@ -120,7 +128,10 @@ final class GuidanceManager: NSObject, ObservableObject, AVSpeechSynthesizerDele
         _ synthesizer: AVSpeechSynthesizer,
         didFinish utterance: AVSpeechUtterance
     ) {
-        guard !pendingScript.isEmpty, pendingIndex < pendingScript.count else {
+        // Ignore callbacks for utterances from a superseded sequence.
+        guard utterance === currentUtterance else { return }
+        currentUtterance = nil
+        guard pendingIndex < pendingScript.count else {
             isSpeaking = false
             return
         }
@@ -130,14 +141,15 @@ final class GuidanceManager: NSObject, ObservableObject, AVSpeechSynthesizerDele
             isSpeaking = false
             return
         }
-        let u = makeUtterance(pendingScript[pendingIndex])
-        synthesizer.speak(u)
+        speakPending()
     }
 
     func speechSynthesizer(
         _ synthesizer: AVSpeechSynthesizer,
         didCancel utterance: AVSpeechUtterance
     ) {
+        guard utterance === currentUtterance else { return }
+        currentUtterance = nil
         if pendingScript.isEmpty { isSpeaking = false }
     }
     // MARK: - Offline synthesis into a file

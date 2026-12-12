@@ -9,6 +9,7 @@ struct RulesView: View {
     @State private var checked = false
     @State private var scrolled = false
     @State private var speakingIndex = 0
+    @State private var didStartSpeaking = false
 
     var body: some View {
         ZStack {
@@ -36,16 +37,20 @@ struct RulesView: View {
             }
             .padding(.vertical)
         }
-        .onAppear { speakRules() }
+        .onAppear {
+            // SwiftUI may call onAppear repeatedly; start the script only once.
+            guard !didStartSpeaking else { return }
+            didStartSpeaking = true
+            speakRules()
+        }
     }
 
     /// Read every rule aloud, not just the first line. Queue each rule as a
     /// separate utterance so the speech engine never truncates long text.
     private func speakRules() {
         guard !lines.isEmpty else { return }
-        // Engine-driven serial playback: no external timers, no truncation and
-        // no interruption from unrelated speak() calls mid-sequence.
-        GuidanceManager.shared.speakSequence(["请完整阅读以下监狱管理规定"] + lines)
+        // The prompt is already on screen; speak each rule exactly once.
+        GuidanceManager.shared.speakSequence(lines)
     }
 }
 
@@ -61,6 +66,7 @@ struct TimedInstructionView: View {
     @StateObject private var capture = VideoCaptureSession()
     @State private var remaining = 0
     @State private var lineIndex = 0
+    @State private var didStart = false
 
     var body: some View {
         ZStack {
@@ -106,6 +112,8 @@ struct TimedInstructionView: View {
         }
         .onAppear {
             capture.configure(); capture.startPreview()
+            guard !didStart else { return }
+            didStart = true
             remaining = seconds
             speakCurrent()
             Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { t in
