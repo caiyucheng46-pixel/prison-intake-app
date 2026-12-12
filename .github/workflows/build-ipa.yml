@@ -16,11 +16,11 @@ jobs:
       - name: Build archive (unsigned / ad-hoc)
         run: |
           mkdir -p build
-          xcodebuild -project TijianApp.xcodeproj \
-            -scheme TijianApp \
+          xcodebuild -project PrisonApp.xcodeproj \
+            -scheme PrisonApp \
             -configuration Release \
             -derivedDataPath build/DerivedData \
-            -archivePath build/TijianApp.xcarchive \
+            -archivePath build/PrisonApp.xcarchive \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
@@ -30,14 +30,14 @@ jobs:
       - name: Export IPA
         run: |
           mkdir -p Payload
-          cp -R build/TijianApp.xcarchive/Products/Applications/TijianApp.app Payload/
-          zip -qry TijianApp-unsigned.ipa Payload
-          ls -lh TijianApp-unsigned.ipa
+          cp -R build/PrisonApp.xcarchive/Products/Applications/PrisonApp.app Payload/
+          zip -qry PrisonApp-unsigned.ipa Payload
+          ls -lh PrisonApp-unsigned.ipa
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TijianApp-IPA
-          path: TijianApp-unsigned.ipa
+          name: PrisonApp-IPA
+          path: PrisonApp-unsigned.ipa
           if-no-files-found: error
           retention-days: 30
