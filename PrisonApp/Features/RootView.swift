@@ -31,7 +31,6 @@ enum AppModule: String, CaseIterable, Identifiable {
         case .intake: return [Theme.accent, Theme.accent2]
         case .certificate: return [Theme.accent2, Theme.danger]
         case .management: return [Theme.success, Theme.accent]
-        case .course: return [Theme.accent, Theme.success]
         }
     }
     var needsExitAuth: Bool { self == .intake || self == .certificate }
