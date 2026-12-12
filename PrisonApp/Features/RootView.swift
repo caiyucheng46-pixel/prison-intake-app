@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 enum AppModule: String, CaseIterable, Identifiable {
-    case intake, certificate, management, course
+    case intake, certificate, management
     var id: String { rawValue }
 
     var title: String {
@@ -10,7 +10,6 @@ enum AppModule: String, CaseIterable, Identifiable {
         case .intake: return "服务端"
         case .certificate: return "入狱证明"
         case .management: return "管理端"
-        case .course: return "教学"
         }
     }
     var subtitle: String {
@@ -18,7 +17,6 @@ enum AppModule: String, CaseIterable, Identifiable {
         case .intake: return "入监流程 · 全程语音引导"
         case .certificate: return "查看与导出已签发的入狱证明"
         case .management: return "影像核验 · 证明签发 · 文档配置"
-        case .course: return "备课 · 上课 · 管理（青春期健康教育）"
         }
     }
     var icon: String {
@@ -26,7 +24,6 @@ enum AppModule: String, CaseIterable, Identifiable {
         case .intake: return "door.left.hand.open"
         case .certificate: return "doc.text.fill"
         case .management: return "building.2.fill"
-        case .course: return "book.closed.fill"
         }
     }
     var gradient: [Color] {
@@ -37,17 +34,57 @@ enum AppModule: String, CaseIterable, Identifiable {
         case .course: return [Theme.accent, Theme.success]
         }
     }
-    var needsExitAuth: Bool { self == .intake || self == .certificate || self == .course }
+    var needsExitAuth: Bool { self == .intake || self == .certificate }
+}
+
+
+/// Top-level apps shown as icons on the home desktop. Each opens its own
+/// module grid, mirroring a real app launcher.
+enum AppGroup: String, CaseIterable, Identifiable {
+    case prison, course
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .prison: return "监狱"
+        case .course: return "公开课"
+        }
+    }
+    var subtitle: String {
+        switch self {
+        case .prison: return "入监流程 · 证明 · 管理"
+        case .course: return "备课 · 上课 · 管理"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .prison: return "building.2.fill"
+        case .course: return "book.closed.fill"
+        }
+    }
+    var gradient: [Color] {
+        switch self {
+        case .prison: return [Theme.accent, Theme.accent2]
+        case .course: return [Theme.accent, Theme.success]
+        }
+    }
+    /// Modules shown inside this app. Course has its own dedicated home.
+    var modules: [AppModule] {
+        switch self {
+        case .prison: return [.intake, .certificate, .management]
+        case .course: return []
+        }
+    }
 }
 
 enum AppPhase {
-    case animation, entryGate, launcher, module
+    case animation, entryGate, launcher, appDesktop, module
 }
 
 struct RootView: View {
     @EnvironmentObject var auth: AuthManager
     @EnvironmentObject var albums: AlbumManager
     @State private var phase: AppPhase = .animation
+    @State private var activeGroup: AppGroup?
     @State private var active: AppModule?
     @State private var pendingExit: AppModule?
     @State private var showExitGate = false
@@ -61,17 +98,40 @@ struct RootView: View {
             case .entryGate:
                 AppEntryGateView { withAnimation { phase = .launcher } }
             case .launcher:
-                LauncherView(open: { module in active = module; phase = .module })
+                LauncherView(openGroup: { g in
+                    activeGroup = g
+                    if g == .course { phase = .module } else { phase = .appDesktop }
+                })
+            case .appDesktop:
+                if let g = activeGroup {
+                    AppDesktopView(group: g, open: { module in active = module; phase = .module }, onBack: {
+                        GuidanceManager.shared.stop(); activeGroup = nil; phase = .launcher
+                    })
+                }
             case .module:
                 if let module = active {
-                    ModuleContainer(module: module, onExit: { requestExit(module) })
-                        .environment(\.moduleExit) { requestExit(module) }
+                    Group {
+                        if activeGroup == .course {
+                            CourseHomeView()
+                                .environment(\.moduleExit) { leaveModule() }
+                        } else {
+                            ModuleContainer(module: module, onExit: { requestExit(module) })
+                                .environment(\.moduleExit) { requestExit(module) }
+                        }
+                    }
                 }
             }
         }
         .fullScreenCover(isPresented: $showExitGate) {
             ExitGateView(
-                onVerified: { GuidanceManager.shared.stop(); showExitGate = false; active = nil; phase = .launcher; pendingExit = nil },
+                onVerified: {
+                    GuidanceManager.shared.stop()
+                    showExitGate = false
+                    active = nil
+                    phase = (activeGroup == .course || activeGroup == nil) ? .launcher : .appDesktop
+                    if activeGroup == .course { activeGroup = nil }
+                    pendingExit = nil
+                },
                 onCancel: { showExitGate = false; pendingExit = nil }
             )
         }
@@ -79,6 +139,13 @@ struct RootView: View {
             GuidanceManager.shared.stop()
             if phase != .animation { phase = .entryGate }
         }
+    }
+
+    private func leaveModule() {
+        GuidanceManager.shared.stop()
+        active = nil
+        activeGroup = nil
+        phase = .launcher
     }
 
     private func requestExit(_ module: AppModule) {
@@ -94,10 +161,10 @@ struct RootView: View {
     }
 }
 
-// MARK: - Launcher (four independent entries)
+// MARK: - Home desktop: top-level apps (same level)
 
 struct LauncherView: View {
-    let open: (AppModule) -> Void
+    let openGroup: (AppGroup) -> Void
     @State private var guided = UIAccessibility.isGuidedAccessEnabled
 
     var body: some View {
@@ -107,21 +174,19 @@ struct LauncherView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("GSex").font(.largeTitle.bold()).foregroundColor(Theme.text)
-                        Text("请选择要进入的模块").font(.subheadline).foregroundColor(Theme.text2)
+                        Text("选择一个应用").font(.subheadline).foregroundColor(Theme.text2)
                     }
-                    .padding(.top, 24)
+                    .padding(.top, 30)
 
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)], spacing: 16) {
-                        ForEach(AppModule.allCases) { m in
-                            Button { open(m) } label: { ModuleCard(module: m) }
-                                .accessibilityLabel("进入\(m.title)")
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 20), GridItem(.flexible(), spacing: 20)], spacing: 20) {
+                        ForEach(AppGroup.allCases) { g in
+                            Button { openGroup(g) } label: { AppIconCard(group: g) }
+                                .accessibilityLabel("打开\(g.title)")
                         }
                     }
 
-
                     VStack(alignment: .leading, spacing: 8) {
                         Label("全部影像 AES-256-GCM 加密，仅存本机", systemImage: "lock.shield.fill")
-                        Label("入监检查与报告模块退出需验证密钥或生物识别", systemImage: "hand.raised.fill")
                         if guided { Label("引导式访问已开启", systemImage: "hand.tap.fill") }
                     }
                     .font(.caption).foregroundColor(Theme.text2)
@@ -129,11 +194,72 @@ struct LauncherView: View {
 
                     Spacer(minLength: 20)
                 }
-                .padding(20)
+                .padding(24)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.guidedAccessStatusDidChangeNotification)) { _ in
             guided = UIAccessibility.isGuidedAccessEnabled
+        }
+    }
+}
+
+struct AppIconCard: View {
+    let group: AppGroup
+    var body: some View {
+        VStack(spacing: 14) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 26)
+                    .fill(LinearGradient(colors: group.gradient, startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .frame(width: 92, height: 92)
+                    .shadow(color: group.gradient[0].opacity(0.35), radius: 18)
+                Image(systemName: group.icon).font(.system(size: 42, weight: .semibold)).foregroundColor(.white)
+            }
+            Text(group.title).font(.headline).foregroundColor(Theme.text)
+            Text(group.subtitle).font(.caption).foregroundColor(Theme.text2)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity, minHeight: 210)
+        .padding(16).background(Theme.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Theme.surface2, lineWidth: 1))
+    }
+}
+
+/// Inside an app: its own module grid (prison), like opening an app's home.
+struct AppDesktopView: View {
+    let group: AppGroup
+    let open: (AppModule) -> Void
+    let onBack: () -> Void
+
+    var body: some View {
+        ZStack {
+            Theme.bg.ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    HStack {
+                        Button(action: onBack) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "chevron.left")
+                                Text("桌面")
+                            }.foregroundColor(Theme.accent)
+                        }
+                        Spacer()
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(group.title).font(.largeTitle.bold()).foregroundColor(Theme.text)
+                        Text("请选择功能").font(.subheadline).foregroundColor(Theme.text2)
+                    }
+
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)], spacing: 16) {
+                        ForEach(group.modules) { m in
+                            Button { open(m) } label: { ModuleCard(module: m) }
+                                .accessibilityLabel("进入\(m.title)")
+                        }
+                    }
+                    Spacer(minLength: 20)
+                }
+                .padding(20)
+            }
         }
     }
 }
@@ -188,7 +314,6 @@ struct ModuleContainer: View {
             case .intake: IntakeCoordinatorView()
             case .management: DoctorHomeView()
             case .certificate: ReportBrowserView()
-            case .course: CourseHomeView()
             }
         }
     }
