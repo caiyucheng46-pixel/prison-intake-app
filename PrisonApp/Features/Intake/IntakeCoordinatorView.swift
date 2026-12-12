@@ -196,7 +196,7 @@ struct IntakeLandingView: View {
             VStack(spacing: 20) {
                 Spacer(minLength: 30)
                 Image(systemName: "building.2.fill").font(.system(size: 70)).foregroundColor(Theme.accent)
-                Text("监狱入监中心").font(.largeTitle.bold()).foregroundColor(Theme.text)
+                Text("GSex").font(.largeTitle.bold()).foregroundColor(Theme.text)
                 Text("入监登记与核验流程").font(.subheadline).foregroundColor(Theme.text2)
                 VStack(alignment: .leading, spacing: 10) {
                     Label("阅读监规 → 个人信息 → 脱衣与影像留存", systemImage: "checkmark.circle")

@@ -267,7 +267,7 @@ final class ReportRenderer {
 
             UIColor(white: 0.10, alpha: 1).setFill()
             ctx.fill(CGRect(x: 34, y: 34, width: w - 68, height: 210))
-            "第一监狱管理局".draw(at: CGPoint(x: 72, y: 60), withAttributes: [
+            "GSex".draw(at: CGPoint(x: 72, y: 60), withAttributes: [
                 .font: UIFont.systemFont(ofSize: 26, weight: .medium),
                 .foregroundColor: UIColor(white: 0.75, alpha: 1)
             ])

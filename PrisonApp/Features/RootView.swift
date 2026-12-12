@@ -102,7 +102,7 @@ struct LauncherView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("监狱入监中心").font(.largeTitle.bold()).foregroundColor(Theme.text)
+                        Text("GSex").font(.largeTitle.bold()).foregroundColor(Theme.text)
                         Text("请选择要进入的模块").font(.subheadline).foregroundColor(Theme.text2)
                     }
                     .padding(.top, 24)

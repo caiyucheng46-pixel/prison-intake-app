@@ -26,7 +26,7 @@ struct AppEntryGateView: View {
                         .foregroundStyle(LinearGradient(colors: [Theme.accent, Theme.accent2],
                                                         startPoint: .topLeading, endPoint: .bottomTrailing))
 
-                    Text("监狱入监中心").font(.title.bold()).foregroundColor(Theme.text)
+                    Text("GSex").font(.title.bold()).foregroundColor(Theme.text)
                     Text(isSetup ? "首次使用请设置进入密钥" : "请验证身份以进入")
                         .font(.subheadline).foregroundColor(Theme.text2)
 
@@ -59,7 +59,7 @@ struct AppEntryGateView: View {
                             Button {
                                 Task {
                                     do {
-                                        try await auth.authenticateBiometric(reason: "验证身份以进入监狱入监中心")
+                                        try await auth.authenticateBiometric(reason: "验证身份以进入GSex")
                                         onUnlocked()
                                     } catch {
                                         message = "生物识别未通过，请用密钥"

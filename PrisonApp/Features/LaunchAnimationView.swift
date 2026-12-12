@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Brand intro: "第一监狱入监管理中心",然后淡出进入验证/主界面。
+/// Brand intro: "GSex",然后淡出进入验证/主界面。
 /// Tappable to skip. Runs once per app launch.
 struct LaunchAnimationView: View {
     let onFinish: () -> Void
@@ -42,12 +42,12 @@ struct LaunchAnimationView: View {
                 }
 
                 VStack(spacing: 8) {
-                    Text("第一监狱管理局")
+                    Text("GSex")
                         .font(.system(size: 28, weight: .bold, design: .default))
                         .foregroundColor(.white)
                         .opacity(phase >= 2 ? 1 : 0)
                         .offset(y: phase >= 2 ? 0 : 12)
-                    Text("INTAKE MANAGEMENT SYSTEM  ·  v1.0")
+                    Text("PRIVATE SYSTEM  ·  v1.0")
                         .font(.system(size: 10, weight: .semibold, design: .monospaced))
                         .foregroundColor(.white.opacity(0.65))
                         .opacity(phase >= 3 ? 1 : 0)
