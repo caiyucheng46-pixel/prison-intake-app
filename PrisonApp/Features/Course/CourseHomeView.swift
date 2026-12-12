@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Course mini-app: three zones — preparation, lecture, management.
 struct CourseHomeView: View {
+    @Environment(\.moduleExit) private var exit
     @EnvironmentObject var albums: AlbumManager
     @StateObject private var course = CourseManager.shared
     @State private var showIntro = false
@@ -16,7 +17,16 @@ struct CourseHomeView: View {
             Theme.bg.ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Text("教学").font(.largeTitle.bold()).foregroundColor(Theme.text)
+                    HStack {
+                        Button(action: exit) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "chevron.left")
+                                Text("桌面")
+                            }.foregroundColor(Theme.accent)
+                        }
+                        Spacer()
+                    }
+                    Text("公开课").font(.largeTitle.bold()).foregroundColor(Theme.text)
                     Text("课题：《拥抱成年——青春期健康与自我认知》 · 授课 20 分钟")
                         .font(.subheadline).foregroundColor(Theme.text2)
 

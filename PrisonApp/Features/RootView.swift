@@ -108,16 +108,12 @@ struct RootView: View {
                     })
                 }
             case .module:
-                if let module = active {
-                    Group {
-                        if activeGroup == .course {
-                            CourseHomeView()
-                                .environment(\.moduleExit) { leaveModule() }
-                        } else {
-                            ModuleContainer(module: module, onExit: { requestExit(module) })
-                                .environment(\.moduleExit) { requestExit(module) }
-                        }
-                    }
+                if activeGroup == .course {
+                    CourseHomeView()
+                        .environment(\.moduleExit) { leaveModule() }
+                } else if let module = active {
+                    ModuleContainer(module: module, onExit: { requestExit(module) })
+                        .environment(\.moduleExit) { requestExit(module) }
                 }
             }
         }
