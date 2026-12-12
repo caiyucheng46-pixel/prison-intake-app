@@ -143,6 +143,11 @@ struct ExamReport: Codable, Identifiable {
     var entries: [ReportEntry]
     var longImageID: String?
     var shortImageIDs: [String]
+    /// Doctor-edited subject identity used on the certificate header. When
+    /// nil the renderer falls back to the subject's self-entered info.
+    var subjectInfo: PersonalInfo?
+    /// Doctor-curated nude verification photos printed in the report header.
+    var verificationPhotoIDs: [String] = []
 }
 
 // MARK: - Sync
