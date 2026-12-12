@@ -12,14 +12,17 @@
 		17749F6018325CF495C8F6E9 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E637D79386E5A2BAD6372A9 /* AuthManager.swift */; };
 		C77DD4939F7756E19129D87B /* BridgePort.swift in Sources */ = {isa = PBXBuildFile; fileRef = 894558EC928659CC80CF14FC /* BridgePort.swift */; };
 		89E727D829935F7FBF0593AB /* BundledConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 722EF8E6173E5B0FB02D06C0 /* BundledConfig.swift */; };
+		2BA05DA2D8BB5D0283D78DEE /* BundledDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = B92FA2B592505F05B2D7E2CC /* BundledDocuments.swift */; };
 		96BCE1D2DDF658158C53C3E1 /* CryptoManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EFF8B83CCF1529DA06D3998 /* CryptoManager.swift */; };
 		E0896817F1255844BA1BC144 /* DefaultConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E6827A3679C5A1DB05206D6 /* DefaultConfig.swift */; };
+		1E4E77E04807536F9C2B4ABB /* DefaultPrisonDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74FEB7EA23858A3ACD57C2D /* DefaultPrisonDocuments.swift */; };
 		2A7077A89F1F5248B4476F22 /* EncryptedResourceLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5B750E4E1125283B56C08BD /* EncryptedResourceLoader.swift */; };
 		E3389BD22884572BB535C86D /* GuidanceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29C1338BBFA85B27806B93B0 /* GuidanceManager.swift */; };
 		A19D6EFEAB92507A9720620C /* HealthPacketBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B936AD8B825470838C22CA /* HealthPacketBuilder.swift */; };
 		C737B1E16C995BB5A374A051 /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C0D0A3877B652BD9C0D4AB1 /* KeychainManager.swift */; };
 		CF2FB33E95185EEF8DBCF12E /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48673BD5E1BF5D77A373D79E /* Models.swift */; };
 		066B29281D3052FDBBA040B8 /* NetworkSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCAE9803E6EE53C094371E87 /* NetworkSync.swift */; };
+		AB4163C98CE05510BE583C97 /* PrisonDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = D73F64DA80CB5595A672E172 /* PrisonDocuments.swift */; };
 		C11C0E7324B2580E8B08C7BA /* ReportRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72A38F441E4257879BC213E8 /* ReportRenderer.swift */; };
 		FF73B12BF7915178A3C7B30C /* StorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E51F97F7527584EB7A96E34 /* StorageManager.swift */; };
 		D35A26254B7C59C88AE68CB6 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125BAB534538507E9F10FF4C /* Theme.swift */; };
@@ -31,6 +34,7 @@
 		A9E4A7FB508D56B6A65D551B /* ConfigEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7525AB5893657F881DB3878 /* ConfigEditorView.swift */; };
 		3AB0B064EDB35D14B18B1BB3 /* DoctorAlbumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F08D0103D67556DE83A5B067 /* DoctorAlbumView.swift */; };
 		A219DE8BE11D5D45ABEC523D /* DoctorHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A05C7DFB2A245890A36C61BF /* DoctorHomeView.swift */; };
+		247CAD221B345C94A061C9ED /* DocumentsEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EC38AA7D6E25BD3B4BD7A14 /* DocumentsEditorView.swift */; };
 		E5A91CA578CB54E5ACDE6CAA /* ReportEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2AFF15312FA5A9C81189405 /* ReportEditorView.swift */; };
 		90DC7C62EB2557009F5C68BB /* AwaitingDoctorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A55946468BEC51F2B44C2051 /* AwaitingDoctorView.swift */; };
 		6733CC5E44E755DBA169D7EF /* CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 776D520C8928514FB33C5240 /* CaptureView.swift */; };
@@ -54,6 +58,7 @@
 		4B2377EEFC8850CBA5C16376 /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 769A9239EC6359DC83BFBDA6 /* Info.plist */; };
 		5755978C2FFB5B6B8EEBB6D4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A128FD0FE53255DCB5639A17 /* Assets.xcassets */; };
 		8A1660CEC1D45E52A3463FAC /* doctor-config.json in Resources */ = {isa = PBXBuildFile; fileRef = E6386CA873D65F1E8E4ED28B /* doctor-config.json */; };
+		79BC10E9E9D054EBB1C75282 /* prison-documents.json in Resources */ = {isa = PBXBuildFile; fileRef = 0600D96FB9FD5B679D1FCEC5 /* prison-documents.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -62,14 +67,17 @@
 		5E637D79386E5A2BAD6372A9 /* AuthManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AuthManager.swift"; sourceTree = "<group>"; };
 		894558EC928659CC80CF14FC /* BridgePort.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BridgePort.swift"; sourceTree = "<group>"; };
 		722EF8E6173E5B0FB02D06C0 /* BundledConfig.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BundledConfig.swift"; sourceTree = "<group>"; };
+		B92FA2B592505F05B2D7E2CC /* BundledDocuments.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BundledDocuments.swift"; sourceTree = "<group>"; };
 		7EFF8B83CCF1529DA06D3998 /* CryptoManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CryptoManager.swift"; sourceTree = "<group>"; };
 		8E6827A3679C5A1DB05206D6 /* DefaultConfig.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DefaultConfig.swift"; sourceTree = "<group>"; };
+		F74FEB7EA23858A3ACD57C2D /* DefaultPrisonDocuments.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DefaultPrisonDocuments.swift"; sourceTree = "<group>"; };
 		E5B750E4E1125283B56C08BD /* EncryptedResourceLoader.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EncryptedResourceLoader.swift"; sourceTree = "<group>"; };
 		29C1338BBFA85B27806B93B0 /* GuidanceManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GuidanceManager.swift"; sourceTree = "<group>"; };
 		60B936AD8B825470838C22CA /* HealthPacketBuilder.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthPacketBuilder.swift"; sourceTree = "<group>"; };
 		6C0D0A3877B652BD9C0D4AB1 /* KeychainManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeychainManager.swift"; sourceTree = "<group>"; };
 		48673BD5E1BF5D77A373D79E /* Models.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models.swift"; sourceTree = "<group>"; };
 		BCAE9803E6EE53C094371E87 /* NetworkSync.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NetworkSync.swift"; sourceTree = "<group>"; };
+		D73F64DA80CB5595A672E172 /* PrisonDocuments.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PrisonDocuments.swift"; sourceTree = "<group>"; };
 		72A38F441E4257879BC213E8 /* ReportRenderer.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReportRenderer.swift"; sourceTree = "<group>"; };
 		0E51F97F7527584EB7A96E34 /* StorageManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StorageManager.swift"; sourceTree = "<group>"; };
 		125BAB534538507E9F10FF4C /* Theme.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Theme.swift"; sourceTree = "<group>"; };
@@ -81,6 +89,7 @@
 		D7525AB5893657F881DB3878 /* ConfigEditorView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ConfigEditorView.swift"; sourceTree = "<group>"; };
 		F08D0103D67556DE83A5B067 /* DoctorAlbumView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DoctorAlbumView.swift"; sourceTree = "<group>"; };
 		A05C7DFB2A245890A36C61BF /* DoctorHomeView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DoctorHomeView.swift"; sourceTree = "<group>"; };
+		6EC38AA7D6E25BD3B4BD7A14 /* DocumentsEditorView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DocumentsEditorView.swift"; sourceTree = "<group>"; };
 		C2AFF15312FA5A9C81189405 /* ReportEditorView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReportEditorView.swift"; sourceTree = "<group>"; };
 		A55946468BEC51F2B44C2051 /* AwaitingDoctorView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AwaitingDoctorView.swift"; sourceTree = "<group>"; };
 		776D520C8928514FB33C5240 /* CaptureView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CaptureView.swift"; sourceTree = "<group>"; };
@@ -106,6 +115,7 @@
 		FF12D99E876A5BA2B69B4345 /* PrisonApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PrisonApp.entitlements; sourceTree = "<group>"; };
 		A128FD0FE53255DCB5639A17 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E6386CA873D65F1E8E4ED28B /* doctor-config.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = doctor-config.json; sourceTree = "<group>"; };
+		0600D96FB9FD5B679D1FCEC5 /* prison-documents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = prison-documents.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -141,6 +151,7 @@
 				769A9239EC6359DC83BFBDA6 /* Info.plist */,
 				A128FD0FE53255DCB5639A17 /* Assets.xcassets */,
 				E6386CA873D65F1E8E4ED28B /* doctor-config.json */,
+				0600D96FB9FD5B679D1FCEC5 /* prison-documents.json */,
 				FF12D99E876A5BA2B69B4345 /* PrisonApp.entitlements */,
 				7437365259AB598996CC259E /* Core */,
 				FAED1EE02D1D5550A761738C /* Features */,
@@ -156,14 +167,17 @@
 				5E637D79386E5A2BAD6372A9 /* AuthManager.swift */,
 				894558EC928659CC80CF14FC /* BridgePort.swift */,
 				722EF8E6173E5B0FB02D06C0 /* BundledConfig.swift */,
+				B92FA2B592505F05B2D7E2CC /* BundledDocuments.swift */,
 				7EFF8B83CCF1529DA06D3998 /* CryptoManager.swift */,
 				8E6827A3679C5A1DB05206D6 /* DefaultConfig.swift */,
+				F74FEB7EA23858A3ACD57C2D /* DefaultPrisonDocuments.swift */,
 				E5B750E4E1125283B56C08BD /* EncryptedResourceLoader.swift */,
 				29C1338BBFA85B27806B93B0 /* GuidanceManager.swift */,
 				60B936AD8B825470838C22CA /* HealthPacketBuilder.swift */,
 				6C0D0A3877B652BD9C0D4AB1 /* KeychainManager.swift */,
 				48673BD5E1BF5D77A373D79E /* Models.swift */,
 				BCAE9803E6EE53C094371E87 /* NetworkSync.swift */,
+				D73F64DA80CB5595A672E172 /* PrisonDocuments.swift */,
 				72A38F441E4257879BC213E8 /* ReportRenderer.swift */,
 				0E51F97F7527584EB7A96E34 /* StorageManager.swift */,
 				125BAB534538507E9F10FF4C /* Theme.swift */,
@@ -216,6 +230,7 @@
 				D7525AB5893657F881DB3878 /* ConfigEditorView.swift */,
 				F08D0103D67556DE83A5B067 /* DoctorAlbumView.swift */,
 				A05C7DFB2A245890A36C61BF /* DoctorHomeView.swift */,
+				6EC38AA7D6E25BD3B4BD7A14 /* DocumentsEditorView.swift */,
 				C2AFF15312FA5A9C81189405 /* ReportEditorView.swift */,
 			);
 			path = Doctor;
@@ -298,6 +313,7 @@
 			files = (
 				5755978C2FFB5B6B8EEBB6D4 /* Assets.xcassets in Resources */,
 				8A1660CEC1D45E52A3463FAC /* doctor-config.json in Resources */,
+				79BC10E9E9D054EBB1C75282 /* prison-documents.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -313,14 +329,17 @@
 				17749F6018325CF495C8F6E9 /* in Sources */,
 				C77DD4939F7756E19129D87B /* in Sources */,
 				89E727D829935F7FBF0593AB /* in Sources */,
+				2BA05DA2D8BB5D0283D78DEE /* in Sources */,
 				96BCE1D2DDF658158C53C3E1 /* in Sources */,
 				E0896817F1255844BA1BC144 /* in Sources */,
+				1E4E77E04807536F9C2B4ABB /* in Sources */,
 				2A7077A89F1F5248B4476F22 /* in Sources */,
 				E3389BD22884572BB535C86D /* in Sources */,
 				A19D6EFEAB92507A9720620C /* in Sources */,
 				C737B1E16C995BB5A374A051 /* in Sources */,
 				CF2FB33E95185EEF8DBCF12E /* in Sources */,
 				066B29281D3052FDBBA040B8 /* in Sources */,
+				AB4163C98CE05510BE583C97 /* in Sources */,
 				C11C0E7324B2580E8B08C7BA /* in Sources */,
 				FF73B12BF7915178A3C7B30C /* in Sources */,
 				D35A26254B7C59C88AE68CB6 /* in Sources */,
@@ -332,6 +351,7 @@
 				A9E4A7FB508D56B6A65D551B /* in Sources */,
 				3AB0B064EDB35D14B18B1BB3 /* in Sources */,
 				A219DE8BE11D5D45ABEC523D /* in Sources */,
+				247CAD221B345C94A061C9ED /* in Sources */,
 				E5A91CA578CB54E5ACDE6CAA /* in Sources */,
 				90DC7C62EB2557009F5C68BB /* in Sources */,
 				6733CC5E44E755DBA169D7EF /* in Sources */,

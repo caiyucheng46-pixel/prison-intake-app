@@ -5,6 +5,7 @@ struct DoctorHomeView: View {
     @EnvironmentObject var sync: NetworkSync
     @State private var search = ""
     @State private var showConfig = false
+    @State private var showDocuments = false
 
     private var filtered: [ExamAlbum] {
         albums.albums.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
@@ -18,8 +19,13 @@ struct DoctorHomeView: View {
                     HStack {
                         Text("医生工作站").font(.largeTitle.bold()).foregroundColor(Theme.text)
                         Spacer()
-                        Button { showConfig = true } label: {
-                            Image(systemName: "gearshape").font(.title2).foregroundColor(Theme.text)
+                        HStack(spacing: 14) {
+                            Button { showDocuments = true } label: {
+                                Image(systemName: "doc.text.magnifyingglass").font(.title2).foregroundColor(Theme.accent)
+                            }
+                            Button { showConfig = true } label: {
+                                Image(systemName: "gearshape").font(.title2).foregroundColor(Theme.text)
+                            }
                         }
                     }
                     .padding(.horizontal, 20).padding(.top, 12)
@@ -64,6 +70,7 @@ struct DoctorHomeView: View {
                 }
             }
             .sheet(isPresented: $showConfig) { ConfigEditorView() }
+            .sheet(isPresented: $showDocuments) { DocumentsEditorView() }
         }
     }
 }

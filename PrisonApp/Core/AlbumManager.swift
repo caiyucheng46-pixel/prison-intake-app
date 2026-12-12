@@ -11,11 +11,13 @@ final class AlbumManager: ObservableObject {
     @Published var sessions: [String: ExamSession] = [:]
     @Published var reports: [String: ExamReport] = [:]
     @Published var config: SystemConfig = .default
+    @Published var documents: PrisonDocuments = .default
 
     private let albumsName = "albums"
     private let sessionsName = "sessions"
     private let reportsName = "reports"
     private let configName = "config"
+    private let documentsName = "prison-documents"
 
     private init() { reload() }
 
@@ -30,6 +32,9 @@ final class AlbumManager: ObservableObject {
         } else {
             config = BundledConfig.load ?? .default
         }
+        documents = (try? storage.loadCodable(PrisonDocuments.self, name: documentsName))
+            ?? BundledDocuments.load
+            ?? .default
 
         for album in albums {
             for sid in album.sessionIDs {
@@ -180,6 +185,12 @@ final class AlbumManager: ObservableObject {
         NotificationCenter.default.post(name: .configChanged, object: nil)
     }
 
+    func saveDocuments(_ docs: PrisonDocuments) {
+        self.documents = docs
+        try? storage.saveCodable(docs, as: documentsName)
+        NotificationCenter.default.post(name: .documentsChanged, object: nil)
+    }
+
     // MARK: - Persistence
 
     private func persist() {
@@ -198,5 +209,6 @@ final class AlbumManager: ObservableObject {
 extension Notification.Name {
     static let albumDeleted = Notification.Name("albumDeleted")
     static let configChanged = Notification.Name("configChanged")
+    static let documentsChanged = Notification.Name("documentsChanged")
     static let examCancelled = Notification.Name("examCancelled")
 }

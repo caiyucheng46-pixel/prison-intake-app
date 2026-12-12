@@ -50,6 +50,8 @@ ENT_REF = uid("file.entitlements")
 ASSETS_REF = uid("file.assets")
 DOCCFG_REF = uid("file.doctorconfig")
 DOCCFG_BUILD = uid("build.doctorconfig")
+DOCREF = uid("file.prisondocs")
+DOCBUILD = uid("build.prisondocs")
 ASSETS_BUILD = uid("build.assets")
 
 def group_children_for(folder_rel):
@@ -95,6 +97,7 @@ pbx = f'''// !$*UTF8*$!
 \t\t{uid("build:Info.plist")} /* Info.plist in Resources */ = {{isa = PBXBuildFile; fileRef = {INFO_REF} /* Info.plist */; }};
 \t\t{ASSETS_BUILD} /* Assets.xcassets in Resources */ = {{isa = PBXBuildFile; fileRef = {ASSETS_REF} /* Assets.xcassets */; }};
 \t\t{DOCCFG_BUILD} /* doctor-config.json in Resources */ = {{isa = PBXBuildFile; fileRef = {DOCCFG_REF} /* doctor-config.json */; }};
+\t\t{DOCBUILD} /* prison-documents.json in Resources */ = {{isa = PBXBuildFile; fileRef = {DOCREF} /* prison-documents.json */; }};
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -104,6 +107,7 @@ pbx = f'''// !$*UTF8*$!
 \t\t{ENT_REF} /* PrisonApp.entitlements */ = {{isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PrisonApp.entitlements; sourceTree = "<group>"; }};
 \t\t{ASSETS_REF} /* Assets.xcassets */ = {{isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; }};
 \t\t{DOCCFG_REF} /* doctor-config.json */ = {{isa = PBXFileReference; lastKnownFileType = text.json; path = doctor-config.json; sourceTree = "<group>"; }};
+\t\t{DOCREF} /* prison-documents.json */ = {{isa = PBXFileReference; lastKnownFileType = text.json; path = prison-documents.json; sourceTree = "<group>"; }};
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -139,6 +143,7 @@ pbx = f'''// !$*UTF8*$!
 \t\t\t\t{INFO_REF} /* Info.plist */,
 \t\t\t\t{ASSETS_REF} /* Assets.xcassets */,
 \t\t\t\t{DOCCFG_REF} /* doctor-config.json */,
+\t\t\t\t{DOCREF} /* prison-documents.json */,
 \t\t\t\t{ENT_REF} /* PrisonApp.entitlements */,
 \t\t\t\t{CORE_GROUP} /* Core */,
 \t\t\t\t{FEAT_GROUP} /* Features */,
@@ -259,6 +264,7 @@ pbx = f'''// !$*UTF8*$!
 \t\t\tfiles = (
 \t\t\t\t{ASSETS_BUILD} /* Assets.xcassets in Resources */,
 \t\t\t\t{DOCCFG_BUILD} /* doctor-config.json in Resources */,
+\t\t\t\t{DOCBUILD} /* prison-documents.json in Resources */,
 \t\t\t);
 \t\t\trunOnlyForDeploymentPostprocessing = 0;
 \t\t}};
