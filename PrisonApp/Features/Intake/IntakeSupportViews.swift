@@ -8,6 +8,7 @@ struct RulesView: View {
     let onNext: () -> Void
     @State private var checked = false
     @State private var scrolled = false
+    @State private var speakingIndex = 0
 
     var body: some View {
         ZStack {
@@ -35,7 +36,23 @@ struct RulesView: View {
             }
             .padding(.vertical)
         }
-        .onAppear { if let first = lines.first { GuidanceManager.shared.speak("请阅读监规。\(first)") } }
+        .onAppear { speakRules() }
+    }
+
+    /// Read every rule aloud, not just the first line. Queue each rule as a
+    /// separate utterance so the speech engine never truncates long text.
+    private func speakRules() {
+        guard !lines.isEmpty else { return }
+        GuidanceManager.shared.speak("请完整阅读以下监狱管理规定")
+        var script = lines
+        func next() {
+            guard !script.isEmpty else { return }
+            let line = script.removeFirst()
+            DispatchQueue.main.async { speakingIndex += 1 }
+            GuidanceManager.shared.speak(line)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 6) { next() }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { next() }
     }
 }
 

@@ -7,6 +7,34 @@ enum IntakeStage: Int, CaseIterable {
     case rules = 0, personal, undress, clothesPrep, clothesShoot, nudePrep,
          nudeShoot, exam, storage, defense, complete
 
+    /// Persisted in ExamStatus so an interrupted intake can resume.
+    var status: ExamStatus {
+        switch self {
+        case .rules: return .itemSelection
+        case .personal: return .personalInfo
+        case .undress, .clothesPrep: return .dressing
+        case .clothesShoot, .nudePrep, .nudeShoot: return .undressing
+        case .exam: return .inProgress
+        case .storage: return .waiting
+        case .defense: return .awaitingDoctor
+        case .complete: return .completed
+        }
+    }
+
+    init(status: ExamStatus) {
+        switch status {
+        case .itemSelection: self = .rules
+        case .personalInfo: self = .personal
+        case .dressing: self = .undress
+        case .undressing: self = .clothesShoot
+        case .inProgress: self = .exam
+        case .waiting: self = .storage
+        case .awaitingDoctor: self = .defense
+        case .completed, .cancelled: self = .complete
+        default: self = .rules
+        }
+    }
+
     var title: String {
         switch self {
         case .rules: return "监规阅读"
@@ -36,6 +64,7 @@ struct IntakeCoordinatorView: View {
     @State private var inventory: [String: Bool] = [:]
     @State private var assetIDs: [String] = []
     @State private var showLanding = true
+    @State private var unfinished: ExamSession?
 
     private var docs: PrisonDocuments { albums.documents }
 
@@ -43,7 +72,8 @@ struct IntakeCoordinatorView: View {
         ZStack {
             Theme.bg.ignoresSafeArea()
             if showLanding {
-                IntakeLandingView(start: start)
+                IntakeLandingView(start: start, resume: resume, unfinished: unfinished)
+                    .onAppear { refreshUnfinished() }
             } else {
                 VStack(spacing: 0) {
                     progressBar
@@ -123,7 +153,28 @@ struct IntakeCoordinatorView: View {
 
     private func advance(_ next: IntakeStage) {
         withAnimation { stage = next }
+        if let s = session {
+            var u = s; u.status = next.status
+            albums.updateSession(u); session = u
+        }
         GuidanceManager.shared.speak(next.title)
+    }
+
+    private func refreshUnfinished() {
+        unfinished = albums.sessions.values
+            .filter { $0.status != .completed && $0.status != .cancelled }
+            .sorted { $0.startTime > $1.startTime }
+            .first
+    }
+
+    private func resume() {
+        guard let u = unfinished else { return }
+        session = u
+        stage = IntakeStage(status: u.status)
+        personalInfo = u.personalInfo ?? personalInfo
+        if let fid = u.personalInfo?.facePhotoID { faceTaken = !fid.isEmpty }
+        showLanding = false
+        GuidanceManager.shared.speak("继续未完成的入监程序：\(stage.title)")
     }
 
     private func start() {
@@ -137,6 +188,8 @@ struct IntakeCoordinatorView: View {
 
 struct IntakeLandingView: View {
     let start: () -> Void
+    let resume: () -> Void
+    let unfinished: ExamSession?
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
@@ -152,7 +205,16 @@ struct IntakeLandingView: View {
                 .font(.footnote).foregroundColor(Theme.text2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding().cardBackground()
-                Button(action: start) { Text("开始入监程序").primaryButton() }
+                if let u = unfinished {
+                    VStack(spacing: 8) {
+                        Text("存在未完成的入监程序").font(.subheadline.bold()).foregroundColor(Theme.accent)
+                        Text("开始于 \(u.startTime.formatted()) · 当前环节：\(IntakeStage(status: u.status).title)")
+                            .font(.caption).foregroundColor(Theme.text2)
+                        Button(action: resume) { Text("继续未完成的入监").primaryButton() }
+                    }
+                    .padding().cardBackground()
+                }
+                Button(action: start) { Text("开始新的入监程序").primaryButton() }
                 Spacer(minLength: 30)
             }.padding(28)
         }
