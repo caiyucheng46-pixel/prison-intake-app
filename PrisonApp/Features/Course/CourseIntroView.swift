@@ -17,7 +17,9 @@ struct CourseIntroView: View {
     @State private var nudeID: String?
     @State private var shootKind: ShootKind?
 
-    enum ShootKind: String { case face, clothed, nude }
+    enum ShootKind: String, Identifiable { case face, clothed, nude
+        var id: String { rawValue }
+    }
 
     private var albumID: String { course.session?.albumID ?? "" }
 

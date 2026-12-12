@@ -338,7 +338,7 @@ final class VideoPipeline {
             parent.addSublayer(textLayer)
         }
         vc.animationTool = AVVideoCompositionCoreAnimationTool(
-            postProcessingInFrameLayer: parent, videoLayer: layerInstruction
+            additionalAnimationLayer: parent
         )
 
         guard let exporter = AVAssetExportSession(
