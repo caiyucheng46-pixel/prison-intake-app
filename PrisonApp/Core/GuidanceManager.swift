@@ -6,7 +6,7 @@ import Combine
 /// recorded video, so the guidance is audible on playback even offline.
 /// Offline synthesis uses AVSpeechSynthesizer.write(_:toBufferCallback:),
 /// capturing PCM buffers into a WAV file via AVAudioFile.
-final class GuidanceManager: ObservableObject, AVSpeechSynthesizerDelegate {
+final class GuidanceManager: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
 
     static let shared = GuidanceManager()
     private let liveSynthesizer = AVSpeechSynthesizer()
@@ -18,6 +18,7 @@ final class GuidanceManager: ObservableObject, AVSpeechSynthesizerDelegate {
     private var voiceIdentifier: String?
 
     private init() {
+        super.init()
         voiceIdentifier = UserDefaults.standard.string(forKey: "guidance.voice")
         liveSynthesizer.delegate = self
         configureAudioSession()
