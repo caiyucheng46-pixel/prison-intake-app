@@ -49,23 +49,23 @@ final class StorageManager {
             var attributes: [FileAttributeKey: Any] = [
                 .protectionKey: FileProtectionType.completeUnlessOpen
             ]
-            // Never let this tree reach iCloud / iTunes backup.
-            attributes[.isExcludedFromBackupKey] = true
             try? fm.setAttributes(attributes, ofItemAtPath: url.path)
+            // Never let this tree reach iCloud / iTunes backup.
+            var mutable = url
             var res = URLResourceValues()
             res.isExcludedFromBackup = true
-            try? url.setResourceValues(res)
+            try? mutable.setResourceValues(res)
         }
     }
 
     /// Applies backup exclusion + file protection to every file we write.
     func protect(_ url: URL) {
+        var mutable = url
         var res = URLResourceValues()
         res.isExcludedFromBackup = true
-        try? url.setResourceValues(res)
+        try? mutable.setResourceValues(res)
         try? fm.setAttributes([
-            .protectionKey: FileProtectionType.completeUnlessOpen,
-            .isExcludedFromBackupKey: true
+            .protectionKey: FileProtectionType.completeUnlessOpen
         ], ofItemAtPath: url.path)
     }
 

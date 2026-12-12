@@ -258,12 +258,12 @@ final class CryptoManager {
     /// Mark every file we create as excluded from iCloud/iTunes backup and
     /// protected at rest (readable only while the device is unlocked).
     private func protectFile(_ url: URL) {
+        var mutable = url
         var res = URLResourceValues()
         res.isExcludedFromBackup = true
-        try? url.setResourceValues(res)
+        try? mutable.setResourceValues(res)
         try? FileManager.default.setAttributes([
-            .protectionKey: FileProtectionType.completeUnlessOpen,
-            .isExcludedFromBackupKey: true
+            .protectionKey: FileProtectionType.completeUnlessOpen
         ], ofItemAtPath: url.path)
     }
 
