@@ -116,7 +116,7 @@ struct DefenseView: View {
             do {
                 let asset = try await VideoPipeline.shared.finalize(
                     rawURLs: [url], albumID: albumID, checkItemID: "defense",
-                    captions: lines + prompts, audioURL: tts, duration: nil
+                    captions: lines + prompts, audioURL: tts, duration: 0
                 )
                 albums.commitAsset(asset)
                 await MainActor.run { onDone([asset.id]) }
