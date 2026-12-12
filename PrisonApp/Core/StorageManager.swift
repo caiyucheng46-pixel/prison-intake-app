@@ -102,6 +102,8 @@ final class StorageManager {
         return try decoder.decode(type, from: plain)
     }
 
+    func indexURLForDelete(_ name: String) -> URL { indexURL(name) }
+
     func deleteIndex(_ name: String) {
         try? fm.removeItem(at: indexURL(name))
     }

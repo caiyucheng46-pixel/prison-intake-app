@@ -243,6 +243,119 @@ final class VideoPipeline {
         return asset
     }
 
+    /// Finalize a video with per-line timed captions and voice placed on the
+    /// audio track at each line's timestamp. The original recording audio is
+    /// preserved underneath; mixing is additive.
+    func finalizeTimed(
+        rawURL: URL,
+        albumID: String,
+        checkItemID: String?,
+        lines: [TimedLine],
+        audioByLine: [String: URL],
+        duration: TimeInterval
+    ) async throws -> MediaAsset {
+        let assetID = UUID().uuidString
+        let plainURL = storage.tempURL(for: "finaltimed-\(assetID).mp4")
+        try await composeTimed(rawURL: rawURL, lines: lines, audioByLine: audioByLine, to: plainURL)
+        guard let key = try crypto.albumKey(for: albumID) else { throw PipelineError.compositionFailed }
+        let encName = "media-\(assetID).enc"
+        try crypto.encryptFile(at: plainURL, to: storage.mediaURL(for: encName), key: key)
+        crypto.secureWipe(plainURL)
+        let asset = MediaAsset(
+            id: assetID, albumID: albumID, kind: .video,
+            encryptedFileName: encName, thumbFileName: nil,
+            duration: duration, createdAt: Date(), checkItemID: checkItemID,
+            stepIndex: 0, segmentIndex: 0, caption: lines.first?.text
+        )
+        try storage.saveCodable(asset, as: "asset.\(assetID)", albumID: albumID)
+        for (_, u) in audioByLine { try? FileManager.default.removeItem(at: u) }
+        crypto.secureWipe(rawURL)
+        return asset
+    }
+
+    private func composeTimed(
+        rawURL: URL, lines: [TimedLine], audioByLine: [String: URL], to output: URL
+    ) async throws {
+        let source = AVAsset(url: rawURL)
+        guard let videoTrack = source.tracks(withMediaType: .video).first else { throw PipelineError.noVideoTrack }
+        let composition = AVMutableComposition()
+        guard let compVideo = composition.addMutableTrack(
+            withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid
+        ) else { throw PipelineError.compositionFailed }
+        let range = CMTimeRange(start: .zero, duration: videoTrack.timeRange.duration)
+        try compVideo.insertTimeRange(range, of: videoTrack, at: .zero)
+
+        if let track = source.tracks(withMediaType: .audio).first,
+           let compAudio = composition.addMutableTrack(
+               withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid
+           ) {
+            try? compAudio.insertTimeRange(range, of: track, at: .zero)
+        }
+        for line in lines where line.voiceEnabled, let au = audioByLine[line.id],
+              let a = try? AVAsset(url: au), let t = a.tracks(withMediaType: .audio).first,
+              let compAudio = composition.addMutableTrack(
+                  withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid
+              ) {
+            let at = CMTime(seconds: line.atSeconds, preferredTimescale: 600)
+            try? compAudio.insertTimeRange(
+                CMTimeRange(start: .zero, duration: t.timeRange.duration), of: t, at: at
+            )
+        }
+
+        let vc = AVMutableVideoComposition()
+        vc.frameDuration = CMTime(value: 1, timescale: 30)
+        vc.renderSize = videoTrack.naturalSize
+        let pass = AVMutableVideoCompositionInstruction()
+        pass.timeRange = range
+        let layerInstruction = AVMutableVideoCompositionLayerInstruction(assetTrack: compVideo)
+        pass.layerInstructions = [layerInstruction]
+        vc.instructions = [pass]
+
+        // Burn each timed subtitle into a text layer over the video.
+        let parent = CALayer()
+        parent.frame = CGRect(origin: .zero, size: vc.renderSize)
+        for line in lines where !line.text.isEmpty {
+            let textLayer = CATextLayer()
+            textLayer.string = line.text
+            textLayer.fontSize = 52
+            textLayer.alignmentMode = .center
+            textLayer.foregroundColor = UIColor.white.cgColor
+            textLayer.backgroundColor = UIColor.black.withAlphaComponent(0.45).cgColor
+            textLayer.frame = CGRect(x: 60, y: vc.renderSize.height - 180, width: vc.renderSize.width - 120, height: 90)
+            textLayer.opacity = 0
+            let begin = CMTime(seconds: line.atSeconds, preferredTimescale: 600)
+            let end = CMTime(seconds: line.atSeconds + 4, preferredTimescale: 600)
+            let anim = CAKeyframeAnimation(keyPath: "opacity")
+            anim.values = [0, 1, 1, 0]
+            anim.keyTimes = [0, 0.05, 0.9, 1]
+            anim.duration = (end - begin).seconds
+            anim.beginTime = begin.seconds
+            anim.fillMode = .both
+            anim.isRemovedOnCompletion = false
+            textLayer.add(anim, forKey: "opacity")
+            parent.addSublayer(textLayer)
+        }
+        vc.animationTool = AVVideoCompositionCoreAnimationTool(
+            postProcessingInFrameLayer: parent, videoLayer: layerInstruction
+        )
+
+        guard let exporter = AVAssetExportSession(
+            asset: composition, presetName: AVAssetExportPresetHighestQuality
+        ) else { throw PipelineError.compositionFailed }
+        exporter.videoComposition = vc
+        exporter.outputURL = output
+        exporter.outputFileType = .mp4
+        exporter.shouldOptimizeForNetworkUse = false
+        let done = DispatchSemaphore(value: 0)
+        var exportError: Error?
+        exporter.exportAsynchronously {
+            exportError = exporter.error
+            done.signal()
+        }
+        done.wait()
+        if let e = exportError { throw e }
+    }
+
     private func compose(
         rawURLs: [URL], captions: [String], audioURL: URL?, to output: URL
     ) async throws {

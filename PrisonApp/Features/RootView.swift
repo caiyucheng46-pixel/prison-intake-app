@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 enum AppModule: String, CaseIterable, Identifiable {
-    case intake, certificate, management
+    case intake, certificate, management, course
     var id: String { rawValue }
 
     var title: String {
@@ -10,6 +10,7 @@ enum AppModule: String, CaseIterable, Identifiable {
         case .intake: return "服务端"
         case .certificate: return "入狱证明"
         case .management: return "管理端"
+        case .course: return "教学"
         }
     }
     var subtitle: String {
@@ -17,6 +18,7 @@ enum AppModule: String, CaseIterable, Identifiable {
         case .intake: return "入监流程 · 全程语音引导"
         case .certificate: return "查看与导出已签发的入狱证明"
         case .management: return "影像核验 · 证明签发 · 文档配置"
+        case .course: return "备课 · 上课 · 管理（青春期健康教育）"
         }
     }
     var icon: String {
@@ -24,6 +26,7 @@ enum AppModule: String, CaseIterable, Identifiable {
         case .intake: return "door.left.hand.open"
         case .certificate: return "doc.text.fill"
         case .management: return "building.2.fill"
+        case .course: return "book.closed.fill"
         }
     }
     var gradient: [Color] {
@@ -31,9 +34,10 @@ enum AppModule: String, CaseIterable, Identifiable {
         case .intake: return [Theme.accent, Theme.accent2]
         case .certificate: return [Theme.accent2, Theme.danger]
         case .management: return [Theme.success, Theme.accent]
+        case .course: return [Theme.accent, Theme.success]
         }
     }
-    var needsExitAuth: Bool { self == .intake || self == .certificate }
+    var needsExitAuth: Bool { self == .intake || self == .certificate || self == .course }
 }
 
 enum AppPhase {
@@ -184,6 +188,7 @@ struct ModuleContainer: View {
             case .intake: IntakeCoordinatorView()
             case .management: DoctorHomeView()
             case .certificate: ReportBrowserView()
+            case .course: CourseHomeView()
             }
         }
     }
