@@ -14,7 +14,7 @@ struct CourseLectureView: View {
     @State private var showExitGate = false
     @State private var timer: Timer?
 
-    enum Phase { case uniform, undress, lecturing, finished }
+    enum Phase { case uniform, undress, presentation, lecturing, finished }
 
     private var slides: [CourseSlide] { course.session?.slides ?? [] }
     private var lectureInProgress: Bool { phase == .lecturing }
@@ -46,9 +46,11 @@ struct CourseLectureView: View {
                 case .undress:
                     LecturePrepView(
                         title: "脱去全套校服",
-                        detail: "请脱去全部衣物，准备开始 20 分钟授课。全程不录制视频。",
-                        button: "准备完成，开始授课"
-                    ) { startLecture() }
+                        detail: "请脱去全部衣物，随后进行 5 分钟个人展示。全程不录制视频。",
+                        button: "准备完成，开始个人展示"
+                    ) { startPresentation() }
+                case .presentation:
+                    presentationView
                 case .lecturing, .finished:
                     if page < slides.count { slideView(slides[page]) }
                     else { finishedView }
@@ -65,7 +67,15 @@ struct CourseLectureView: View {
             }, onCancel: { showExitGate = false })
         }
         .onAppear {
-            if let s = course.session, s.lectureElapsed > 0 { remaining = max(0, 20 * 60 - s.lectureElapsed) }
+            if let s = course.session {
+                if s.presentationDone == false, s.presentationElapsed > 0 {
+                    phase = .presentation
+                    remaining = max(0, 5 * 60 - s.presentationElapsed)
+                } else if s.lectureElapsed > 0 {
+                    phase = .lecturing
+                    remaining = max(0, 20 * 60 - s.lectureElapsed)
+                }
+            }
         }
         .onDisappear { timer?.invalidate() }
     }
@@ -97,6 +107,51 @@ struct CourseLectureView: View {
         }
     }
 
+    /// Five-minute personal display: the self-introduction page prepared
+    /// during prep is shown first, with a live countdown. No recording.
+    private var presentationView: some View {
+        ZStack {
+            Theme.bg.ignoresSafeArea()
+            if let intro = slides.first(where: { $0.isIntro }) ?? slides.first {
+                VStack(spacing: 16) {
+                    HStack {
+                        Label("个人展示页 · 自我介绍", systemImage: "person.crop.rectangle.fill")
+                            .foregroundColor(Theme.accent)
+                        Spacer()
+                        Text(String(format: "%02d:%02d", remaining / 60, remaining % 60))
+                            .font(.system(size: 20, weight: .bold, design: .monospaced))
+                            .foregroundColor(Theme.text)
+                    }
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text(intro.title.isEmpty ? "自我介绍" : intro.title)
+                                .font(.title2.bold()).foregroundColor(Theme.text)
+                            if !intro.text.isEmpty {
+                                Text(intro.text).font(.body).foregroundColor(Theme.text)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            ForEach(intro.imageIDs, id: \.self) { id in
+                                if let img = image(for: id) {
+                                    Image(uiImage: img).resizable().scaledToFit()
+                                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                                }
+                            }
+                        }
+                    }
+                    Text("展示 5 分钟后自动进入授课 · 不录制")
+                        .font(.caption).foregroundColor(Theme.text2)
+                }
+                .padding(20)
+            } else {
+                VStack(spacing: 16) {
+                    Image(systemName: "person.crop.rectangle").font(.system(size: 60)).foregroundColor(Theme.text2)
+                    Text("个人展示页尚未准备").foregroundColor(Theme.text2)
+                    Text("请在备课区完成自我介绍页").font(.caption).foregroundColor(Theme.text2)
+                }
+            }
+        }
+    }
+
     private var finishedView: some View {
         VStack(spacing: 18) {
             Spacer()
@@ -123,6 +178,29 @@ struct CourseLectureView: View {
             }
         }
         .padding(16)
+    }
+
+    private func startPresentation() {
+        phase = .presentation
+        remaining = 5 * 60
+        GuidanceManager.shared.speak("个人展示开始，请介绍自己，五分钟后进入正式授课")
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+            if remaining > 0 {
+                remaining -= 1
+                if var s = course.session {
+                    s.presentationElapsed = 5 * 60 - remaining
+                    course.save(s)
+                }
+            } else {
+                timer?.invalidate()
+                if var s = course.session {
+                    s.presentationDone = true
+                    s.presentationElapsed = 5 * 60
+                    course.save(s)
+                }
+                startLecture()
+            }
+        }
     }
 
     private func startLecture() {

@@ -26,10 +26,11 @@ struct CourseManagementView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             StatusRow(title: "自我介绍页", ok: s?.introDone == true)
                             StatusRow(title: "45 分钟备课", ok: s?.prepDone == true)
+                            StatusRow(title: "5 分钟个人展示", ok: s?.presentationDone == true)
                             StatusRow(title: "课件页数", ok: (s?.slides.count ?? 0) > 1)
                             StatusRow(title: "20 分钟授课", ok: s?.lectureDone == true)
                             if let s {
-                                Text("备课进度：\(s.prepElapsed)/2700秒 · 授课进度：\(s.lectureElapsed)/1200秒")
+                                Text("备课：\(s.prepElapsed)/2700秒 · 展示：\(s.presentationElapsed)/300秒 · 授课：\(s.lectureElapsed)/1200秒")
                                     .font(.caption).foregroundColor(Theme.text2)
                             }
                         }

@@ -22,6 +22,10 @@ struct CourseSession: Codable, Identifiable {
 
     var slides: [CourseSlide] = []
 
+    /// Five-minute self-presentation shown before the lecture begins.
+    var presentationElapsed: Int = 0
+    var presentationDone: Bool = false
+
     var lectureElapsed: Int = 0
     var lectureDone: Bool = false
     var greetedInUniform: Bool = false
