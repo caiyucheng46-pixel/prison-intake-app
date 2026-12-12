@@ -79,7 +79,7 @@ struct GuidedCaptureView: View {
         .alert("状态", isPresented: Binding(get: { !status.isEmpty }, set: { if !$0 { status = "" } })) {
             Button("知道了") {}
         } message: { Text(status) }
-        .onAppear { capture.configure(); capture.startPreview(); speak() }
+        .onAppear { capture.configure(); capture.startPreview() }
         .onDisappear { capture.stopPreview() }
     }
 

@@ -17,7 +17,7 @@ final class GuidanceManager: NSObject, ObservableObject, AVSpeechSynthesizerDele
 
     private var voiceIdentifier: String?
 
-    private init() {
+    override init() {
         super.init()
         voiceIdentifier = UserDefaults.standard.string(forKey: "guidance.voice")
         liveSynthesizer.delegate = self
