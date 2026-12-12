@@ -1,0 +1,202 @@
+import Foundation
+import Combine
+
+final class AlbumManager: ObservableObject {
+
+    static let shared = AlbumManager()
+    private let storage = StorageManager.shared
+    private let crypto = CryptoManager.shared
+
+    @Published var albums: [ExamAlbum] = []
+    @Published var sessions: [String: ExamSession] = [:]
+    @Published var reports: [String: ExamReport] = [:]
+    @Published var config: SystemConfig = .default
+
+    private let albumsName = "albums"
+    private let sessionsName = "sessions"
+    private let reportsName = "reports"
+    private let configName = "config"
+
+    private init() { reload() }
+
+    func reload() {
+        albums = (try? storage.loadCodable([ExamAlbum].self, name: albumsName)) ?? []
+        let s = (try? storage.loadCodable([String: ExamSession].self, name: sessionsName)) ?? [:]
+        sessions = s
+        reports = (try? storage.loadCodable([String: ExamReport].self, name: reportsName)) ?? [:]
+        let stored = try? storage.loadCodable(SystemConfig.self, name: configName)
+        if let stored, !stored.items.isEmpty {
+            config = stored
+        } else {
+            config = BundledConfig.load ?? .default
+        }
+
+        for album in albums {
+            for sid in album.sessionIDs {
+                if s[sid] == nil { sessions[sid] = (try? storage.loadCodable(ExamSession.self, name: "session.\(sid)", albumID: album.id)) }
+            }
+        }
+        for album in albums {
+            for rid in album.reportIDs {
+                if reports[rid] == nil { reports[rid] = (try? storage.loadCodable(ExamReport.self, name: "report.\(rid)", albumID: album.id)) }
+            }
+        }
+    }
+
+    // MARK: - Create
+
+    @discardableResult
+    func createSession(selectedItemIDs: [String]) throws -> ExamSession {
+        let now = Date()
+        let albumID = "album-\(Int(now.timeIntervalSince1970))-\(UUID().uuidString.prefix(6))"
+        _ = try crypto.albumKey(for: albumID)
+        let session = ExamSession(
+            id: UUID().uuidString,
+            albumID: albumID,
+            startTime: now,
+            status: .itemSelection,
+            selectedItemIDs: selectedItemIDs,
+            personalInfo: nil,
+            consentSignedAt: nil,
+            signatureAssetID: nil,
+            doctorConfirmed: false,
+            reportID: nil
+        )
+        let album = ExamAlbum(
+            id: albumID,
+            name: session.displayName,
+            startTime: now,
+            sessionIDs: [session.id],
+            assetIDs: [],
+            reportIDs: []
+        )
+        albums.insert(album, at: 0)
+        sessions[session.id] = session
+        persist()
+        return session
+    }
+
+    // MARK: - Update
+
+    func updateSession(_ session: ExamSession) {
+        sessions[session.id] = session
+        persist()
+        guard var album = albums.first(where: { $0.id == session.albumID }) else { return }
+        if !album.sessionIDs.contains(session.id) { album.sessionIDs.append(session.id) }
+        albums[albums.firstIndex(where: { $0.id == album.id })!] = album
+        persist()
+    }
+
+    func addAsset(_ asset: MediaAsset, to albumID: String) {
+        guard let i = albums.firstIndex(where: { $0.id == albumID }) else { return }
+        if !albums[i].assetIDs.contains(asset.id) { albums[i].assetIDs.append(asset.id) }
+        persist()
+    }
+
+    func removeAsset(id: String, from albumID: String) {
+        guard let i = albums.firstIndex(where: { $0.id == albumID }) else { return }
+        albums[i].assetIDs.removeAll { $0 == id }
+        persist()
+    }
+
+    func addReport(_ report: ExamReport) {
+        reports[report.id] = report
+        guard let i = albums.firstIndex(where: { $0.id == report.albumID }) else { return }
+        if !albums[i].reportIDs.contains(report.id) { albums[i].reportIDs.append(report.id) }
+        if let s = sessions.values.first(where: { $0.albumID == report.albumID }),
+           var updated = sessions[s.id] {
+            updated.reportID = report.id
+            updated.status = .completed
+            sessions[s.id] = updated
+        }
+        persist()
+    }
+
+    func assets(in albumID: String) -> [MediaAsset] {
+        guard let album = albums.first(where: { $0.id == albumID }) else { return [] }
+        return album.assetIDs.compactMap { id in
+            try? storage.loadCodable(MediaAsset.self, name: "asset.\(id)", albumID: albumID)
+        }.sorted { $0.createdAt < $1.createdAt }
+    }
+
+    func asset(id: String, albumID: String) -> MediaAsset? {
+        try? storage.loadCodable(MediaAsset.self, name: "asset.\(id)", albumID: albumID)
+    }
+
+    /// One-call commit: writes the encrypted metadata index AND registers the
+    /// id in the album. VideoPipeline already writes the index, so this mainly
+    /// guarantees the album roster stays in sync.
+    func commitAsset(_ asset: MediaAsset) {
+        saveAsset(asset)
+        addAsset(asset, to: asset.albumID)
+    }
+
+    func saveAsset(_ asset: MediaAsset) {
+        try? storage.saveCodable(asset, as: "asset.\(asset.id)", albumID: asset.albumID)
+        // Keep the album index in sync: an asset that is saved must be countable.
+        if let i = albums.firstIndex(where: { $0.id == asset.albumID }),
+           !albums[i].assetIDs.contains(asset.id) {
+            albums[i].assetIDs.append(asset.id)
+            persist()
+        }
+    }
+
+    func sessions(in albumID: String) -> [ExamSession] {
+        guard let album = albums.first(where: { $0.id == albumID }) else { return [] }
+        return album.sessionIDs.compactMap { sessions[$0] }
+    }
+
+    // MARK: - Delete: crypto-shred + cascade cancel
+
+    /// Deleting an album from the library destroys its data key first. Every
+    /// file becomes unreadable immediately, then files are wiped, then all
+    /// references (including any in-progress exam) are removed across tabs.
+    func deleteAlbum(id: String) {
+        guard let album = albums.first(where: { $0.id == id }) else { return }
+
+        for session in sessions(in: id) {
+            var cancelled = session
+            cancelled.status = .cancelled
+            sessions[session.id] = cancelled
+        }
+
+        for asset in assets(in: id) { storage.secureDelete(asset: asset) }
+        for rid in album.reportIDs { reports.removeValue(forKey: rid) }
+        for sid in album.sessionIDs { sessions.removeValue(forKey: sid) }
+
+        try? crypto.destroyAlbumKey(id)
+        storage.deleteIndex(albumsName)
+        albums.removeAll { $0.id == id }
+
+        persist()
+        NotificationCenter.default.post(name: .albumDeleted, object: id)
+    }
+
+    // MARK: - Config (doctor edits)
+
+    func saveConfig(_ config: SystemConfig) {
+        self.config = config
+        try? storage.saveCodable(config, as: configName)
+        NotificationCenter.default.post(name: .configChanged, object: nil)
+    }
+
+    // MARK: - Persistence
+
+    private func persist() {
+        try? storage.saveCodable(albums, as: albumsName)
+        try? storage.saveCodable(sessions, as: sessionsName)
+        try? storage.saveCodable(reports, as: reportsName)
+        for (id, session) in sessions {
+            try? storage.saveCodable(session, as: "session.\(id)", albumID: session.albumID)
+        }
+        for (id, report) in reports {
+            try? storage.saveCodable(report, as: "report.\(id)", albumID: report.albumID)
+        }
+    }
+}
+
+extension Notification.Name {
+    static let albumDeleted = Notification.Name("albumDeleted")
+    static let configChanged = Notification.Name("configChanged")
+    static let examCancelled = Notification.Name("examCancelled")
+}
