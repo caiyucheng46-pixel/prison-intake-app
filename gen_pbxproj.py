@@ -45,6 +45,7 @@ DOC_GROUP = uid("group.doctor")
 REP_GROUP = uid("group.report")
 LIB_GROUP = uid("group.lib")
 INTAKE_GROUP = uid("group.intake")
+COURSE_GROUP = uid("group.course")
 PRODUCT_REF = uid("file.product")
 INFO_REF = uid("file.info")
 ENT_REF = uid("file.entitlements")
@@ -70,6 +71,7 @@ doc_children = group_children_for("PrisonApp/Features/Doctor")
 rep_children = group_children_for("PrisonApp/Features/Report")
 lib_children = group_children_for("PrisonApp/Features/Library")
 intake_children = group_children_for("PrisonApp/Features/Intake")
+course_children = group_children_for("PrisonApp/Features/Course")
 top_children = group_children_for("PrisonApp")
 
 PROJECT = uid("project")
@@ -170,6 +172,7 @@ pbx = f'''// !$*UTF8*$!
 \t\t\t\t{REP_GROUP} /* Report */,
 \t\t\t\t{LIB_GROUP} /* Library */,
 \t\t\t\t{INTAKE_GROUP} /* Intake */,
+\t\t\t\t{COURSE_GROUP} /* Course */,
 {chr(10).join(feat_root_children)}
 \t\t\t);
 \t\t\tpath = Features;
@@ -181,6 +184,14 @@ pbx = f'''// !$*UTF8*$!
 {chr(10).join(exam_children)}
 \t\t\t);
 \t\t\tpath = Examination;
+\t\t\tsourceTree = "<group>";
+\t\t}};
+\t\t{COURSE_GROUP} /* Course */ = {{
+\t\t\tisa = PBXGroup;
+\t\t\tchildren = (
+{chr(10).join(course_children)}
+\t\t\t);
+\t\t\tpath = Course;
 \t\t\tsourceTree = "<group>";
 \t\t}};
 \t\t{INTAKE_GROUP} /* Intake */ = {{

@@ -217,6 +217,7 @@
 				70D01DAC21FB5A829E5AD79B /* Report */,
 				90031986F4405FF88C52AADB /* Library */,
 				8E6B094E6C935FA2B30E0D50 /* Intake */,
+				B8E2475C3FE15316A842DD8A /* Course */,
 				428CC60AA0555CFA8A31114E /* AppEntryGateView.swift */,
 				CD7C6640210D5CE5B68AAB42 /* AuthGateView.swift */,
 				FA775B467AFB5160B91D683E /* LaunchAnimationView.swift */,
@@ -244,6 +245,22 @@
 				00D0263F98705AFC9169D6D1 /* VerificationView.swift */,
 			);
 			path = Examination;
+			sourceTree = "<group>";
+		};
+		B8E2475C3FE15316A842DD8A /* Course */ = {
+			isa = PBXGroup;
+			children = (
+				2225D15B49105C10B4DA21F6 /* CourseAlbumView.swift */,
+				6580DB6905D35100A55B24BC /* CourseCameraView.swift */,
+				62436BD875C7585482FD5789 /* CourseHomeView.swift */,
+				1557B9F6EEAA5EE5A9D54C84 /* CourseIntroView.swift */,
+				6C9A47FA51665894A2B558AC /* CourseLectureView.swift */,
+				5FD12862E02654B69ECB35DD /* CourseManagementView.swift */,
+				03F6A62A9AC8566490BAFA56 /* CoursePrepView.swift */,
+				A2F9614658145ABEBFBC69C0 /* CourseSubtitleView.swift */,
+				15AB750B1166576FA9F407A4 /* SlideEditorView.swift */,
+			);
+			path = Course;
 			sourceTree = "<group>";
 		};
 		8E6B094E6C935FA2B30E0D50 /* Intake */ = {
