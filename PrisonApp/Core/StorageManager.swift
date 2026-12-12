@@ -29,21 +29,44 @@ final class StorageManager {
 
     // MARK: - Directories
 
+    /// Vault lives in Application Support and is explicitly excluded from
+    /// iCloud / iTunes backup. Decrypted plaintext lives only under Caches,
+    /// which the OS also excludes from backup and may purge at any time.
     private var root: URL {
-        let paths = fm.urls(for: .documentDirectory, in: .userDomainMask)
-        return paths[0].appendingPathComponent("vault", isDirectory: true)
+        let base = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("vault", isDirectory: true)
     }
     private var mediaDir: URL { root.appendingPathComponent("media", isDirectory: true) }
     private var indexDir: URL { root.appendingPathComponent("index", isDirectory: true) }
-    private var tmpDir: URL { root.appendingPathComponent("tmp", isDirectory: true) }
+    private var tmpDir: URL {
+        let caches = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        return caches.appendingPathComponent("vault-plain", isDirectory: true)
+    }
 
     private func createDirectories() {
         for url in [root, mediaDir, indexDir, tmpDir] {
             try? fm.createDirectory(at: url, withIntermediateDirectories: true)
-            var attributes = [FileAttributeKey: Any]()
-            attributes[.protectionKey] = FileProtectionType.completeUnlessOpen
+            var attributes: [FileAttributeKey: Any] = [
+                .protectionKey: FileProtectionType.completeUnlessOpen
+            ]
+            // Never let this tree reach iCloud / iTunes backup.
+            attributes[.isExcludedFromBackupKey] = true
             try? fm.setAttributes(attributes, ofItemAtPath: url.path)
+            var res = URLResourceValues()
+            res.isExcludedFromBackup = true
+            try? url.setResourceValues(res)
         }
+    }
+
+    /// Applies backup exclusion + file protection to every file we write.
+    func protect(_ url: URL) {
+        var res = URLResourceValues()
+        res.isExcludedFromBackup = true
+        try? url.setResourceValues(res)
+        try? fm.setAttributes([
+            .protectionKey: FileProtectionType.completeUnlessOpen,
+            .isExcludedFromBackupKey: true
+        ], ofItemAtPath: url.path)
     }
 
     func mediaURL(for fileName: String) -> URL { mediaDir.appendingPathComponent(fileName) }
@@ -62,7 +85,7 @@ final class StorageManager {
         }
         let plain = try encoder.encode(value)
         let sealed = try crypto.seal(plain, using: key)
-        try sealed.write(to: indexURL(name), options: .atomic)
+        try sealed.write(to: indexURL(name), options: .atomic); protect(indexURL(name))
     }
 
     func loadCodable<T: Codable>(_ type: T.Type, name: String, albumID: String? = nil) throws -> T? {
@@ -96,6 +119,7 @@ final class StorageManager {
         guard let key = try crypto.albumKey(for: asset.albumID, create: false) else { throw StorageError.keyMissing }
         let out = tempURL(for: "play-\(asset.id)-\(UUID().uuidString).tmp")
         try crypto.decryptFile(at: encryptedMediaURL(for: asset), to: out, key: key)
+        protect(out)
         return out
     }
 

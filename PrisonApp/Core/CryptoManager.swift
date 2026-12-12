@@ -150,6 +150,8 @@ final class CryptoManager {
         }
         try dst.synchronize()
 
+        // Backup exclusion + file protection on the encrypted result.
+        protectFile(destination)
         // Best-effort secure overwrite of source after successful encryption.
         secureWipe(source)
     }
@@ -182,6 +184,7 @@ final class CryptoManager {
             index &+= 1
         }
         try dst.synchronize()
+        protectFile(destination)
     }
 
     // MARK: - Random-access decrypt (AVAssetResourceLoader)
@@ -252,6 +255,18 @@ final class CryptoManager {
     /// Overwrites a file with random bytes, then fsyncs, then removes it.
     /// On APFS this is best-effort (copy-on-write), but combined with
     /// crypto-shredding (key deletion) plaintext is unrecoverable.
+    /// Mark every file we create as excluded from iCloud/iTunes backup and
+    /// protected at rest (readable only while the device is unlocked).
+    private func protectFile(_ url: URL) {
+        var res = URLResourceValues()
+        res.isExcludedFromBackup = true
+        try? url.setResourceValues(res)
+        try? FileManager.default.setAttributes([
+            .protectionKey: FileProtectionType.completeUnlessOpen,
+            .isExcludedFromBackupKey: true
+        ], ofItemAtPath: url.path)
+    }
+
     func secureWipe(_ url: URL) {
         guard FileManager.default.fileExists(atPath: url.path) else { return }
         guard let handle = try? FileHandle(forWritingTo: url) else { return }
