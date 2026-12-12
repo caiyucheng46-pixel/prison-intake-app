@@ -68,6 +68,7 @@ exam_children = group_children_for("PrisonApp/Features/Examination")
 doc_children = group_children_for("PrisonApp/Features/Doctor")
 rep_children = group_children_for("PrisonApp/Features/Report")
 lib_children = group_children_for("PrisonApp/Features/Library")
+intake_children = group_children_for("PrisonApp/Features/Intake")
 top_children = group_children_for("PrisonApp")
 
 PROJECT = uid("project")
