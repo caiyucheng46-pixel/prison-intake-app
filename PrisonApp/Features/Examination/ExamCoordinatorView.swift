@@ -5,7 +5,7 @@ enum ExamStep: Int, CaseIterable {
 
     var title: String {
         switch self {
-        case .selection: return "选择体检项目"
+        case .selection: return "选择入监检查项目"
         case .consent: return "知情同意"
         case .signature: return "签名确认"
         case .personalInfo: return "个人信息"
@@ -139,7 +139,7 @@ struct ExamCoordinatorView: View {
         selected = Set(s.selectedItemIDs)
         checkedItems = []
         step = ExamStep(for: s.status)
-        GuidanceManager.shared.speak("已恢复上次未完成的体检，当前环节：\(step.title)")
+        GuidanceManager.shared.speak("已恢复上次未完成的入监检查，当前环节：\(step.title)")
     }
 
     private func startNew() {
@@ -173,7 +173,7 @@ struct ExamLandingView: View {
                 Spacer(minLength: 24)
                 Image(systemName: "stethoscope.circle.fill")
                     .font(.system(size: 72)).foregroundColor(Theme.accent)
-                Text("体检中心").font(.largeTitle.bold()).foregroundColor(Theme.text)
+                Text("入监中心").font(.largeTitle.bold()).foregroundColor(Theme.text)
                 Text("全程语音引导 · 单人独立完成 · 影像本机加密")
                     .font(.subheadline).foregroundColor(Theme.text2)
 
@@ -182,30 +182,30 @@ struct ExamLandingView: View {
                         HStack {
                             Image(systemName: "arrow.clockwise.circle.fill")
                                 .foregroundColor(Theme.accent2)
-                            Text("存在未完成的体检").font(.headline).foregroundColor(Theme.text)
+                            Text("存在未完成的入监检查").font(.headline).foregroundColor(Theme.text)
                         }
                         Text("开始于 \(s.startTime.formatted()) · 当前环节：\(ExamStep(for: s.status).title)")
                             .font(.caption).foregroundColor(Theme.text2)
                         Button(action: resume) {
-                            Text("继续未完成的体检").primaryButton()
+                            Text("继续未完成的入监检查").primaryButton()
                         }
                     }
                     .padding(16).background(Theme.surface2)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .accessibilityLabel("继续未完成的体检")
+                    .accessibilityLabel("继续未完成的入监检查")
                 }
 
                 VStack(spacing: 12) {
                     Label("勾选项目 → 知情同意 → 签名确认", systemImage: "checkmark.circle")
                     Label("个人信息 → 真人验证 → 脱衣记录", systemImage: "checkmark.circle")
                     Label("逐项检查（语音报动作 + 时长校验）", systemImage: "checkmark.circle")
-                    Label("完成后等待医生工作站确认", systemImage: "checkmark.circle")
+                    Label("完成后等待管理端确认", systemImage: "checkmark.circle")
                 }
                 .font(.footnote).foregroundColor(Theme.text2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding().cardBackground()
 
-                Button(action: startNew) { Text("开始新的体检").primaryButton() }
+                Button(action: startNew) { Text("开始新的入监检查").primaryButton() }
                 Spacer(minLength: 24)
             }
             .padding(28)

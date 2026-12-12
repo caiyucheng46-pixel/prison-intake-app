@@ -17,9 +17,9 @@ struct IntakeExamView: View {
             Theme.bg.ignoresSafeArea()
             if !started {
                 VStack(spacing: 14) {
-                    Text("基础体检").font(.title2.bold()).foregroundColor(Theme.text)
+                    Text("基础入监检查").font(.title2.bold()).foregroundColor(Theme.text)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Text("请选择本次体检项目，随后按语音引导逐项完成（自动拍摄）。")
+                    Text("请选择本次入监检查项目，随后按语音引导逐项完成（自动拍摄）。")
                         .font(.caption).foregroundColor(Theme.text2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     ScrollView {
@@ -45,7 +45,7 @@ struct IntakeExamView: View {
                             }
                         }
                     }
-                    Button { started = true } label: { Text("开始体检").primaryButton() }
+                    Button { started = true } label: { Text("开始入监检查").primaryButton() }
                         .disabled(selected.isEmpty).opacity(selected.isEmpty ? 0.5 : 1)
                 }
                 .padding(20)
@@ -84,7 +84,7 @@ struct ExamFlowView: View {
             } else {
                 VStack(spacing: 18) {
                     Image(systemName: "checkmark.circle.fill").font(.system(size: 70)).foregroundColor(Theme.success)
-                    Text("基础体检完成").font(.title2.bold()).foregroundColor(Theme.text)
+                    Text("基础入监检查完成").font(.title2.bold()).foregroundColor(Theme.text)
                     Text("已留存 \(captured.count) 段加密影像，请继续物品寄存。")
                         .font(.subheadline).foregroundColor(Theme.text2)
                     Button(action: onDone) { Text("下一步 · 物品寄存").primaryButton() }

@@ -13,7 +13,7 @@ struct DressingWaitView: View {
             Text("请穿上衣服、鞋袜，做好准备").font(.title2.bold()).foregroundColor(Theme.text)
                 .multilineTextAlignment(.center)
 
-            Text("为确保流程完整，请等待倒计时结束后开始体检")
+            Text("为确保流程完整，请等待倒计时结束后开始入监检查")
                 .font(.subheadline).foregroundColor(Theme.text2).multilineTextAlignment(.center)
 
             ZStack {
@@ -36,7 +36,7 @@ struct DressingWaitView: View {
         }
         .padding(24)
         .onAppear {
-            GuidanceManager.shared.speak("请穿上衣服和鞋袜做好准备，三分钟后开始体检")
+            GuidanceManager.shared.speak("请穿上衣服和鞋袜做好准备，三分钟后开始入监检查")
             timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
                 if remaining > 0 { remaining -= 1 }
                 else {

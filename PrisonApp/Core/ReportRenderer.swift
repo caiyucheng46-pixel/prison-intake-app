@@ -267,7 +267,7 @@ final class ReportRenderer {
 
             UIColor(white: 0.10, alpha: 1).setFill()
             ctx.fill(CGRect(x: 34, y: 34, width: w - 68, height: 210))
-            "维兰德健康管理中心".draw(at: CGPoint(x: 72, y: 60), withAttributes: [
+            "第一监狱管理局".draw(at: CGPoint(x: 72, y: 60), withAttributes: [
                 .font: UIFont.systemFont(ofSize: 26, weight: .medium),
                 .foregroundColor: UIColor(white: 0.75, alpha: 1)
             ])
@@ -282,7 +282,7 @@ final class ReportRenderer {
                 .font: UIFont.systemFont(ofSize: 24), .foregroundColor: UIColor(white: 0.8, alpha: 1)
             ])
 
-            "一、受检人基本信息".draw(at: CGPoint(x: 72, y: 286), withAttributes: [
+            "一、入监人基本信息".draw(at: CGPoint(x: 72, y: 286), withAttributes: [
                 .font: UIFont.boldSystemFont(ofSize: 32), .foregroundColor: UIColor(white: 0.12, alpha: 1)
             ])
 
@@ -360,7 +360,7 @@ final class ReportRenderer {
                     .font: UIFont.systemFont(ofSize: 22), .foregroundColor: UIColor.darkGray
                 ])
             }
-            "说明：以上影像均为本次检查现场采集，经本机加密存储，仅用于本次健康体检报告核验。".draw(
+            "说明：以上影像均为本次检查现场采集，经本机加密存储，仅用于本次健康入监证明核验。".draw(
                 at: CGPoint(x: 72, y: imgY + thumbH + 56), withAttributes: [
                     .font: UIFont.systemFont(ofSize: 21), .foregroundColor: UIColor.gray
                 ])
@@ -370,7 +370,7 @@ final class ReportRenderer {
     private func drawHeader(ctx: UIGraphicsImageRendererContext, report: ExamReport, session: ExamSession, width: CGFloat) {
         UIColor(white: 0.07, alpha: 1).setFill()
         ctx.fill(CGRect(x: 0, y: 0, width: width, height: 280))
-        "体检报告".draw(at: CGPoint(x: pad, y: 70), withAttributes: [
+        "入监证明".draw(at: CGPoint(x: pad, y: 70), withAttributes: [
             .font: UIFont.boldSystemFont(ofSize: 64), .foregroundColor: UIColor.white
         ])
         let f = DateFormatter(); f.dateFormat = "yyyy年MM月dd日 HH:mm"

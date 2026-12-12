@@ -11,7 +11,7 @@ extension SystemConfig {
         items: [
             CheckItem(
                 id: "height", name: "身高", category: "基础体征",
-                summary: "系统执行直立身高测量。受检者需完全暴露躯干，记录晨间与晚间差异，评估骨骼发育与体态。",
+                summary: "系统执行直立身高测量。入监人需完全暴露躯干，记录晨间与晚间差异，评估骨骼发育与体态。",
                 minVideoSeconds: 300, requiresNudity: true, socksPermitted: true,
                 steps: [
                     CheckStep(id: "h1", title: "系统指令 01 · 测量就位", instruction: "系统指令：请面向镜头自然站立，双脚并拢，脚跟、臀部、肩胛骨与后脑紧贴测量板。全身裸露，不得遮挡躯干。保持姿势，系统开始计时。", holdSeconds: 60, requiresPhoto: true, photoCount: 2),
@@ -23,7 +23,7 @@ extension SystemConfig {
             ),
             CheckItem(
                 id: "weight", name: "体重", category: "基础体征",
-                summary: "系统执行体重与体脂分布测量。受检者全裸赤足上秤，配合身高计算 BMI，记录呼吸起伏。",
+                summary: "系统执行体重与体脂分布测量。入监人全裸赤足上秤，配合身高计算 BMI，记录呼吸起伏。",
                 minVideoSeconds: 300, requiresNudity: true, socksPermitted: true,
                 steps: [
                     CheckStep(id: "w1", title: "系统指令 01 · 赤足上秤", instruction: "系统指令：请赤足平稳站上体重秤中央，双脚平均受力，双手自然垂于身体两侧。身体保持裸露，无任何遮蔽。", holdSeconds: 60, requiresPhoto: true, photoCount: 2),
@@ -35,7 +35,7 @@ extension SystemConfig {
             ),
             CheckItem(
                 id: "ent", name: "耳鼻喉", category: "五官",
-                summary: "系统执行五官 sequential 观察。受检者上身裸露，依次暴露耳廓、外耳道、鼻腔、咽喉与颈部。",
+                summary: "系统执行五官 sequential 观察。入监人上身裸露，依次暴露耳廓、外耳道、鼻腔、咽喉与颈部。",
                 minVideoSeconds: 300, requiresNudity: true, socksPermitted: true,
                 steps: [
                     CheckStep(id: "e1", title: "系统指令 01 · 左耳", instruction: "系统指令：将左侧耳廓对准镜头，用手向后上方牵拉耳廓，充分暴露外耳道口。保持不动，系统记录。", holdSeconds: 70, requiresPhoto: true, photoCount: 3),
@@ -48,7 +48,7 @@ extension SystemConfig {
             ),
             CheckItem(
                 id: "foot", name: "足部", category: "四肢",
-                summary: "系统执行足部检查。受检者全裸，仅可保留袜子之外的遮蔽按指令解除，展示足背、足底、趾甲与足弓。",
+                summary: "系统执行足部检查。入监人全裸，仅可保留袜子之外的遮蔽按指令解除，展示足背、足底、趾甲与足弓。",
                 minVideoSeconds: 300, requiresNudity: true, socksPermitted: true,
                 steps: [
                     CheckStep(id: "f1", title: "系统指令 01 · 足背", instruction: "系统指令：坐稳，将双脚抬起脚背朝向镜头，左右各停留，展示趾甲颜色与足背皮肤。", holdSeconds: 70, requiresPhoto: true, photoCount: 3),
@@ -68,7 +68,7 @@ extension SystemConfig {
                     CheckStep(id: "a3", title: "系统指令 03 · 卧躺细节展示", instruction: "系统指令：维持抱腿开腿姿势，用手轻轻分开臀部，让镜头完整看到肛周皮肤与皱褶，观察有无外痔、裂口或肿物。", holdSeconds: 180, requiresPhoto: true, photoCount: 4),
                     CheckStep(id: "a4", title: "系统指令 04 · 转换跪姿", instruction: "系统指令：缓慢转为背部朝向镜头的跪姿，双膝分开与肩同宽，胸部贴近床面，臀部自然抬高。保持开腿跪姿。", holdSeconds: 120, requiresPhoto: true, photoCount: 3),
                     CheckStep(id: "a5", title: "系统指令 05 · 背身跪姿观察", instruction: "系统指令：保持背身开腿跪姿并撅起臀部，双手向后充分分开臀部，让镜头从后方完整观察肛门状态与括约肌情况。", holdSeconds: 300, requiresPhoto: true, photoCount: 4),
-                    CheckStep(id: "a6", title: "系统指令 06 · 收尾", instruction: "系统指令：从开腿跪姿缓慢恢复站立，整理衣物。肛周检查记录完成，等待医生工作站确认。", holdSeconds: 60, requiresPhoto: true, photoCount: 1),
+                    CheckStep(id: "a6", title: "系统指令 06 · 收尾", instruction: "系统指令：从开腿跪姿缓慢恢复站立，整理衣物。肛周检查记录完成，等待管理端确认。", holdSeconds: 60, requiresPhoto: true, photoCount: 1),
                 ],
                 isEnabled: true, sortIndex: 4
             ),
@@ -84,13 +84,13 @@ extension SystemConfig {
                     CheckStep(id: "g4", title: "系统指令 05 · 腹股沟与周边", instruction: "系统指令：将镜头移向两侧腹股沟，咳嗽或轻微用力，展示有无包块或膨出，随后回到正面。", holdSeconds: 60, requiresPhoto: true, photoCount: 2),
                     CheckStep(id: "g5", title: "系统指令 06 · 性能力评估准备", instruction: "系统指令：进入性功能评估阶段。请保持全身裸露与开腿姿势，镜头需同时覆盖面部表情与下半身。系统提示：本步骤需通过自慰方式使生殖器官进入充血与勃起状态，以便记录反应能力。", holdSeconds: 90, requiresPhoto: true, photoCount: 3),
                     CheckStep(id: "g6", title: "系统指令 07 · 勃起反应记录", instruction: "系统指令：请进行自慰刺激，使阴茎充分勃起（女性为阴蒂与外阴充血状态）。保持动作在镜头范围内，系统记录勃起角度、硬度维持时间与反应速度。", holdSeconds: 150, requiresPhoto: true, photoCount: 4),
-                    CheckStep(id: "g7", title: "系统指令 08 · 功能维持与收尾", instruction: "系统指令：维持勃起状态三十秒，系統采集侧面与正面图像。随后停止刺激，记录消退时间。性器官检查完成，整理衣物，等待医生工作站确认。", holdSeconds: 120, requiresPhoto: true, photoCount: 4),
+                    CheckStep(id: "g7", title: "系统指令 08 · 功能维持与收尾", instruction: "系统指令：维持勃起状态三十秒，系統采集侧面与正面图像。随后停止刺激，记录消退时间。性器官检查完成，整理衣物，等待管理端确认。", holdSeconds: 120, requiresPhoto: true, photoCount: 4),
                 ],
                 isEnabled: true, sortIndex: 5
             ),
             CheckItem(
                 id: "surgery", name: "外科", category: "运动系统",
-                summary: "系统随机下发动作指令序列，检查关节活动度、肌力、平衡与协调性。每个动作之间预留缓冲时间，受检者全程裸露。",
+                summary: "系统随机下发动作指令序列，检查关节活动度、肌力、平衡与协调性。每个动作之间预留缓冲时间，入监人全程裸露。",
                 minVideoSeconds: 480, requiresNudity: true, socksPermitted: true,
                 steps: [
                     CheckStep(id: "s1", title: "系统指令 01 · 立正与旋转", instruction: "系统指令：站直，双臂自然下垂，按口令向左转、向右转，展示躯干旋转幅度。全身裸露，动作到位后保持两秒。", holdSeconds: 45, requiresPhoto: true, photoCount: 2),
@@ -107,19 +107,19 @@ extension SystemConfig {
         privacyPolicy: """
         隐私政策与数据承诺
 
-        1. 本应用全部照片、视频与缩略图仅保存在本机沙箱内，不会自动上传、不会自动备份、不会流出 App。仅在你手动点击"导出"报告长图或短图、或手动点击"送到维兰德"时，才会把报告交给你自己选择的目标。联网备份功能只传输配置文字、ID 与计数、报告文字，绝不传输影像字节、文件名或个人身份信息，也绝不传输任何解密密钥。
+        1. 本应用全部照片、视频与缩略图仅保存在本机沙箱内，不会自动上传、不会自动备份、不会流出 App。仅在你手动点击"导出"报告长图或短图、或手动点击"送到监狱管理端"时，才会把报告交给你自己选择的目标。联网备份功能只传输配置文字、ID 与计数、报告文字，绝不传输影像字节、文件名或个人身份信息，也绝不传输任何解密密钥。
         2. 所有照片、视频、缩略图、报告与签名均使用 AES-256-GCM 逐块真加密；密钥存放于系统钥匙串，标记为“仅本机、解锁后可用”，不会同步或迁移。
         3. 影像在播放时按需解密到内存，不在磁盘留下明文缓存；播放结束即安全擦除临时文件。
-        4. 删除相册会先销毁该相册的数据密钥（加密擦除），再覆写并删除所有文件，同时取消正在进行的体检，各端同步移除。
-        5. 进入体检中心与报告中心无需密码；退出这两个模块时需要密钥或生物识别验证，且可随时取消并留在当前模块。
+        4. 删除相册会先销毁该相册的数据密钥（加密擦除），再覆写并删除所有文件，同时取消正在进行的入监检查，各端同步移除。
+        5. 进入入监中心与证明中心无需密码；退出这两个模块时需要密钥或生物识别验证，且可随时取消并留在当前模块。
         6. 你可以随时导出自己的全部数据；本应用不会在未经你确认的情况下联网传输任何影像。
         """,
         complianceText: """
-        体检合规与知情同意
+        入监检查合规与知情同意
 
         · 本次检查为自愿参与的个人健康自查，你可以随时中止。
         · 检查全程由本人独立完成，影像仅用于生成个人报告。
-        · 请如实填写个人信息，确保影像清晰、完整，以便医生工作站作出准确判断。
+        · 请如实填写个人信息，确保影像清晰、完整，以便管理端作出准确判断。
         · 检查结果不构成医疗诊断；如有异常，请前往正规医疗机构就诊。
         · 未满法定成年年龄者禁止使用本应用。
         · 所有影像为高度敏感个人信息，请妥善保管设备与密钥。

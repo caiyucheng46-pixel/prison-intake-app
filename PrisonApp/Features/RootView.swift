@@ -47,7 +47,6 @@ struct RootView: View {
     @State private var active: AppModule?
     @State private var pendingExit: AppModule?
     @State private var showExitGate = false
-    @State private var bridgeRequest: BridgePort.ImportRequest?
 
     var body: some View {
         ZStack {
@@ -58,10 +57,7 @@ struct RootView: View {
             case .entryGate:
                 AppEntryGateView { withAnimation { phase = .launcher } }
             case .launcher:
-                LauncherView(
-                    open: { module in active = module; phase = .module },
-                    onBridge: { bridgeRequest = BridgePort.ImportRequest(source: "manual", albumID: nil, nonce: nil) }
-                )
+                LauncherView(open: { module in active = module; phase = .module })
             case .module:
                 if let module = active {
                     ModuleContainer(module: module, onExit: { requestExit(module) })
@@ -74,12 +70,6 @@ struct RootView: View {
                 onVerified: { showExitGate = false; active = nil; phase = .launcher; pendingExit = nil },
                 onCancel: { showExitGate = false; pendingExit = nil }
             )
-        }
-        .sheet(item: $bridgeRequest) { req in
-            BridgeImportView(request: req) { bridgeRequest = nil }
-        }
-        .onOpenURL { url in
-            if let req = BridgePort.parse(url) { bridgeRequest = req }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             if phase != .animation { phase = .entryGate }
@@ -101,7 +91,6 @@ struct RootView: View {
 
 struct LauncherView: View {
     let open: (AppModule) -> Void
-    let onBridge: () -> Void
     @State private var guided = UIAccessibility.isGuidedAccessEnabled
 
     var body: some View {
@@ -122,26 +111,10 @@ struct LauncherView: View {
                         }
                     }
 
-                    Button(action: onBridge) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
-                                .font(.title2).foregroundColor(Theme.accent2)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("跨应用影像导入").font(.subheadline.bold()).foregroundColor(Theme.text)
-                                Text("接收维兰德公国等合作 App 共享的照片（需手动确认）")
-                                    .font(.caption).foregroundColor(Theme.text2)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right").foregroundColor(Theme.text2)
-                        }
-                        .padding(14).background(Theme.surface2)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                    }
-                    .accessibilityLabel("跨应用影像导入")
 
                     VStack(alignment: .leading, spacing: 8) {
                         Label("全部影像 AES-256-GCM 加密，仅存本机", systemImage: "lock.shield.fill")
-                        Label("体检与报告模块退出需验证密钥或生物识别", systemImage: "hand.raised.fill")
+                        Label("入监检查与报告模块退出需验证密钥或生物识别", systemImage: "hand.raised.fill")
                         if guided { Label("引导式访问已开启", systemImage: "hand.tap.fill") }
                     }
                     .font(.caption).foregroundColor(Theme.text2)

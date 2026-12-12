@@ -1,15 +1,17 @@
 import SwiftUI
 
 enum Theme {
-    static let bg = Color(uiColor: UIColor(hex: "#0B0D12"))
-    static let surface = Color(uiColor: UIColor(hex: "#151922"))
-    static let surface2 = Color(uiColor: UIColor(hex: "#1E2430"))
-    static let accent = Color(uiColor: UIColor(hex: "#4F8CFF"))
-    static let accent2 = Color(uiColor: UIColor(hex: "#7C5CFF"))
-    static let danger = Color(uiColor: UIColor(hex: "#FF5470"))
-    static let success = Color(uiColor: UIColor(hex: "#3DDC97"))
-    static let text = Color(uiColor: UIColor(hex: "#F2F5FA"))
-    static let text2 = Color(uiColor: UIColor(hex: "#9AA6BD"))
+    // Institutional correctional-system palette: cold steel greys with an
+    // amber warning accent, deliberately unlike a medical app.
+    static let bg = Color(uiColor: UIColor(hex: "#0C1116"))
+    static let surface = Color(uiColor: UIColor(hex: "#171E25"))
+    static let surface2 = Color(uiColor: UIColor(hex: "#232C35"))
+    static let accent = Color(uiColor: UIColor(hex: "#C8A24A"))   // duty amber
+    static let accent2 = Color(uiColor: UIColor(hex: "#8A939C"))  // steel
+    static let danger = Color(uiColor: UIColor(hex: "#D9483B"))
+    static let success = Color(uiColor: UIColor(hex: "#6F9E7B"))
+    static let text = Color(uiColor: UIColor(hex: "#EDEFF1"))
+    static let text2 = Color(uiColor: UIColor(hex: "#98A3AD"))
 }
 
 extension UIColor {

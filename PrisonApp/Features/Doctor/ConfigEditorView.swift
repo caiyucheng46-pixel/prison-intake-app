@@ -14,7 +14,7 @@ struct ConfigEditorView: View {
             ZStack {
                 Theme.bg.ignoresSafeArea()
                 List {
-                    Section("检查项目（可新增、修改、启停）") {
+                    Section("核验项目（可新增、修改、启停）") {
                         ForEach(draft.items.indices, id: \.self) { i in
                             Button {
                                 editingItem = draft.items[i]
@@ -32,7 +32,7 @@ struct ConfigEditorView: View {
                         }
                         .onDelete { draft.items.remove(atOffsets: $0) }
                         Button { addItem() } label: {
-                            Label("新增检查项目", systemImage: "plus.circle.fill").foregroundColor(Theme.accent)
+                            Label("新增核验项目", systemImage: "plus.circle.fill").foregroundColor(Theme.accent)
                         }
                     }
                     Section("系统检查员语言内容") {
@@ -48,7 +48,7 @@ struct ConfigEditorView: View {
                 .scrollContentBackground(.hidden)
                 .colorScheme(.dark)
             }
-            .navigationTitle("医生工作站配置")
+            .navigationTitle("管理端配置")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) { Button("取消") { dismiss() } }

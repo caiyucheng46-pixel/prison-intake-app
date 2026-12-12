@@ -331,7 +331,7 @@ final class VideoPipeline {
         badge.font = UIFont.systemFont(ofSize: 22, weight: .medium)
         badge.fontSize = 22
         badge.foregroundColor = UIColor.white.withAlphaComponent(0.85).cgColor
-        badge.string = "体检记录 · 本机加密存储"
+        badge.string = "入监检查记录 · 本机加密存储"
         badge.contentsScale = 2
         overlay.addSublayer(badge)
 

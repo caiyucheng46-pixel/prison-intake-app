@@ -51,7 +51,7 @@ struct ItemSelectionView: View {
 
     private var header: some View {
         VStack(spacing: 6) {
-            Text("选择本次体检项目").font(.title2.bold()).foregroundColor(Theme.text)
+            Text("选择本次入监检查项目").font(.title2.bold()).foregroundColor(Theme.text)
             Text("每个项目约 5 分钟，可多选").font(.subheadline).foregroundColor(Theme.text2)
         }
         .padding(.top, 20)

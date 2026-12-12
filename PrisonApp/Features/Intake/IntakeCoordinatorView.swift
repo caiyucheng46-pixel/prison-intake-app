@@ -16,7 +16,7 @@ enum IntakeStage: Int, CaseIterable {
         case .clothesShoot: return "衣物拍摄"
         case .nudePrep: return "裸体拍摄准备"
         case .nudeShoot: return "裸体四角度拍摄"
-        case .exam: return "基础体检"
+        case .exam: return "基础入监检查"
         case .storage: return "物品寄存"
         case .defense: return "答辩"
         case .complete: return "程序完成"
@@ -146,7 +146,7 @@ struct IntakeLandingView: View {
                 Text("入监登记与核验流程").font(.subheadline).foregroundColor(Theme.text2)
                 VStack(alignment: .leading, spacing: 10) {
                     Label("阅读监规 → 个人信息 → 脱衣与影像留存", systemImage: "checkmark.circle")
-                    Label("四角度拍摄 → 基础体检 → 物品寄存", systemImage: "checkmark.circle")
+                    Label("四角度拍摄 → 基础入监检查 → 物品寄存", systemImage: "checkmark.circle")
                     Label("答辩确认 → 等待管理端签发入狱证明", systemImage: "checkmark.circle")
                 }
                 .font(.footnote).foregroundColor(Theme.text2)

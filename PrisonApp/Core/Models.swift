@@ -84,7 +84,7 @@ struct ExamSession: Codable, Identifiable {
     var displayName: String {
         let f = DateFormatter()
         f.dateFormat = "yyyyMMdd-HHmmss"
-        return "体检-\(f.string(from: startTime))"
+        return "入监检查-\(f.string(from: startTime))"
     }
 }
 

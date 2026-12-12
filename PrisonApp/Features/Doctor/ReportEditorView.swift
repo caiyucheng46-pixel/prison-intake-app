@@ -5,7 +5,7 @@ struct ReportEditorView: View {
     let album: ExamAlbum
     @State private var entries: [ReportEntry] = []
     @State private var summary = ""
-    @State private var author = "医生"
+    @State private var author = "管理员"
     @State private var subject: PersonalInfo?
     @State private var generating = false
     @State private var framePickerFor: String?
@@ -22,10 +22,10 @@ struct ReportEditorView: View {
             Theme.bg.ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("撰写体检报告").font(.title2.bold()).foregroundColor(Theme.text)
+                    Text("撰写入监证明").font(.title2.bold()).foregroundColor(Theme.text)
                     Text("已按配置生成报告模板，灰色条目为本次未勾选项目，可直接填写。")
                         .font(.caption).foregroundColor(Theme.text2)
-                    Text("受检人信息（医生可核对修订，将打印在报告表头）")
+                    Text("入监人信息（管理员可核对修订，将打印在报告表头）")
                         .font(.headline).foregroundColor(Theme.text)
                     if let subject {
                         FormField(title: "姓名", text: Binding(get: { subject.fullName }, set: { self.subject?.fullName = $0 }))
@@ -41,15 +41,15 @@ struct ReportEditorView: View {
                         FormField(title: "过敏史", text: Binding(get: { subject.allergies }, set: { self.subject?.allergies = $0 }))
                         FormField(title: "备注", text: Binding(get: { subject.notes }, set: { self.subject?.notes = $0 }))
                     } else {
-                        Text("受检者尚未填写个人信息，可直接新增").font(.caption).foregroundColor(Theme.text2)
-                        Button("新增受检人信息") {
+                        Text("入监人尚未填写个人信息，可直接新增").font(.caption).foregroundColor(Theme.text2)
+                        Button("新增入监人信息") {
                             subject = PersonalInfo(fullName: "", gender: "", birthDate: Date(),
                                                    idNumber: "", phone: "", height: "", weight: "",
                                                    allergies: "", notes: "")
                         }.foregroundColor(Theme.accent)
                     }
 
-                    Text("核验影像（医生可增删，打印在报告表头）")
+                    Text("核验影像（管理员可增删，打印在报告表头）")
                         .font(.headline).foregroundColor(Theme.text)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
@@ -102,9 +102,9 @@ struct ReportEditorView: View {
                         VStack(spacing: 10) {
                             Image(systemName: "doc.text.magnifyingglass")
                                 .font(.system(size: 40)).foregroundColor(Theme.text2)
-                            Text("暂无可用检查项目模板")
+                            Text("暂无可用核验项目模板")
                                 .font(.subheadline).foregroundColor(Theme.text)
-                            Text("请在配置里启用至少一项检查项目后重试。")
+                            Text("请在配置里启用至少一项核验项目后重试。")
                                 .font(.caption).foregroundColor(Theme.text2)
                                 .multilineTextAlignment(.center)
                         }

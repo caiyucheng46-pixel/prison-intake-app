@@ -15,7 +15,7 @@ struct DocumentsEditorView: View {
 
     private let stageNames: [(String, String)] = [
         ("intake", "入监说明与脱衣"), ("prep", "准备与衣物拍摄"),
-        ("nude", "裸体拍摄"), ("exam", "基础体检"),
+        ("nude", "裸体拍摄"), ("exam", "基础入监检查"),
         ("storage", "物品寄存"), ("defense", "答辩引导")
     ]
 

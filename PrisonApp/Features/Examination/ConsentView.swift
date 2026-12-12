@@ -15,7 +15,7 @@ struct ConsentView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     PolicyBlock(title: "隐私政策与数据承诺", content: albums.config.privacyPolicy)
-                    PolicyBlock(title: "体检合规与知情同意", content: albums.config.complianceText)
+                    PolicyBlock(title: "入监检查合规与知情同意", content: albums.config.complianceText)
                 }
                 .padding(20)
             }

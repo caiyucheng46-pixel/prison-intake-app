@@ -49,7 +49,7 @@ struct DoctorAlbumView: View {
 
                     VStack(spacing: 12) {
                         Button { showReportEditor = true } label: {
-                            Label("撰写体检报告", systemImage: "square.and.pencil").primaryButton()
+                            Label("撰写入监证明", systemImage: "square.and.pencil").primaryButton()
                         }
                         Button {
                             confirmExam()
@@ -94,7 +94,7 @@ struct DoctorAlbumView: View {
             if u.status == .inProgress || u.status == .awaitingDoctor { u.status = .completed }
             albums.updateSession(u)
         }
-        GuidanceManager.shared.speak("本次检查已由医生工作站确认结束")
+        GuidanceManager.shared.speak("本次检查已由管理端确认结束")
     }
 }
 
