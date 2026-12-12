@@ -100,7 +100,7 @@ final class ReportRenderer {
         // Section 2 — face photo plus nude examination photos, side by side.
         // These are the first images of the report, ahead of doctor entries.
         var faceImages: [UIImage] = []
-        var nudeImages: [UIImage] = []
+        var nudeImages: [MediaAsset] = []
         if let info = session.personalInfo,
            let id = info.facePhotoID, let a = loadAsset(id: id, albumID: albumID),
            let d = try? crypto.open(Data(contentsOf: storage.mediaURL(for: a.encryptedFileName)), using: key),
