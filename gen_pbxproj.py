@@ -44,6 +44,7 @@ EXAM_GROUP = uid("group.exam")
 DOC_GROUP = uid("group.doctor")
 REP_GROUP = uid("group.report")
 LIB_GROUP = uid("group.lib")
+INTAKE_GROUP = uid("group.intake")
 PRODUCT_REF = uid("file.product")
 INFO_REF = uid("file.info")
 ENT_REF = uid("file.entitlements")
@@ -168,6 +169,7 @@ pbx = f'''// !$*UTF8*$!
 \t\t\t\t{DOC_GROUP} /* Doctor */,
 \t\t\t\t{REP_GROUP} /* Report */,
 \t\t\t\t{LIB_GROUP} /* Library */,
+\t\t\t\t{INTAKE_GROUP} /* Intake */,
 {chr(10).join(feat_root_children)}
 \t\t\t);
 \t\t\tpath = Features;
@@ -179,6 +181,14 @@ pbx = f'''// !$*UTF8*$!
 {chr(10).join(exam_children)}
 \t\t\t);
 \t\t\tpath = Examination;
+\t\t\tsourceTree = "<group>";
+\t\t}};
+\t\t{INTAKE_GROUP} /* Intake */ = {{
+\t\t\tisa = PBXGroup;
+\t\t\tchildren = (
+{chr(10).join(intake_children)}
+\t\t\t);
+\t\t\tpath = Intake;
 \t\t\tsourceTree = "<group>";
 \t\t}};
 \t\t{DOC_GROUP} /* Doctor */ = {{

@@ -203,6 +203,7 @@
 				81346CF0A5655089B1CCDCE0 /* Doctor */,
 				70D01DAC21FB5A829E5AD79B /* Report */,
 				90031986F4405FF88C52AADB /* Library */,
+				8E6B094E6C935FA2B30E0D50 /* Intake */,
 				428CC60AA0555CFA8A31114E /* AppEntryGateView.swift */,
 				CD7C6640210D5CE5B68AAB42 /* AuthGateView.swift */,
 				E5B9EE80AA7B59D6A350B19A /* BridgeImportView.swift */,
@@ -231,6 +232,18 @@
 				00D0263F98705AFC9169D6D1 /* VerificationView.swift */,
 			);
 			path = Examination;
+			sourceTree = "<group>";
+		};
+		8E6B094E6C935FA2B30E0D50 /* Intake */ = {
+			isa = PBXGroup;
+			children = (
+				E538BAFD612D5FC6AA0B2E88 /* BurstCaptureViews.swift */,
+				4EFAA473B20D5E4BB0928D74 /* DefenseView.swift */,
+				200A70F8660F5F6581DE883D /* IntakeCoordinatorView.swift */,
+				58AB7888E60B5953B13D658F /* IntakeExamView.swift */,
+				26027459EA7050D7B54FDF0E /* IntakeSupportViews.swift */,
+			);
+			path = Intake;
 			sourceTree = "<group>";
 		};
 		81346CF0A5655089B1CCDCE0 /* Doctor */ = {
