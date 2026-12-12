@@ -32,9 +32,12 @@ final class AlbumManager: ObservableObject {
         } else {
             config = BundledConfig.load ?? .default
         }
-        documents = (try? storage.loadCodable(PrisonDocuments.self, name: documentsName))
-            ?? BundledDocuments.load
-            ?? .default
+        let storedDocs = try? storage.loadCodable(PrisonDocuments.self, name: documentsName)
+        if let storedDocs, !storedDocs.rules.isEmpty {
+            documents = storedDocs
+        } else {
+            documents = BundledDocuments.load() ?? .default
+        }
 
         for album in albums {
             for sid in album.sessionIDs {
