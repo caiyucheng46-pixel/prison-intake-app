@@ -95,6 +95,7 @@ final class NetworkSync: ObservableObject {
         let sentAt: Date
         let config: SystemConfig?   // text steps / instructions only
         let documents: PrisonDocuments? // all editable prison documents
+        let courseDocuments: CourseDocuments? // editable sex-ed course documents
         let albums: [SanitizedAlbum]
         let sessions: [SanitizedSession]
         let reports: [SanitizedReport]
@@ -110,6 +111,7 @@ final class NetworkSync: ObservableObject {
             sentAt: Date(),
             config: albums.config,
             documents: albums.documents,
+            courseDocuments: CourseManager.shared.documents,
             albums: albums.albums.map { a in
                 SanitizedAlbum(
                     id: a.id, name: a.name, startTime: a.startTime,

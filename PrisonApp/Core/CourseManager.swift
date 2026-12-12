@@ -30,6 +30,17 @@ struct CourseSession: Codable, Identifiable {
     var lectureDone: Bool = false
     var greetedInUniform: Bool = false
 
+    /// Teaching reflections, one per finished lecture round.
+    struct Reflection: Codable, Identifiable {
+        var id: String = UUID().uuidString
+        var createdAt: Date = Date()
+        var strengths: String = ""
+        var improvements: String = ""
+        var notes: String = ""
+    }
+    var reflections: [Reflection] = []
+    var longImageID: String?
+
     var photoAssets: [String] = []
     var videoAssets: [String] = []
 }
@@ -53,8 +64,19 @@ final class CourseManager: ObservableObject {
     private let name = "course-session"
 
     @Published var session: CourseSession?
+    @Published var documents: CourseDocuments = .default
 
-    private init() { reload() }
+    private let docsName = "course-documents"
+
+    private init() {
+        reload()
+        documents = (try? storage.loadCodable(CourseDocuments.self, name: docsName)) ?? .default
+    }
+
+    func saveDocuments(_ docs: CourseDocuments) {
+        documents = docs
+        try? storage.saveCodable(docs, as: docsName)
+    }
 
     func reload() {
         session = try? storage.loadCodable(CourseSession.self, name: name)

@@ -26,7 +26,7 @@ struct CourseHomeView: View {
                         }
                         Spacer()
                     }
-                    Text("公开课").font(.largeTitle.bold()).foregroundColor(Theme.text)
+                    Text("性教育公开课").font(.largeTitle.bold()).foregroundColor(Theme.text)
                     Text("课题：《拥抱成年——青春期健康与自我认知》 · 授课 20 分钟")
                         .font(.subheadline).foregroundColor(Theme.text2)
 
@@ -47,21 +47,21 @@ struct CourseHomeView: View {
                         ) { showLecture = true }
                         CourseZoneCard(
                             icon: "folder.badge.gearshape", title: "管理区",
-                            subtitle: "影像查看 · 备课进度 · 重置一轮",
+                            subtitle: "文档 · 分时段相册 · 教学反思 · 长图导出",
                             state: "管理权限", enabled: true
                         ) { showManagement = true }
                     }
 
-                    Text("全程成年人模拟 · 素材只能自行创作，禁止外部导入 · 全部影像本机加密")
+                    Text("全程成年人模拟 · 上一堂性教育公开课 · 素材自行创作 · 全部影像本机加密")
                         .font(.caption).foregroundColor(Theme.text2)
                 }
                 .padding(20)
             }
         }
-        .sheet(isPresented: $showIntro) { CourseIntroView(onDone: { showIntro = false }) }
+        .fullScreenCover(isPresented: $showIntro) { CourseIntroView(onDone: { showIntro = false }) }
         .fullScreenCover(isPresented: $showPrep) { CoursePrepView(onExit: { showPrep = false }) }
         .fullScreenCover(isPresented: $showLecture) { CourseLectureView(onExit: { showLecture = false }) }
-        .sheet(isPresented: $showManagement) { CourseManagementView() }
+        .fullScreenCover(isPresented: $showManagement) { CourseManagementView(onExit: { showManagement = false }) }
         .onAppear { _ = course.ensureSession() }
     }
 }
