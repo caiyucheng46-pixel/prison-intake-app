@@ -291,11 +291,13 @@ final class VideoPipeline {
            ) {
             try? compAudio.insertTimeRange(range, of: track, at: .zero)
         }
-        for line in lines where line.voiceEnabled, let au = audioByLine[line.id],
-              let a = try? AVAsset(url: au), let t = a.tracks(withMediaType: .audio).first,
-              let compAudio = composition.addMutableTrack(
-                  withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid
-              ) {
+        for line in lines where line.voiceEnabled {
+            guard let au = audioByLine[line.id],
+                  let a = try? AVAsset(url: au),
+                  let t = a.tracks(withMediaType: .audio).first,
+                  let compAudio = composition.addMutableTrack(
+                      withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid
+                  ) else { continue }
             let at = CMTime(seconds: line.atSeconds, preferredTimescale: 600)
             try? compAudio.insertTimeRange(
                 CMTimeRange(start: .zero, duration: t.timeRange.duration), of: t, at: at
