@@ -316,6 +316,9 @@ final class VideoPipeline {
         // Burn each timed subtitle into a text layer over the video.
         let parent = CALayer()
         parent.frame = CGRect(origin: .zero, size: vc.renderSize)
+        let videoLayer = CALayer()
+        videoLayer.frame = CGRect(origin: .zero, size: vc.renderSize)
+        parent.addSublayer(videoLayer)
         for line in lines where !line.text.isEmpty {
             let textLayer = CATextLayer()
             textLayer.string = line.text
@@ -338,7 +341,7 @@ final class VideoPipeline {
             parent.addSublayer(textLayer)
         }
         vc.animationTool = AVVideoCompositionCoreAnimationTool(
-            additionalAnimationLayer: parent
+            postProcessingInFrameLayer: parent, videoLayer: videoLayer
         )
 
         guard let exporter = AVAssetExportSession(
