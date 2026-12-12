@@ -67,16 +67,19 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showExitGate) {
             ExitGateView(
-                onVerified: { showExitGate = false; active = nil; phase = .launcher; pendingExit = nil },
+                onVerified: { GuidanceManager.shared.stop(); showExitGate = false; active = nil; phase = .launcher; pendingExit = nil },
                 onCancel: { showExitGate = false; pendingExit = nil }
             )
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+            GuidanceManager.shared.stop()
             if phase != .animation { phase = .entryGate }
         }
     }
 
     private func requestExit(_ module: AppModule) {
+        // Never let narration continue after the user leaves a module.
+        GuidanceManager.shared.stop()
         if module.needsExitAuth {
             pendingExit = module
             showExitGate = true

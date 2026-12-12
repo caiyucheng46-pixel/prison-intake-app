@@ -77,6 +77,7 @@ final class GuidanceManager: NSObject, ObservableObject, AVSpeechSynthesizerDele
         guard !text.isEmpty else { return }
         pendingScript = []
         sequenceToken += 1
+        currentToken = sequenceToken
         lastSpoken = text
         isSpeaking = true
         let u = makeUtterance(text)
@@ -86,6 +87,7 @@ final class GuidanceManager: NSObject, ObservableObject, AVSpeechSynthesizerDele
 
     func stop() {
         sequenceToken += 1
+        currentToken = 0
         pendingScript = []
         currentUtterance = nil
         liveSynthesizer.stopSpeaking(at: .immediate)
@@ -105,6 +107,7 @@ final class GuidanceManager: NSObject, ObservableObject, AVSpeechSynthesizerDele
         isSpeaking = true
         pendingScript = script
         pendingIndex = 0
+        currentToken = token
         speakPending(interval: interval)
     }
 
@@ -121,7 +124,7 @@ final class GuidanceManager: NSObject, ObservableObject, AVSpeechSynthesizerDele
     private var pendingScript: [String] = []
     private var pendingIndex = 0
     private var currentUtterance: AVSpeechUtterance?
-
+    private var currentToken = 0
 
     // MARK: - Speech delegate (sequence progression)
     func speechSynthesizer(
@@ -129,7 +132,7 @@ final class GuidanceManager: NSObject, ObservableObject, AVSpeechSynthesizerDele
         didFinish utterance: AVSpeechUtterance
     ) {
         // Ignore callbacks for utterances from a superseded sequence.
-        guard utterance === currentUtterance else { return }
+        guard utterance === currentUtterance, currentToken == sequenceToken else { return }
         currentUtterance = nil
         guard pendingIndex < pendingScript.count else {
             isSpeaking = false
@@ -148,7 +151,7 @@ final class GuidanceManager: NSObject, ObservableObject, AVSpeechSynthesizerDele
         _ synthesizer: AVSpeechSynthesizer,
         didCancel utterance: AVSpeechUtterance
     ) {
-        guard utterance === currentUtterance else { return }
+        guard utterance === currentUtterance, currentToken == sequenceToken else { return }
         currentUtterance = nil
         if pendingScript.isEmpty { isSpeaking = false }
     }

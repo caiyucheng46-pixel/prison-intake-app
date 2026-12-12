@@ -79,6 +79,7 @@ struct IntakeCoordinatorView: View {
                     progressBar
                     stageView
                 }
+                .onDisappear { GuidanceManager.shared.stop() }
             }
         }
     }
