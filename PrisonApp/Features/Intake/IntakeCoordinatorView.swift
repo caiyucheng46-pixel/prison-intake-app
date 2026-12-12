@@ -1,0 +1,160 @@
+import SwiftUI
+
+/// Full prison intake procedure. Camera + microphone stay live throughout;
+/// only designated stages record. Every step is voiced and shows a guidance
+/// overlay that is drawn on screen but never burned into recorded frames.
+enum IntakeStage: Int, CaseIterable {
+    case rules = 0, personal, undress, clothesPrep, clothesShoot, nudePrep,
+         nudeShoot, exam, storage, defense, complete
+
+    var title: String {
+        switch self {
+        case .rules: return "监规阅读"
+        case .personal: return "个人信息与正脸"
+        case .undress: return "脱衣准备"
+        case .clothesPrep: return "衣物摆放准备"
+        case .clothesShoot: return "衣物拍摄"
+        case .nudePrep: return "裸体拍摄准备"
+        case .nudeShoot: return "裸体四角度拍摄"
+        case .exam: return "基础体检"
+        case .storage: return "物品寄存"
+        case .defense: return "答辩"
+        case .complete: return "程序完成"
+        }
+    }
+}
+
+struct IntakeCoordinatorView: View {
+    @EnvironmentObject var albums: AlbumManager
+    @State private var stage: IntakeStage = .rules
+    @State private var session: ExamSession?
+    @State private var personalInfo = PersonalInfo(
+        fullName: "", gender: "", birthDate: Date(), idNumber: "", phone: "",
+        height: "", weight: "", allergies: "", notes: ""
+    )
+    @State private var faceTaken = false
+    @State private var inventory: [String: Bool] = [:]
+    @State private var assetIDs: [String] = []
+    @State private var showLanding = true
+
+    private var docs: PrisonDocuments { albums.documents }
+
+    var body: some View {
+        ZStack {
+            Theme.bg.ignoresSafeArea()
+            if showLanding {
+                IntakeLandingView(start: start)
+            } else {
+                VStack(spacing: 0) {
+                    progressBar
+                    stageView
+                }
+            }
+        }
+    }
+
+    private var progressBar: some View {
+        HStack(spacing: 5) {
+            ForEach(IntakeStage.allCases, id: \.self) { s in
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(s.rawValue <= stage.rawValue ? Theme.accent : Theme.surface2)
+                    .frame(height: 4)
+            }
+        }
+        .padding(.horizontal, 16).padding(.top, 10)
+    }
+
+    @ViewBuilder
+    private var stageView: some View {
+        switch stage {
+        case .rules:
+            RulesView(lines: docs.rules) { advance(.personal) }
+        case .personal:
+            IntakePersonalView(info: $personalInfo, faceTaken: $faceTaken, albumID: session?.albumID ?? "") {
+                guard let s = session else { return }
+                var u = s; u.personalInfo = personalInfo; u.status = .personalInfo
+                albums.updateSession(u); session = u
+                advance(.undress)
+            }
+        case .undress:
+            TimedInstructionView(
+                title: "脱衣准备", seconds: 60,
+                lines: docs.stages["intake"] ?? [],
+                buttonTitle: "已脱下全部衣物并摆放，下一步"
+            ) { advance(.clothesPrep) }
+        case .clothesPrep:
+            TimedInstructionView(
+                title: "衣物摆放准备", seconds: 60,
+                lines: docs.stages["prep"] ?? [],
+                buttonTitle: "准备完成，开始拍摄衣物"
+            ) { advance(.clothesShoot) }
+        case .clothesShoot:
+            GuidedCaptureView(
+                title: "衣物拍摄", albumID: session?.albumID ?? "",
+                checkItemID: "inventory", minSeconds: 30, autoBurst: false,
+                lines: docs.stages["prep"] ?? []
+            ) { ids in assetIDs.append(contentsOf: ids); advance(.nudePrep) }
+        case .nudePrep:
+            TimedInstructionView(
+                title: "裸体拍摄准备", seconds: 60,
+                lines: ["系统指令：请站到指定位置，正面朝向镜头，双手自然下垂。",
+                        "系统指令：一分钟后开始四角度自动连拍，请保持姿势。"],
+                buttonTitle: "准备完成，开始拍摄"
+            ) { advance(.nudeShoot) }
+        case .nudeShoot:
+            NudeBurstView(albumID: session?.albumID ?? "", lines: docs.stages["nude"] ?? []) { ids in
+                assetIDs.append(contentsOf: ids); advance(.exam)
+            }
+        case .exam:
+            IntakeExamView(sessionID: session?.id ?? "") { advance(.storage) }
+        case .storage:
+            InventoryView(fields: docs.inventoryFields, values: $inventory) { advance(.defense) }
+        case .defense:
+            DefenseView(albumID: session?.albumID ?? "", prompts: docs.defensePrompts,
+                        lines: docs.stages["defense"] ?? []) { ids in
+                assetIDs.append(contentsOf: ids); advance(.complete)
+            }
+        case .complete:
+            CompletionView(text: docs.completionNotice) {
+                showLanding = true; stage = .rules
+            }
+        }
+    }
+
+    private func advance(_ next: IntakeStage) {
+        withAnimation { stage = next }
+        GuidanceManager.shared.speak(next.title)
+    }
+
+    private func start() {
+        do {
+            let s = try albums.createSession(selectedItemIDs: [])
+            session = s; showLanding = false; stage = .rules
+            GuidanceManager.shared.speak("入监程序开始，请阅读监规")
+        } catch {}
+    }
+}
+
+struct IntakeLandingView: View {
+    let start: () -> Void
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                Spacer(minLength: 30)
+                Image(systemName: "building.2.fill").font(.system(size: 70)).foregroundColor(Theme.accent)
+                Text("监狱入监中心").font(.largeTitle.bold()).foregroundColor(Theme.text)
+                Text("入监登记与核验流程").font(.subheadline).foregroundColor(Theme.text2)
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("阅读监规 → 个人信息 → 脱衣与影像留存", systemImage: "checkmark.circle")
+                    Label("四角度拍摄 → 基础体检 → 物品寄存", systemImage: "checkmark.circle")
+                    Label("答辩确认 → 等待管理端签发入狱证明", systemImage: "checkmark.circle")
+                }
+                .font(.footnote).foregroundColor(Theme.text2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding().cardBackground()
+                Button(action: start) { Text("开始入监程序").primaryButton() }
+                Spacer(minLength: 30)
+            }.padding(28)
+        }
+    }
+}

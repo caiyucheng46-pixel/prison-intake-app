@@ -2,42 +2,38 @@ import SwiftUI
 import UIKit
 
 enum AppModule: String, CaseIterable, Identifiable {
-    case exam, doctor, report, library
+    case intake, certificate, management
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .exam: return "体检中心"
-        case .doctor: return "医生工作站"
-        case .report: return "报告中心"
-        case .library: return "影像资料库"
+        case .intake: return "服务端"
+        case .certificate: return "入狱证明"
+        case .management: return "管理端"
         }
     }
     var subtitle: String {
         switch self {
-        case .exam: return "独立引导式体检流程"
-        case .doctor: return "检查相册与报告撰写"
-        case .report: return "查看与导出体检报告"
-        case .library: return "按时间戳归档的全部影像"
+        case .intake: return "入监流程 · 全程语音引导"
+        case .certificate: return "查看与导出已签发的入狱证明"
+        case .management: return "影像核验 · 证明签发 · 文档配置"
         }
     }
     var icon: String {
         switch self {
-        case .exam: return "stethoscope"
-        case .doctor: return "cross.case.fill"
-        case .report: return "doc.text.magnifyingglass"
-        case .library: return "photo.stack"
+        case .intake: return "door.left.hand.open"
+        case .certificate: return "doc.text.fill"
+        case .management: return "building.2.fill"
         }
     }
     var gradient: [Color] {
         switch self {
-        case .exam: return [Theme.accent, Theme.accent2]
-        case .doctor: return [Theme.success, Theme.accent]
-        case .report: return [Theme.accent2, Theme.danger]
-        case .library: return [Color(UIColor(red: 0.17, green: 0.48, blue: 0.48, alpha: 1)), Theme.accent]
+        case .intake: return [Theme.accent, Theme.accent2]
+        case .certificate: return [Theme.accent2, Theme.danger]
+        case .management: return [Theme.success, Theme.accent]
         }
     }
-    var needsExitAuth: Bool { self == .exam || self == .report }
+    var needsExitAuth: Bool { self == .intake || self == .certificate }
 }
 
 enum AppPhase {
@@ -114,7 +110,7 @@ struct LauncherView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("健康体检中心").font(.largeTitle.bold()).foregroundColor(Theme.text)
+                        Text("监狱入监中心").font(.largeTitle.bold()).foregroundColor(Theme.text)
                         Text("请选择要进入的模块").font(.subheadline).foregroundColor(Theme.text2)
                     }
                     .padding(.top, 24)
@@ -209,10 +205,9 @@ struct ModuleContainer: View {
             .background(Theme.surface.opacity(0.6))
 
             switch module {
-            case .exam: ExamCoordinatorView()
-            case .doctor: DoctorHomeView()
-            case .report: ReportBrowserView()
-            case .library: LibraryView()
+            case .intake: IntakeCoordinatorView()
+            case .management: DoctorHomeView()
+            case .certificate: ReportBrowserView()
             }
         }
     }

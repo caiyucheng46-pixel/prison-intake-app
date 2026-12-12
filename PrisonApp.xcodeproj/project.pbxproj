@@ -48,6 +48,11 @@
 		59916F95924D5A57B1F25FF9 /* SignatureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16AD4B3965155D52BF5F5BB6 /* SignatureView.swift */; };
 		F76BF7AEF1385C0695D4D8A7 /* UndressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75020E51A89755F2A27764C4 /* UndressView.swift */; };
 		5F672608E5E85E01AF8211AA /* VerificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D0263F98705AFC9169D6D1 /* VerificationView.swift */; };
+		4B505032BB2751E6A8DC8C9E /* BurstCaptureViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E538BAFD612D5FC6AA0B2E88 /* BurstCaptureViews.swift */; };
+		5886D122B0785A0790611E1A /* DefenseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EFAA473B20D5E4BB0928D74 /* DefenseView.swift */; };
+		A105DCB3A99A55F091EE09BF /* IntakeCoordinatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200A70F8660F5F6581DE883D /* IntakeCoordinatorView.swift */; };
+		C0710C00DD915B46BF843016 /* IntakeExamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58AB7888E60B5953B13D658F /* IntakeExamView.swift */; };
+		75F526B223B35B418BB2F661 /* IntakeSupportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26027459EA7050D7B54FDF0E /* IntakeSupportViews.swift */; };
 		0D117744EC375EAAAF975E18 /* LaunchAnimationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA775B467AFB5160B91D683E /* LaunchAnimationView.swift */; };
 		89AD719D512B5E118A9CF341 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962B25DCA6735721AA2684EE /* LibraryView.swift */; };
 		BF60FEC779D8561585848DFA /* ModuleExit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 698C642C75755DFD9A96B069 /* ModuleExit.swift */; };
@@ -103,6 +108,11 @@
 		16AD4B3965155D52BF5F5BB6 /* SignatureView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SignatureView.swift"; sourceTree = "<group>"; };
 		75020E51A89755F2A27764C4 /* UndressView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UndressView.swift"; sourceTree = "<group>"; };
 		00D0263F98705AFC9169D6D1 /* VerificationView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VerificationView.swift"; sourceTree = "<group>"; };
+		E538BAFD612D5FC6AA0B2E88 /* BurstCaptureViews.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BurstCaptureViews.swift"; sourceTree = "<group>"; };
+		4EFAA473B20D5E4BB0928D74 /* DefenseView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DefenseView.swift"; sourceTree = "<group>"; };
+		200A70F8660F5F6581DE883D /* IntakeCoordinatorView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "IntakeCoordinatorView.swift"; sourceTree = "<group>"; };
+		58AB7888E60B5953B13D658F /* IntakeExamView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "IntakeExamView.swift"; sourceTree = "<group>"; };
+		26027459EA7050D7B54FDF0E /* IntakeSupportViews.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "IntakeSupportViews.swift"; sourceTree = "<group>"; };
 		FA775B467AFB5160B91D683E /* LaunchAnimationView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LaunchAnimationView.swift"; sourceTree = "<group>"; };
 		962B25DCA6735721AA2684EE /* LibraryView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LibraryView.swift"; sourceTree = "<group>"; };
 		698C642C75755DFD9A96B069 /* ModuleExit.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ModuleExit.swift"; sourceTree = "<group>"; };
@@ -365,6 +375,11 @@
 				59916F95924D5A57B1F25FF9 /* in Sources */,
 				F76BF7AEF1385C0695D4D8A7 /* in Sources */,
 				5F672608E5E85E01AF8211AA /* in Sources */,
+				4B505032BB2751E6A8DC8C9E /* in Sources */,
+				5886D122B0785A0790611E1A /* in Sources */,
+				A105DCB3A99A55F091EE09BF /* in Sources */,
+				C0710C00DD915B46BF843016 /* in Sources */,
+				75F526B223B35B418BB2F661 /* in Sources */,
 				0D117744EC375EAAAF975E18 /* in Sources */,
 				89AD719D512B5E118A9CF341 /* in Sources */,
 				BF60FEC779D8561585848DFA /* in Sources */,
