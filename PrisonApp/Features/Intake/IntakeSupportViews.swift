@@ -43,16 +43,9 @@ struct RulesView: View {
     /// separate utterance so the speech engine never truncates long text.
     private func speakRules() {
         guard !lines.isEmpty else { return }
-        GuidanceManager.shared.speak("请完整阅读以下监狱管理规定")
-        var script = lines
-        func next() {
-            guard !script.isEmpty else { return }
-            let line = script.removeFirst()
-            DispatchQueue.main.async { speakingIndex += 1 }
-            GuidanceManager.shared.speak(line)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 6) { next() }
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { next() }
+        // Engine-driven serial playback: no external timers, no truncation and
+        // no interruption from unrelated speak() calls mid-sequence.
+        GuidanceManager.shared.speakSequence(["请完整阅读以下监狱管理规定"] + lines)
     }
 }
 
@@ -124,14 +117,8 @@ struct TimedInstructionView: View {
     }
 
     private func speakCurrent() {
-        guard lineIndex < lines.count else { return }
-        GuidanceManager.shared.speak(lines[lineIndex])
-        if lineIndex + 1 < lines.count {
-            let delay = Double(seconds / max(1, lines.count))
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                lineIndex += 1; speakCurrent()
-            }
-        }
+        // Speak all guidance lines in order through the engine queue.
+        GuidanceManager.shared.speakSequence(lines)
     }
 }
 

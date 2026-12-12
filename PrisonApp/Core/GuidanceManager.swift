@@ -6,7 +6,7 @@ import Combine
 /// recorded video, so the guidance is audible on playback even offline.
 /// Offline synthesis uses AVSpeechSynthesizer.write(_:toBufferCallback:),
 /// capturing PCM buffers into a WAV file via AVAudioFile.
-final class GuidanceManager: ObservableObject {
+final class GuidanceManager: ObservableObject, AVSpeechSynthesizerDelegate {
 
     static let shared = GuidanceManager()
     private let liveSynthesizer = AVSpeechSynthesizer()
@@ -17,7 +17,11 @@ final class GuidanceManager: ObservableObject {
 
     private var voiceIdentifier: String?
 
-    private init() { configureAudioSession() }
+    private init() {
+        voiceIdentifier = UserDefaults.standard.string(forKey: "guidance.voice")
+        liveSynthesizer.delegate = self
+        configureAudioSession()
+    }
 
     private func configureAudioSession() {
         let session = AVAudioSession.sharedInstance()
@@ -25,7 +29,32 @@ final class GuidanceManager: ObservableObject {
         try? session.setActive(true)
     }
 
-    func setVoice(_ identifier: String?) { voiceIdentifier = identifier }
+    func setVoice(_ identifier: String?) {
+        voiceIdentifier = identifier
+        UserDefaults.standard.set(identifier, forKey: "guidance.voice")
+    }
+
+    func currentVoiceIdentifier() -> String? {
+        voiceIdentifier ?? UserDefaults.standard.string(forKey: "guidance.voice")
+    }
+
+    /// All installed Chinese voices. iOS ships several (Tingting / Ting-Ting /
+    /// Mei-Jia / Sin-ji ...) and enhanced voices may need downloading in
+    /// Settings; this list reflects what is actually available on-device.
+    func availableVoices() -> [(identifier: String, name: String, quality: String)] {
+        AVSpeechSynthesisVoice.speechVoices()
+            .filter { $0.language.hasPrefix("zh") }
+            .map { (identifier: $0.identifier, name: $0.name, quality: voiceQuality($0.quality)) }
+            .sorted { $0.name < $1.name }
+    }
+
+    private func voiceQuality(_ q: AVSpeechSynthesisVoiceQuality) -> String {
+        switch q {
+        case .enhanced: return "增强"
+        case .premium: return "高品质"
+        default: return "标准"
+        }
+    }
 
     private func makeUtterance(_ text: String) -> AVSpeechUtterance {
         let u = AVSpeechUtterance(string: text)
@@ -33,7 +62,7 @@ final class GuidanceManager: ObservableObject {
         u.pitchMultiplier = 1.0
         u.volume = 1.0
         u.postUtteranceDelay = 0.35
-        if let id = voiceIdentifier, let v = AVSpeechSynthesisVoice(identifier: id) {
+        if let id = currentVoiceIdentifier(), let v = AVSpeechSynthesisVoice(identifier: id) {
             u.voice = v
         } else {
             u.voice = AVSpeechSynthesisVoice(language: "zh-CN") ?? AVSpeechSynthesisVoice(language: "zh")
@@ -45,16 +74,71 @@ final class GuidanceManager: ObservableObject {
 
     func speak(_ text: String) {
         guard !text.isEmpty else { return }
+        pendingScript = []
         lastSpoken = text
         isSpeaking = true
         liveSynthesizer.speak(makeUtterance(text))
     }
 
     func stop() {
+        sequenceToken += 1
         liveSynthesizer.stopSpeaking(at: .immediate)
         isSpeaking = false
     }
 
+    /// Speaks a script serially using the speech engine's own delegate, so a
+    /// later `speak()` or `stop()` cannot leave half-sentences hanging. Each
+    /// new sequence invalidates the previous one via `sequenceToken`.
+    private var sequenceToken = 0
+    func speakSequence(_ lines: [String], interval: TimeInterval = 0.4) {
+        let token = sequenceToken + 1
+        sequenceToken = token
+        liveSynthesizer.stopSpeaking(at: .immediate)
+        let script = lines.filter { !$0.isEmpty }
+        guard !script.isEmpty else { return }
+        isSpeaking = true
+        func step(_ i: Int) {
+            guard i < script.count, token == sequenceToken else { return }
+            let u = makeUtterance(script[i])
+            u.postUtteranceDelay = interval
+            liveSynthesizer.speak(u)
+            // Sequence progression handled by delegate below via pending queue.
+        }
+        pendingScript = script
+        pendingIndex = 0
+        step(0)
+    }
+
+    private var pendingScript: [String] = []
+    private var pendingIndex = 0
+    private var sequenceDelegateSet = false
+
+
+    // MARK: - Speech delegate (sequence progression)
+    func speechSynthesizer(
+        _ synthesizer: AVSpeechSynthesizer,
+        didFinish utterance: AVSpeechUtterance
+    ) {
+        guard !pendingScript.isEmpty, pendingIndex < pendingScript.count else {
+            isSpeaking = false
+            return
+        }
+        pendingIndex += 1
+        guard pendingIndex < pendingScript.count else {
+            pendingScript = []
+            isSpeaking = false
+            return
+        }
+        let u = makeUtterance(pendingScript[pendingIndex])
+        synthesizer.speak(u)
+    }
+
+    func speechSynthesizer(
+        _ synthesizer: AVSpeechSynthesizer,
+        didCancel utterance: AVSpeechUtterance
+    ) {
+        if pendingScript.isEmpty { isSpeaking = false }
+    }
     // MARK: - Offline synthesis into a file
 
     /// Writes each guidance line into a WAV audio file using the system speech

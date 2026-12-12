@@ -8,6 +8,8 @@ struct ConfigEditorView: View {
     @State private var endpoint: String = NetworkSync.shared.endpoint
 
     @State private var loaded = false
+    @State private var voices: [(identifier: String, name: String, quality: String)] = []
+    @State private var selectedVoice: String = "system"
 
     var body: some View {
         NavigationStack {
@@ -39,6 +41,20 @@ struct ConfigEditorView: View {
                         TextEditor(text: $draft.privacyPolicy).frame(minHeight: 100)
                         TextEditor(text: $draft.complianceText).frame(minHeight: 100)
                     }
+                    Section("语音包（全程引导与视频内字幕语音）") {
+                        Picker("语音", selection: $selectedVoice) {
+                            Text("系统默认中文").tag("system")
+                            ForEach(voices, id: \.identifier) { v in
+                                Text("\(v.name) · \(v.quality)").tag(v.identifier)
+                            }
+                        }
+                        .onChange(of: selectedVoice) { _, new in
+                            GuidanceManager.shared.setVoice(new == "system" ? nil : new)
+                            GuidanceManager.shared.speak("当前语音已切换")
+                        }
+                        Text("增强/高品质语音需在系统设置 → 辅助功能 → 朗读内容 → 声音中下载。")
+                            .font(.caption2).foregroundColor(Theme.text2)
+                    }
                     Section("联网备份") {
                         TextField("笔记本接收端 URL", text: $endpoint)
                             .textFieldStyle(.plain).foregroundColor(Theme.text)
@@ -48,7 +64,7 @@ struct ConfigEditorView: View {
                 .scrollContentBackground(.hidden)
                 .colorScheme(.dark)
             }
-            .navigationTitle("管理端配置")
+            .navigationTitle("{title}")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) { Button("取消") { dismiss() } }
@@ -67,7 +83,11 @@ struct ConfigEditorView: View {
                     editingItem = nil
                 }
             }
-            .onAppear { if !loaded { draft = albums.config; loaded = true } }
+            .onAppear {
+                if !loaded { draft = albums.config; loaded = true }
+                voices = GuidanceManager.shared.availableVoices()
+                selectedVoice = GuidanceManager.shared.currentVoiceIdentifier() ?? "system"
+            }
         }
     }
 

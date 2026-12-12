@@ -84,20 +84,17 @@ struct GuidedCaptureView: View {
     }
 
     private func start() {
+        // Continuous engine-driven narration for the whole segment; no
+        // competing speak() calls while recording is in progress.
+        GuidanceManager.shared.speakSequence(lines)
         let url = StorageManager.shared.tempURL(for: "guided-\(UUID().uuidString).mov")
         capture.startRecording(to: url) { result in
             DispatchQueue.main.async {
                 if let u = result {
                     segments.append(u); durations.append(capture.recordedDuration)
-                    if lineIndex + 1 < lines.count { lineIndex += 1; speak() }
                 } else { errorMessage = "录制失败，请重试" }
             }
         }
-    }
-
-    private func speak() {
-        guard lineIndex < lines.count else { return }
-        GuidanceManager.shared.speak(lines[lineIndex])
     }
 
     private func finish() {

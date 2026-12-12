@@ -78,7 +78,7 @@ struct DefenseView: View {
                 }
             }
         }
-        .onDisappear { capture.stopPreview() }
+        .onDisappear { capture.stopPreview(); GuidanceManager.shared.stop() }
     }
 
     @State private var recordedURL: URL?
@@ -96,16 +96,8 @@ struct DefenseView: View {
     }
 
     private func runPrompts() {
-        // Speak the stage intro first, then each prompt in sequence. The whole
-        // time recording remains on — nothing is left to free narration.
-        let script = lines + prompts
-        func speak(at i: Int) {
-            guard i < script.count, recording else { return }
-            DispatchQueue.main.async { promptIndex = min(i, prompts.count - 1) }
-            GuidanceManager.shared.speak(script[i])
-            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { speak(at: i + 1) }
-        }
-        speak(at: 0)
+        // Engine-driven sequence; stops cleanly with GuidanceManager.stop().
+        GuidanceManager.shared.speakSequence(lines + prompts)
     }
 
     private func finish() {
