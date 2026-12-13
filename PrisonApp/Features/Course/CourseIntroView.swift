@@ -4,6 +4,7 @@ import SwiftUI
 /// clothed full-body and nude full-body shots. Each shot: confirm -> 60s prep
 /// -> timed auto-capture with voice guidance.
 struct CourseIntroView: View {
+    let onBack: () -> Void
     @EnvironmentObject var albums: AlbumManager
     @StateObject private var course = CourseManager.shared
     let onDone: () -> Void
@@ -57,6 +58,14 @@ struct CourseIntroView: View {
             }
             .navigationTitle("自我介绍")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button { onBack() } label: {
+                        HStack(spacing: 4) { Image(systemName: "chevron.left"); Text("返回") }
+                            .foregroundColor(Theme.accent)
+                    }
+                }
+            }
             .sheet(item: $shootKind) { kind in
                 CourseTimedShotView(
                     albumID: albumID, kind: kind.rawValue,

@@ -5,6 +5,7 @@ import SwiftUI
 struct CourseCameraView: View {
     @EnvironmentObject var albums: AlbumManager
     let albumID: String
+    let onBack: () -> Void
 
     @StateObject private var capture = VideoCaptureSession()
     @State private var mode: Mode = .manual
@@ -29,7 +30,10 @@ struct CourseCameraView: View {
 
             VStack {
                 HStack {
-                    Button("返回备课") { done() }.foregroundColor(.white)
+                    Button { onBack() } label: {
+                        HStack(spacing: 4) { Image(systemName: "chevron.left"); Text("返回备课") }
+                            .foregroundColor(.white)
+                    }
                     Spacer()
                     Picker("模式", selection: $mode) {
                         Text("手动").tag(Mode.manual)
@@ -85,8 +89,6 @@ struct CourseCameraView: View {
         .onDisappear { capture.stopPreview() }
     }
 
-    private func done() { capture.stopPreview() }
-
     private func takePhoto() {
         capture.captureStill { data in
             guard let data,
@@ -130,9 +132,30 @@ struct CourseCameraView: View {
         capture.startRecording(to: url) { result in
             DispatchQueue.main.async {
                 recording = false
-                if result != nil { status = "视频已录制，可在字幕编辑器加字幕与语音后保存" }
+                guard result != nil else { status = "视频录制失败"; return }
+                // Immediately encrypt & register so it is visible in album/slides
+                // even if the user never opens the subtitle editor.
+                finalizeVideo(url)
+                status = "视频已加密保存；点右上角可加字幕与语音"
             }
         }
+    }
+
+    private func finalizeVideo(_ url: URL) {
+        guard let data = try? Data(contentsOf: url) else { return }
+        let name = "media-course-\(UUID().uuidString).enc"
+        guard let key = try? CryptoManager.shared.albumKey(for: albumID) else { return }
+        do {
+            try CryptoManager.shared.encryptFile(at: url, to: StorageManager.shared.mediaURL(for: name), key: key)
+            let asset = MediaAsset(
+                id: "coursevid-\(UUID().uuidString)", albumID: albumID, kind: .video,
+                encryptedFileName: name, thumbFileName: nil, duration: nil,
+                createdAt: Date(), checkItemID: "course-camera", stepIndex: 0, segmentIndex: 0,
+                caption: "自拍视频"
+            )
+            albums.commitAsset(asset)
+            lastVideoID = asset.id
+        } catch { status = "视频保存失败" }
     }
 
     private func stopVideo() { capture.stopRecording() }

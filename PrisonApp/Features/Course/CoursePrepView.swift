@@ -23,9 +23,9 @@ struct CoursePrepView: View {
             VStack(spacing: 0) {
                 header
                 if tool == .menu { menu }
-                else if tool == .camera { CourseCameraView(albumID: s?.albumID ?? "") }
-                else if tool == .album { CourseAlbumView() }
-                else { SlideEditorView() }
+                else if tool == .camera { CourseCameraView(albumID: s?.albumID ?? "") { tool = .menu } }
+                else if tool == .album { CourseAlbumView { tool = .menu } }
+                else { SlideEditorView { tool = .menu } }
             }
         }
         .fullScreenCover(isPresented: $showExitGate) {

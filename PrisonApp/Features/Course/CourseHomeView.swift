@@ -27,9 +27,6 @@ struct CourseHomeView: View {
                         Spacer()
                     }
                     Text("性教育公开课").font(.largeTitle.bold()).foregroundColor(Theme.text)
-                    Text("课题：《拥抱成年——青春期健康与自我认知》 · 授课 20 分钟")
-                        .font(.subheadline).foregroundColor(Theme.text2)
-
                     VStack(spacing: 14) {
                         CourseZoneCard(
                             icon: "pencil.and.outline", title: "备课区",
@@ -52,13 +49,13 @@ struct CourseHomeView: View {
                         ) { showManagement = true }
                     }
 
-                    Text("全程成年人模拟 · 上一堂性教育公开课 · 素材自行创作 · 全部影像本机加密")
-                        .font(.caption).foregroundColor(Theme.text2)
                 }
                 .padding(20)
             }
         }
-        .fullScreenCover(isPresented: $showIntro) { CourseIntroView(onDone: { showIntro = false }) }
+        .fullScreenCover(isPresented: $showIntro) {
+                CourseIntroView(onBack: { showIntro = false }, onDone: { showIntro = false })
+            }
         .fullScreenCover(isPresented: $showPrep) { CoursePrepView(onExit: { showPrep = false }) }
         .fullScreenCover(isPresented: $showLecture) { CourseLectureView(onExit: { showLecture = false }) }
         .fullScreenCover(isPresented: $showManagement) { CourseManagementView(onExit: { showManagement = false }) }

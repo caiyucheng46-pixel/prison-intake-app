@@ -4,6 +4,7 @@ import AVKit
 /// Simplified slide editor: each page supports text, images and video. All
 /// media must come from the course album (self-created); no external import.
 struct SlideEditorView: View {
+    let onBack: () -> Void
     @EnvironmentObject var albums: AlbumManager
     @StateObject private var course = CourseManager.shared
     @State private var selectedPage = 0
@@ -24,8 +25,10 @@ struct SlideEditorView: View {
             Theme.bg.ignoresSafeArea()
             VStack(spacing: 0) {
                 HStack {
-                    Button("返回备课") { }
-                        .foregroundColor(Theme.text2)
+                    Button { onBack() } label: {
+                        HStack(spacing: 4) { Image(systemName: "chevron.left"); Text("返回备课") }
+                            .foregroundColor(Theme.accent)
+                    }
                     Spacer()
                     Text("备课平台").font(.headline).foregroundColor(Theme.text)
                     Spacer()

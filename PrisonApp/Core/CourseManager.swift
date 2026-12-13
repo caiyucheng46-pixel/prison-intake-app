@@ -61,6 +61,7 @@ struct CourseSlide: Codable, Identifiable {
 final class CourseManager: ObservableObject {
     static let shared = CourseManager()
     private let storage = StorageManager.shared
+    private let crypto = CryptoManager.shared
     private let name = "course-session"
 
     @Published var session: CourseSession?
@@ -83,7 +84,10 @@ final class CourseManager: ObservableObject {
     }
 
     func ensureSession() -> CourseSession {
-        if let s = session { return s }
+        if let s = session {
+            registerAlbum(s)
+            return s
+        }
         let id = UUID().uuidString
         let s = CourseSession(
             id: id,
@@ -91,8 +95,19 @@ final class CourseManager: ObservableObject {
             createdAt: Date()
         )
         session = s
+        registerAlbum(s)
         persist()
         return s
+    }
+
+    /// AlbumManager only lists assets whose album is registered. Register the
+    /// course album so captured photos/videos are visible in album and slides.
+    private func registerAlbum(_ s: CourseSession) {
+        AlbumManager.shared.ensureAlbum(
+            id: s.albumID, name: "性教育公开课",
+            startTime: s.createdAt, sessionID: s.id
+        )
+        _ = try? crypto.albumKey(for: s.albumID)
     }
 
     func save(_ s: CourseSession) { session = s; persist() }

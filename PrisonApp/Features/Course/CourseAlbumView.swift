@@ -4,6 +4,7 @@ import AVKit
 /// Course album: only assets created inside this course, read from the shared
 /// encrypted vault. No system photo-picker, no external import — ever.
 struct CourseAlbumView: View {
+    let onBack: () -> Void
     @EnvironmentObject var albums: AlbumManager
     @StateObject private var course = CourseManager.shared
     @State private var filter: MediaKind? = nil
@@ -23,8 +24,10 @@ struct CourseAlbumView: View {
             Theme.bg.ignoresSafeArea()
             VStack(spacing: 0) {
                 HStack {
-                    Button("返回备课") { }
-                        .foregroundColor(Theme.text2)
+                    Button { onBack() } label: {
+                        HStack(spacing: 4) { Image(systemName: "chevron.left"); Text("返回备课") }
+                            .foregroundColor(Theme.accent)
+                    }
                     Spacer()
                     Text("加密相册").font(.headline).foregroundColor(Theme.text)
                     Spacer()

@@ -95,6 +95,17 @@ final class AlbumManager: ObservableObject {
         persist()
     }
 
+    /// Register an album (e.g. the course's own album) so its assets are
+    /// visible to assets(in:) and the management views.
+    func ensureAlbum(id: String, name: String, startTime: Date, sessionID: String) {
+        guard !albums.contains(where: { $0.id == id }) else { return }
+        albums.append(ExamAlbum(
+            id: id, name: name, startTime: startTime,
+            sessionIDs: [sessionID], assetIDs: [], reportIDs: []
+        ))
+        persist()
+    }
+
     func addAsset(_ asset: MediaAsset, to albumID: String) {
         guard let i = albums.firstIndex(where: { $0.id == albumID }) else { return }
         if !albums[i].assetIDs.contains(asset.id) { albums[i].assetIDs.append(asset.id) }

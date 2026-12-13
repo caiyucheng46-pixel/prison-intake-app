@@ -8,14 +8,15 @@ struct CourseManagementView: View {
     @EnvironmentObject var albums: AlbumManager
     @StateObject private var course = CourseManager.shared
 
-    @State private var tab: Tab = .album
+    @State private var tab: Tab = .record
     @State private var showDocs = false
     @State private var showReset = false
     @State private var status = ""
     @State private var showExport = false
     @State private var exportImage: UIImage?
+    @State private var preview: MediaAsset?
 
-    enum Tab: String { case album, reflection, docs }
+    enum Tab: String { case record, report, docs }
 
     private var s: CourseSession? { course.session }
     private var assets: [MediaAsset] {
@@ -39,8 +40,8 @@ struct CourseManagementView: View {
                 Theme.bg.ignoresSafeArea()
                 VStack(spacing: 0) {
                     Picker("管理", selection: $tab) {
-                        Text("分时段相册").tag(Tab.album)
-                        Text("教学反思").tag(Tab.reflection)
+                        Text("授课记录").tag(Tab.record)
+                        Text("撰写报告").tag(Tab.report)
                         Text("文档").tag(Tab.docs)
                     }.pickerStyle(.segmented).padding()
 
@@ -56,8 +57,8 @@ struct CourseManagementView: View {
                                 StatusRow(title: "教学长图", ok: s?.longImageID != nil)
                             }.padding().cardBackground()
 
-                            if tab == .album { albumSection }
-                            if tab == .reflection { ReflectionEditor() }
+                            if tab == .record { recordSection }
+                            if tab == .report { reportSection }
                             if tab == .docs { docsSection }
 
                             if !status.isEmpty {
@@ -91,6 +92,7 @@ struct CourseManagementView: View {
                 }
             }
             .fullScreenCover(isPresented: $showDocs) { CourseDocumentsEditorView() }
+            .sheet(item: $preview) { a in CourseAssetPreview(asset: a) }
             .sheet(isPresented: $showExport) {
                 if let img = exportImage { CourseExportSheet(image: img) { showExport = false } }
             }
@@ -104,24 +106,37 @@ struct CourseManagementView: View {
         }
     }
 
-    private var albumSection: some View {
+    private var recordSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("按时间戳分组的相册").font(.headline).foregroundColor(Theme.text)
+            Text("授课记录 · 按轮次相册").font(.headline).foregroundColor(Theme.text)
+            Text("每一轮授课的影像独立成册，点开可查看。").font(.caption).foregroundColor(Theme.text2)
             ForEach(grouped, id: \.0) { group in
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(group.0).font(.subheadline.bold()).foregroundColor(Theme.accent)
+                    Text("轮次 \(group.0)").font(.subheadline.bold()).foregroundColor(Theme.accent)
                     ForEach(group.1) { a in
-                        HStack {
-                            Image(systemName: a.kind == .video ? "video.fill" : "photo.fill").foregroundColor(Theme.accent2)
-                            Text(a.caption ?? a.checkItemID ?? a.kind.rawValue)
-                                .font(.caption).foregroundColor(Theme.text)
-                            Spacer()
-                            Image(systemName: "lock.fill").foregroundColor(Theme.text2)
+                        Button { preview = a } label: {
+                            HStack {
+                                Image(systemName: a.kind == .video ? "video.fill" : "photo.fill").foregroundColor(Theme.accent2)
+                                Text(a.caption ?? a.checkItemID ?? a.kind.rawValue)
+                                    .font(.caption).foregroundColor(Theme.text)
+                                Spacer()
+                                Image(systemName: "chevron.right").foregroundColor(Theme.text2)
+                            }
                         }
                     }
                 }
                 .padding(12).background(Theme.surface2).clipShape(RoundedRectangle(cornerRadius: 10))
             }
+        }
+    }
+
+    private var reportSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("撰写教学反思报告").font(.headline).foregroundColor(Theme.text)
+            ForEach(course.documents.reflectionPrompts, id: \.self) { p in
+                Text("· \(p)").font(.caption).foregroundColor(Theme.text2)
+            }
+            ReflectionEditor()
         }
     }
 
