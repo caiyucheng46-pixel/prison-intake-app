@@ -85,6 +85,7 @@ struct CourseThumb: View {
 }
 
 struct CourseAssetPreview: View {
+    @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var albums: AlbumManager
     let asset: MediaAsset
     @State private var player: AVPlayer?
@@ -103,7 +104,7 @@ struct CourseAssetPreview: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("完成") { }
+                    Button("完成") { dismiss() }
                 }
             }
             .onAppear {
