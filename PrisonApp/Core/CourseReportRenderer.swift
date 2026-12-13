@@ -99,8 +99,8 @@ final class CourseReportRenderer {
             label.draw(at: CGPoint(x: 24, y: 18), withAttributes: [
                 .font: UIFont.systemFont(ofSize: 20), .foregroundColor: UIColor.gray
             ])
-            ctx.saveGState()
-            ctx.translateBy(x: 24, y: 100)
+            ctx.cgContext.saveGState()
+            ctx.cgContext.translateBy(x: 24, y: 100)
             if slide.elements.isEmpty {
                 (slide.title.isEmpty ? "（无标题）" : slide.title).draw(at: .zero, withAttributes: [
                     .font: UIFont.boldSystemFont(ofSize: 36), .foregroundColor: UIColor.black
@@ -136,7 +136,7 @@ final class CourseReportRenderer {
                     }
                 }
             }
-            ctx.restoreGState()
+            ctx.cgContext.restoreGState()
         }
     }
 
