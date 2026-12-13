@@ -247,6 +247,9 @@ struct SlideThumbnail: View {
     let albums: AlbumManager
     private let w: CGFloat = 130
     private let h: CGFloat = 74
+    private var allCourseAssets: [MediaAsset] {
+        albums.albums.flatMap { albums.assets(in: $0.id) }
+    }
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color(uiColor: UIColor(hex: slide.backgroundHex.isEmpty ? "#FFFFFF" : slide.backgroundHex))
@@ -283,7 +286,7 @@ struct SlideThumbnail: View {
     }
 
     private func loadThumb(_ id: String) -> UIImage? {
-        guard let a = albums.assets.first(where: { $0.id == id && $0.checkItemID?.hasPrefix("course") == true }),
+        guard let a = allCourseAssets.first(where: { $0.id == id }),
               let key = try? CryptoManager.shared.albumKey(for: a.albumID),
               let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key) else { return nil }
         return UIImage(data: d)
@@ -343,8 +346,8 @@ struct SlideElementView: View {
                     .position(x: w, y: h)
                     .gesture(DragGesture().onChanged { g in
                         var e = element
-                        e.w = max(0.08, min(1 - e.x, e.w + g.translatedWidth / max(1, parentSize.width)))
-                        e.h = max(0.05, min(1 - e.y, e.h + g.translatedHeight / max(1, parentSize.height)))
+                        e.w = max(0.08, min(1 - e.x, e.w + g.translation.width / max(1, parentSize.width)))
+                        e.h = max(0.05, min(1 - e.y, e.h + g.translation.height / max(1, parentSize.height)))
                         onChange(e)
                     })
             }
@@ -354,8 +357,8 @@ struct SlideElementView: View {
         .onTapGesture { selected = true }
         .gesture(DragGesture(minimumDistance: 4).onChanged { g in
             var e = element
-            e.x = min(1 - e.w, max(0, e.x + g.translatedWidth / max(1, parentSize.width)))
-            e.y = min(1 - e.h, max(0, e.y + g.translatedHeight / max(1, parentSize.height)))
+            e.x = min(1 - e.w, max(0, e.x + g.translation.width / max(1, parentSize.width)))
+            e.y = min(1 - e.h, max(0, e.y + g.translation.height / max(1, parentSize.height)))
             onChange(e)
         })
     }

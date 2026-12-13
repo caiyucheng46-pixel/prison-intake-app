@@ -92,7 +92,7 @@ final class CourseReportRenderer {
         let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1
         return UIGraphicsImageRenderer(size: CGSize(width: width - 2 * pad, height: h), format: fmt).image { ctx in
             let canvas = CGSize(width: width - 2 * pad - 48, height: h - 120)
-            UIColor(uiColor: UIColor(hex: slide.backgroundHex.isEmpty ? "#FFFFFF" : slide.backgroundHex)).setFill()
+            UIColor(hex: slide.backgroundHex.isEmpty ? "#FFFFFF" : slide.backgroundHex).setFill()
             ctx.fill(CGRect(x: 0, y: 0, width: width - 2 * pad, height: h))
             UIColor(white: 0.8, alpha: 1).setStroke()
             UIBezierPath(rect: CGRect(x: 0, y: 0, width: width - 2 * pad, height: h)).stroke()
