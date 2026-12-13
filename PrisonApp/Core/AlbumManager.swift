@@ -97,11 +97,19 @@ final class AlbumManager: ObservableObject {
 
     /// Register an album (e.g. the course's own album) so its assets are
     /// visible to assets(in:) and the management views.
-    func ensureAlbum(id: String, name: String, startTime: Date, sessionID: String) {
-        guard !albums.contains(where: { $0.id == id }) else { return }
+    func ensureAlbum(id: String, name: String, startTime: Date, sessionID: String, owner: AlbumOwner = .prison) {
+        if let i = albums.firstIndex(where: { $0.id == id }) {
+            // Migrate old course albums created before ownership existed.
+            if albums[i].owner != owner {
+                albums[i].owner = owner
+                albums[i].name = name
+                persist()
+            }
+            return
+        }
         albums.append(ExamAlbum(
             id: id, name: name, startTime: startTime,
-            sessionIDs: [sessionID], assetIDs: [], reportIDs: []
+            sessionIDs: [sessionID], assetIDs: [], reportIDs: [], owner: owner
         ))
         persist()
     }

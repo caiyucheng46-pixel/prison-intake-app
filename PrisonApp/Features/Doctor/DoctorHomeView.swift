@@ -8,7 +8,8 @@ struct DoctorHomeView: View {
     @State private var showDocuments = false
 
     private var filtered: [ExamAlbum] {
-        albums.albums.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
+        albums.albums.filter { $0.owner != .course }
+            .filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
     }
 
     var body: some View {

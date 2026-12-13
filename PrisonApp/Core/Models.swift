@@ -119,6 +119,12 @@ struct ExamAlbum: Codable, Identifiable {
     var sessionIDs: [String]
     var assetIDs: [String]
     var reportIDs: [String]
+    /// Which mini-app owns this album. Defaults to prison for old data.
+    var owner: AlbumOwner = .prison
+}
+
+enum AlbumOwner: String, Codable {
+    case prison, course
 }
 
 // MARK: - Report

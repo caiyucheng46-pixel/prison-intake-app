@@ -12,7 +12,8 @@ struct LibraryView: View {
     @State private var albumToDelete: ExamAlbum?
 
     private var filtered: [ExamAlbum] {
-        albums.albums.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
+        albums.albums.filter { $0.owner != .course }
+            .filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
     }
 
     var body: some View {

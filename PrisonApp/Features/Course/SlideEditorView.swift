@@ -248,7 +248,7 @@ struct SlideThumbnail: View {
     private let w: CGFloat = 130
     private let h: CGFloat = 74
     private var allCourseAssets: [MediaAsset] {
-        albums.albums.flatMap { albums.assets(in: $0.id) }
+        albums.albums.filter { $0.owner == .course }.flatMap { albums.assets(in: $0.id) }
     }
     var body: some View {
         ZStack(alignment: .topLeading) {

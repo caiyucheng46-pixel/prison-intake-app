@@ -128,7 +128,7 @@ final class CourseManager: ObservableObject {
     private func registerAlbum(_ s: CourseSession) {
         AlbumManager.shared.ensureAlbum(
             id: s.albumID, name: "性教育公开课",
-            startTime: s.createdAt, sessionID: s.id
+            startTime: s.createdAt, sessionID: s.id, owner: .course
         )
         _ = try? crypto.albumKey(for: s.albumID)
     }

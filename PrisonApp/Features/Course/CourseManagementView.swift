@@ -16,6 +16,7 @@ struct CourseManagementView: View {
     @State private var exportImage: UIImage?
     @State private var preview: MediaAsset?
     @State private var endpoint = NetworkSync.shared.endpoint
+    @State private var search = ""
 
     enum Tab: String { case record, report, docs }
 
@@ -40,6 +41,29 @@ struct CourseManagementView: View {
             ZStack {
                 Theme.bg.ignoresSafeArea()
                 VStack(spacing: 0) {
+                    HStack {
+                        Text("管理端").font(.largeTitle.bold()).foregroundColor(Theme.text)
+                        Spacer()
+                        HStack(spacing: 14) {
+                            Button { showDocs = true } label: {
+                                Image(systemName: "doc.text.magnifyingglass").font(.title2).foregroundColor(Theme.accent)
+                            }
+                            Button { NetworkSync.shared.syncQuietly() } label: {
+                                Image(systemName: "gearshape").font(.title2).foregroundColor(Theme.text)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 20).padding(.top, 12)
+
+                    HStack {
+                        Image(systemName: "magnifyingglass").foregroundColor(Theme.text2)
+                        TextField("搜索本轮影像", text: $search)
+                            .foregroundColor(Theme.text).textFieldStyle(.plain)
+                    }
+                    .padding(12).background(Theme.surface2)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .padding(.horizontal, 20).padding(.top, 8)
+
                     Picker("管理", selection: $tab) {
                         Text("授课记录").tag(Tab.record)
                         Text("撰写报告").tag(Tab.report)
@@ -71,6 +95,15 @@ struct CourseManagementView: View {
                         }
                         .padding(20)
                     }
+                    HStack(spacing: 12) {
+                        Button { NetworkSync.shared.syncQuietly() } label: {
+                            Label(NetworkSync.shared.isSyncing ? "同步中" : "备份到笔记本", systemImage: "icloud.and.arrow.up")
+                                .font(.subheadline).foregroundColor(Theme.accent)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .background(Theme.surface2).clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
+                    }
+                    .padding(.horizontal, 20).padding(.bottom, 8)
                 }
             }
             .navigationTitle("教学管理")
@@ -78,9 +111,6 @@ struct CourseManagementView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("完成") { onExit() }
-                }
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button { showDocs = true } label: { Image(systemName: "doc.text") }
                 }
             }
             .fullScreenCover(isPresented: $showDocs) { CourseDocumentsEditorView() }
