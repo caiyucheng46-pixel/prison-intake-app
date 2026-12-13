@@ -15,6 +15,7 @@ struct CourseManagementView: View {
     @State private var showExport = false
     @State private var exportImage: UIImage?
     @State private var preview: MediaAsset?
+    @State private var endpoint = NetworkSync.shared.endpoint
 
     enum Tab: String { case record, report, docs }
 
@@ -64,15 +65,6 @@ struct CourseManagementView: View {
                             if !status.isEmpty {
                                 Text(status).font(.caption).foregroundColor(Theme.accent)
                             }
-
-                            Button { generateLong() } label: {
-                                Label("生成教学长图（反思 + 展示页 + 全部课件）", systemImage: "photo.stack.fill").primaryButton()
-                            }
-                            if let longID = s?.longImageID {
-                                Button { exportLong(longID) } label: {
-                                    Label("导出长图到相册", systemImage: "square.and.arrow.down").foregroundColor(Theme.accent)
-                                }
-                            }
                             Button(role: .destructive) { showReset = true } label: {
                                 Label("重置本轮", systemImage: "trash").foregroundColor(Theme.danger)
                             }
@@ -107,20 +99,31 @@ struct CourseManagementView: View {
     }
 
     private var recordSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("授课记录 · 按轮次相册").font(.headline).foregroundColor(Theme.text)
-            Text("每一轮授课的影像独立成册，点开可查看。").font(.caption).foregroundColor(Theme.text2)
+        VStack(alignment: .leading, spacing: 14) {
+            Text("授课记录 · 相册").font(.headline).foregroundColor(Theme.text)
+            Text("按轮次分组，点开缩略图查看照片与视频。").font(.caption).foregroundColor(Theme.text2)
+            if grouped.isEmpty {
+                Text("暂无影像，先在备课区拍摄。").font(.caption).foregroundColor(Theme.text2)
+                    .padding().cardBackground()
+            }
             ForEach(grouped, id: \.0) { group in
                 VStack(alignment: .leading, spacing: 8) {
                     Text("轮次 \(group.0)").font(.subheadline.bold()).foregroundColor(Theme.accent)
-                    ForEach(group.1) { a in
-                        Button { preview = a } label: {
-                            HStack {
-                                Image(systemName: a.kind == .video ? "video.fill" : "photo.fill").foregroundColor(Theme.accent2)
-                                Text(a.caption ?? a.checkItemID ?? a.kind.rawValue)
-                                    .font(.caption).foregroundColor(Theme.text)
-                                Spacer()
-                                Image(systemName: "chevron.right").foregroundColor(Theme.text2)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) {
+                        ForEach(group.1) { a in
+                            Button { preview = a } label: {
+                                ZStack(alignment: .bottomLeading) {
+                                    CourseThumb(asset: a)
+                                        .frame(height: 92).clipped()
+                                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    if a.kind == .video {
+                                        Image(systemName: "video.fill").font(.caption)
+                                            .foregroundColor(.white).padding(4)
+                                            .background(Color.black.opacity(0.45))
+                                            .clipShape(RoundedRectangle(cornerRadius: 5))
+                                            .padding(4)
+                                    }
+                                }
                             }
                         }
                     }
@@ -131,17 +134,30 @@ struct CourseManagementView: View {
     }
 
     private var reportSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             Text("撰写教学反思报告").font(.headline).foregroundColor(Theme.text)
             ForEach(course.documents.reflectionPrompts, id: \.self) { p in
                 Text("· \(p)").font(.caption).foregroundColor(Theme.text2)
             }
             ReflectionEditor()
+
+            Divider().background(Theme.surface2)
+            Text("教学长图").font(.headline).foregroundColor(Theme.text)
+            Text("长图包含：教学反思 + 个人展示页 + 全部课件页。")
+                .font(.caption).foregroundColor(Theme.text2)
+            Button { generateLong() } label: {
+                Label("生成教学长图", systemImage: "photo.stack.fill").primaryButton()
+            }
+            if let longID = s?.longImageID {
+                Button { exportLong(longID) } label: {
+                    Label("导出长图到相册", systemImage: "square.and.arrow.down").foregroundColor(Theme.accent)
+                }
+            }
         }
     }
 
     private var docsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             Text("教学文档").font(.headline).foregroundColor(Theme.text)
             Text("课题：\(course.documents.topic)").font(.subheadline).foregroundColor(Theme.text)
             Text("教学目标：\(course.documents.teachingGoal)").font(.caption).foregroundColor(Theme.text2)
@@ -149,6 +165,30 @@ struct CourseManagementView: View {
                 Text("· \(n)").font(.caption).foregroundColor(Theme.text2)
             }
             Button("编辑全部文档") { showDocs = true }.foregroundColor(Theme.accent)
+
+            Divider().background(Theme.surface2)
+            Text("电脑备份到源代码").font(.headline).foregroundColor(Theme.text)
+            Text("填写笔记本接收端 URL，编辑的文档会写回电脑上的 course-documents.json，重新打包 APK/IPA 也保留。")
+                .font(.caption).foregroundColor(Theme.text2)
+            TextField("笔记本接收端 URL", text: $endpoint)
+                .textFieldStyle(.plain).foregroundColor(Theme.text)
+                .padding(10).background(Theme.surface2)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+            HStack {
+                Button("保存端点") {
+                    NetworkSync.shared.endpoint = endpoint
+                    status = "端点已保存"
+                }.foregroundColor(Theme.accent)
+                Spacer()
+                Button("立即备份文档") {
+                    NetworkSync.shared.endpoint = endpoint
+                    NetworkSync.shared.syncQuietly()
+                    status = "已发送到笔记本（文档写回源码）"
+                }.foregroundColor(Theme.accent)
+            }
+            if let last = NetworkSync.shared.lastSync {
+                Text("上次同步：\(last.formatted())").font(.caption2).foregroundColor(Theme.text2)
+            }
         }
         .padding().cardBackground()
     }
