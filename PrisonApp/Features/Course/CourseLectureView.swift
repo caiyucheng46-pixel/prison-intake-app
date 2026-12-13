@@ -82,29 +82,39 @@ struct CourseLectureView: View {
 
     @ViewBuilder
     private func slideView(_ slide: CourseSlide) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text(slide.title).font(.title.bold()).foregroundColor(Theme.text)
-                if !slide.text.isEmpty {
-                    Text(slide.text).font(.body).foregroundColor(Theme.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                ForEach(slide.imageIDs, id: \.self) { id in
-                    if let img = image(for: id) {
-                        Image(uiImage: img).resizable().scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                    }
-                }
-                ForEach(slide.videoIDs, id: \.self) { id in
-                    if let item = videoItem(for: id) {
-                        VideoPlayer(player: AVPlayer(playerItem: item))
-                            .frame(height: 260)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+        GeometryReader { geo in
+            let canvas = CGSize(width: geo.size.width, height: geo.size.width * 9 / 16)
+            ZStack(alignment: .topLeading) {
+                Color(uiColor: UIColor(hex: slide.backgroundHex.isEmpty ? "#FFFFFF" : slide.backgroundHex))
+                if slide.elements.isEmpty {
+                    VStack(spacing: 12) {
+                        Text(slide.title).font(.title.bold()).foregroundColor(.black)
+                        Text(slide.text).font(.body).foregroundColor(.black)
+                        ForEach(slide.imageIDs, id: \.self) { id in
+                            if let img = image(for: id) {
+                                Image(uiImage: img).resizable().scaledToFit().frame(maxHeight: 300)
+                            }
+                        }
+                    }.frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    ForEach(slide.elements.sorted { $0.z < $1.z }) { el in
+                        LectureElementView(element: el, assets: albumAssets, parentSize: canvas, albums: albums)
+                            .position(
+                                x: el.x * canvas.width + el.w * canvas.width / 2,
+                                y: el.y * canvas.height + el.h * canvas.height / 2
+                            )
                     }
                 }
             }
-            .padding(20)
+            .frame(width: canvas.width, height: canvas.height)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .position(x: geo.size.width / 2, y: geo.size.height / 2)
         }
+    }
+
+    private var albumAssets: [MediaAsset] {
+        guard let s = course.session else { return [] }
+        return albums.assets(in: s.albumID)
     }
 
     /// Five-minute personal display: the self-introduction page prepared
@@ -123,18 +133,34 @@ struct CourseLectureView: View {
                             .foregroundColor(Theme.text)
                     }
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 14) {
-                            Text(intro.title.isEmpty ? "自我介绍" : intro.title)
-                                .font(.title2.bold()).foregroundColor(Theme.text)
-                            if !intro.text.isEmpty {
-                                Text(intro.text).font(.body).foregroundColor(Theme.text)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            ForEach(intro.imageIDs, id: \.self) { id in
-                                if let img = image(for: id) {
-                                    Image(uiImage: img).resizable().scaledToFit()
-                                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        if intro.elements.isEmpty {
+                            VStack(alignment: .leading, spacing: 14) {
+                                Text(intro.title.isEmpty ? "自我介绍" : intro.title)
+                                    .font(.title2.bold()).foregroundColor(Theme.text)
+                                if !intro.text.isEmpty {
+                                    Text(intro.text).font(.body).foregroundColor(Theme.text)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
+                                ForEach(intro.imageIDs, id: \.self) { id in
+                                    if let img = image(for: id) {
+                                        Image(uiImage: img).resizable().scaledToFit()
+                                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                                    }
+                                }
+                            }
+                        } else {
+                            GeometryReader { g in
+                                let canvas = CGSize(width: g.size.width, height: g.size.width * 9 / 16)
+                                ZStack(alignment: .topLeading) {
+                                    Color(uiColor: UIColor(hex: intro.backgroundHex.isEmpty ? "#FFFFFF" : intro.backgroundHex))
+                                    ForEach(intro.elements.sorted { $0.z < $1.z }) { el in
+                                        LectureElementView(element: el, assets: albumAssets, parentSize: canvas, albums: albums)
+                                            .position(x: el.x * canvas.width + el.w * canvas.width / 2,
+                                                      y: el.y * canvas.height + el.h * canvas.height / 2)
+                                    }
+                                }
+                                .frame(width: canvas.width, height: canvas.height)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
                             }
                         }
                     }
@@ -263,5 +289,56 @@ struct LecturePrepView: View {
             Button(action: action) { Text(button).primaryButton() }.padding(.horizontal, 30)
             Spacer()
         }
+    }
+}
+
+/// Read-only rendering of one slide element during lecture.
+struct LectureElementView: View {
+    let element: SlideElement
+    let assets: [MediaAsset]
+    let parentSize: CGSize
+    let albums: AlbumManager
+
+    private var w: CGFloat { element.w * parentSize.width }
+    private var h: CGFloat { element.h * parentSize.height }
+
+    var body: some View {
+        ZStack {
+            switch element.kind {
+            case .text:
+                Text(element.text)
+                    .font(.system(size: max(10, element.fontSize * min(1, w / 320))))
+                    .fontWeight(element.bold ? .bold : .regular)
+                    .foregroundColor(Color(uiColor: UIColor(hex: element.colorHex)))
+                    .multilineTextAlignment(element.align == 0 ? .leading : (element.align == 1 ? .center : .trailing))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity,
+                           alignment: element.align == 0 ? .topLeading : (element.align == 1 ? .top : .topTrailing))
+            case .image:
+                if let id = element.assetID, let img = image(for: id) {
+                    Image(uiImage: img).resizable().scaledToFit()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            case .video:
+                if let id = element.assetID, let item = playerItem(for: id) {
+                    VideoPlayer(player: AVPlayer(playerItem: item))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+        }
+        .frame(width: w, height: h)
+    }
+
+    private func image(for id: String) -> UIImage? {
+        guard let a = assets.first(where: { $0.id == id }),
+              let key = try? CryptoManager.shared.albumKey(for: a.albumID),
+              let d = try? CryptoManager.shared.open(
+                  Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key
+              ) else { return nil }
+        return UIImage(data: d)
+    }
+
+    private func playerItem(for id: String) -> AVPlayerItem? {
+        guard let a = assets.first(where: { $0.id == id }) else { return nil }
+        return EncryptedResourceLoader.playerItem(for: a)
     }
 }

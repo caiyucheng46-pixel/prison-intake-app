@@ -49,6 +49,25 @@ enum CourseStatus: String, Codable {
     case intro, preparing, ready, lecturing, finished
 }
 
+/// One object on a slide. Geometry is normalised (0...1) to the 16:9 canvas
+/// so slides render identically in the editor, lecture and long image.
+struct SlideElement: Codable, Identifiable, Hashable {
+    var id: String = UUID().uuidString
+    var kind: Kind = .text
+    enum Kind: String, Codable { case text, image, video }
+    var text: String = ""
+    var assetID: String?
+    var x: CGFloat = 0.08
+    var y: CGFloat = 0.10
+    var w: CGFloat = 0.50
+    var h: CGFloat = 0.20
+    var fontSize: CGFloat = 32
+    var bold: Bool = false
+    var colorHex: String = "#1A1A1A"
+    var align: Int = 0 // 0 left, 1 center, 2 right
+    var z: Int = 0
+}
+
 struct CourseSlide: Codable, Identifiable {
     var id: String
     var title: String = ""
@@ -56,6 +75,10 @@ struct CourseSlide: Codable, Identifiable {
     var imageIDs: [String] = []
     var videoIDs: [String] = []
     var isIntro: Bool = false
+    /// Rich PowerPoint-style content. Legacy fields above remain for the
+    /// mandatory intro slide written by CourseIntroView.
+    var elements: [SlideElement] = []
+    var backgroundHex: String = "#FFFFFF"
 }
 
 final class CourseManager: ObservableObject {

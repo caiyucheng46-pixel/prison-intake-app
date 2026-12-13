@@ -91,34 +91,52 @@ final class CourseReportRenderer {
         let h: CGFloat = 700
         let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1
         return UIGraphicsImageRenderer(size: CGSize(width: width - 2 * pad, height: h), format: fmt).image { ctx in
-            UIColor(white: 0.98, alpha: 1).setFill()
+            let canvas = CGSize(width: width - 2 * pad - 48, height: h - 120)
+            UIColor(uiColor: UIColor(hex: slide.backgroundHex.isEmpty ? "#FFFFFF" : slide.backgroundHex)).setFill()
             ctx.fill(CGRect(x: 0, y: 0, width: width - 2 * pad, height: h))
             UIColor(white: 0.8, alpha: 1).setStroke()
             UIBezierPath(rect: CGRect(x: 0, y: 0, width: width - 2 * pad, height: h)).stroke()
             label.draw(at: CGPoint(x: 24, y: 18), withAttributes: [
                 .font: UIFont.systemFont(ofSize: 20), .foregroundColor: UIColor.gray
             ])
-            (slide.title.isEmpty ? "（无标题）" : slide.title).draw(at: CGPoint(x: 24, y: 56), withAttributes: [
-                .font: UIFont.boldSystemFont(ofSize: 36), .foregroundColor: UIColor.black
-            ])
-            var y: CGFloat = 110
-            for line in slide.text.split(separator: "\n").prefix(8) {
-                String(line).draw(at: CGPoint(x: 24, y: y), withAttributes: [
-                    .font: UIFont.systemFont(ofSize: 24), .foregroundColor: UIColor.darkGray
+            ctx.saveGState()
+            ctx.translateBy(x: 24, y: 100)
+            if slide.elements.isEmpty {
+                (slide.title.isEmpty ? "（无标题）" : slide.title).draw(at: .zero, withAttributes: [
+                    .font: UIFont.boldSystemFont(ofSize: 36), .foregroundColor: UIColor.black
                 ])
-                y += 36
+                var y: CGFloat = 56
+                for line in slide.text.split(separator: "\n").prefix(8) {
+                    String(line).draw(at: CGPoint(x: 0, y: y), withAttributes: [
+                        .font: UIFont.systemFont(ofSize: 24), .foregroundColor: UIColor.darkGray
+                    ])
+                    y += 36
+                }
+            } else {
+                for el in slide.elements.sorted(by: { $0.z < $1.z }) {
+                    let r = CGRect(x: el.x * canvas.width, y: (1 - el.y - el.h) * canvas.height,
+                                   width: el.w * canvas.width, height: el.h * canvas.height)
+                    switch el.kind {
+                    case .text:
+                        let style = NSMutableParagraphStyle()
+                        style.alignment = el.align == 0 ? .left : (el.align == 1 ? .center : .right)
+                        let attrs: [NSAttributedString.Key: Any] = [
+                            .font: el.bold ? UIFont.boldSystemFont(ofSize: el.fontSize) : UIFont.systemFont(ofSize: el.fontSize),
+                            .foregroundColor: UIColor(hex: el.colorHex), .paragraphStyle: style
+                        ]
+                        NSString(string: el.text).draw(in: r, withAttributes: attrs)
+                    case .image, .video:
+                        if let id = el.assetID, let a = albumsAsset(id, session, key),
+                           let d = try? crypto.open(Data(contentsOf: storage.mediaURL(for: a.encryptedFileName)), using: key),
+                           let img = UIImage(data: d) {
+                            img.draw(in: r)
+                        } else {
+                            UIColor.gray.withAlphaComponent(0.2).setFill(); ctx.fill(r)
+                        }
+                    }
+                }
             }
-            // images laid out in a row, capped height
-            var x: CGFloat = 24
-            for id in slide.imageIDs.prefix(3) {
-                guard let a = albumsAsset(id, session, key),
-                      let d = try? crypto.open(Data(contentsOf: storage.mediaURL(for: a.encryptedFileName)), using: key),
-                      let img = UIImage(data: d) else { continue }
-                let ih: CGFloat = 300
-                let iw = ih * (img.size.width / max(1, img.size.height))
-                img.draw(in: CGRect(x: x, y: max(y + 20, 200), width: min(iw, 340), height: ih))
-                x += min(iw, 340) + 16
-            }
+            ctx.restoreGState()
         }
     }
 

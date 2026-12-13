@@ -20,6 +20,7 @@ struct CourseCameraView: View {
     @State private var lastVideoID: String?
     @State private var subtitleLines: [TimedLine] = []
     @State private var videoURL: URL?
+    @State private var liveLineTimers: [Timer] = []
 
     enum Mode: String { case manual, auto }
 
@@ -83,7 +84,7 @@ struct CourseCameraView: View {
             }
         }
         .sheet(isPresented: $showSubtitleEditor) {
-            CourseSubtitleView(albumID: albumID, videoID: lastVideoID, rawURL: videoURL, lines: $subtitleLines)
+            CourseSubtitleView(lines: $subtitleLines)
         }
         .onAppear { capture.configure(); capture.startPreview() }
         .onDisappear { capture.stopPreview() }
@@ -129,34 +130,74 @@ struct CourseCameraView: View {
         let url = StorageManager.shared.tempURL(for: "course-\(UUID().uuidString).mov")
         videoURL = url
         recording = true
+        status = subtitleLines.isEmpty ? "录制中" : "录制中 · 将按字幕脚本定时朗读"
+        scheduleLiveLines()
         capture.startRecording(to: url) { result in
             DispatchQueue.main.async {
                 recording = false
-                guard result != nil else { status = "视频录制失败"; return }
-                // Immediately encrypt & register so it is visible in album/slides
-                // even if the user never opens the subtitle editor.
-                finalizeVideo(url)
-                status = "视频已加密保存；点右上角可加字幕与语音"
+                self.cancelLiveLines()
+                guard result != nil else { self.status = "视频录制失败"; return }
+                self.finalizeWithScript(url)
             }
         }
     }
 
-    private func finalizeVideo(_ url: URL) {
-        guard let data = try? Data(contentsOf: url) else { return }
-        let name = "media-course-\(UUID().uuidString).enc"
-        guard let key = try? CryptoManager.shared.albumKey(for: albumID) else { return }
-        do {
-            try CryptoManager.shared.encryptFile(at: url, to: StorageManager.shared.mediaURL(for: name), key: key)
-            let asset = MediaAsset(
-                id: "coursevid-\(UUID().uuidString)", albumID: albumID, kind: .video,
-                encryptedFileName: name, thumbFileName: nil, duration: nil,
-                createdAt: Date(), checkItemID: "course-camera", stepIndex: 0, segmentIndex: 0,
-                caption: "自拍视频"
-            )
-            albums.commitAsset(asset)
-            lastVideoID = asset.id
-        } catch { status = "视频保存失败" }
+    /// Speak each configured line aloud at its timestamp while shooting.
+    private func scheduleLiveLines() {
+        cancelLiveLines()
+        for line in subtitleLines where !line.text.isEmpty {
+            let t = Timer.scheduledTimer(withTimeInterval: line.atSeconds, repeats: false) { _ in
+                if self.recording && line.voiceEnabled {
+                    GuidanceManager.shared.speak(line.text)
+                }
+            }
+            liveLineTimers.append(t)
+        }
     }
+
+    private func cancelLiveLines() {
+        liveLineTimers.forEach { $0.invalidate() }
+        liveLineTimers.removeAll()
+    }
+
+    /// Burn subtitles and mix the same script's voice into the audio track.
+    /// The original camera audio stays underneath.
+    private func finalizeWithScript(_ url: URL) {
+        Task {
+            var audioByLine: [String: URL] = [:]
+            for line in subtitleLines where line.voiceEnabled && !line.text.isEmpty {
+                if let au = await GuidanceManager.shared.synthesizeToFile(lines: [line.text], name: line.id) {
+                    audioByLine[line.id] = au
+                }
+            }
+            let lines = subtitleLines.filter { !$0.text.isEmpty }
+            do {
+                let asset: MediaAsset
+                if lines.isEmpty {
+                    asset = try await VideoPipeline.shared.finalize(
+                        rawURLs: [url], albumID: albumID, checkItemID: "course-video",
+                        captions: [], audioURL: nil, duration: 0
+                    )
+                } else {
+                    asset = try await VideoPipeline.shared.finalizeTimed(
+                        rawURL: url, albumID: albumID, checkItemID: "course-video",
+                        lines: lines, audioByLine: audioByLine, duration: 0
+                    )
+                }
+                albums.commitAsset(asset)
+                await MainActor.run {
+                    if var s = CourseManager.shared.session {
+                        s.videoAssets.append(asset.id)
+                        CourseManager.shared.save(s)
+                    }
+                    status = lines.isEmpty ? "视频已加密保存" : "已保存：字幕已烧录、语音已混入音轨"
+                }
+            } catch {
+                await MainActor.run { status = "视频保存失败：\(error.localizedDescription)" }
+            }
+        }
+    }
+
 
     private func stopVideo() { capture.stopRecording() }
 }
