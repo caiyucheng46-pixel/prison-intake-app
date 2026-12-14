@@ -91,22 +91,22 @@ struct CultDocuments: Codable {
     static let defaultGods: [CultGod] = [
         CultGod(id: "hypocrisy", name: "维蕾娜", latin: "Domina Verena", title: "镜与蛇之后",
                 vice: "伪善", appetite: "嗜看信徒边自慰边淫叫边念经书，享其表里不一之张力。",
-                imageName: "1-伪善", zone: .chapel),
+                imageName: "god1.png", zone: .chapel),
         CultGod(id: "bewilderment", name: "艾芙琳", latin: "Domina Aveline", title: "迷径之后",
                 vice: "迷茫", appetite: "嗜看信徒蒙眼掌嘴，五分钟之内反复宣罚，不知下一击何时落下。",
-                imageName: "2-迷茫", zone: .chapel),
+                imageName: "god2.png", zone: .chapel),
         CultGod(id: "lust", name: "莉桑德拉", latin: "Domina Lysandra", title: "明镜之后",
                 vice: "色欲", appetite: "嗜看人自慰，执镜照出隐秘欲念，须于镜前自渎至其颔首。",
-                imageName: "3-色欲", zone: .chapel),
+                imageName: "god3.png", zone: .chapel),
         CultGod(id: "greed", name: "奥蕾莉亚", latin: "Domina Aurelia", title: "金囊之后",
                 vice: "贪婪", appetite: "嗜信徒一件贴身衣物以为上供；恶鞋与最外层之衣，皆所不取。",
-                imageName: "4-贪婪", zone: .corridor),
+                imageName: "god4.png", zone: .corridor),
         CultGod(id: "pride", name: "苏佩尔芭", latin: "Domina Superba", title: "高座之后",
                 vice: "傲慢", appetite: "嗜看人的后窍，昂首踏岩，唯俯首露后者得近其身。",
-                imageName: "5-傲慢", zone: .corridor),
+                imageName: "god5.png", zone: .corridor),
         CultGod(id: "envy", name: "因维迪娅", latin: "Domina Invidia", title: "青眼之后",
                 vice: "嫉妒", appetite: "嗜看求而不得之妒；令信徒跪观受宠者，不得触己，妒火即祭。",
-                imageName: "6-嫉妒", zone: .corridor),
+                imageName: "god6.png", zone: .corridor),
     ]
 
     static let defaultMinorGods: [CultMinorGod] = [
