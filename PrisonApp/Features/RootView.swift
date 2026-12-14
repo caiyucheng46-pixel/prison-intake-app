@@ -40,30 +40,34 @@ enum AppModule: String, CaseIterable, Identifiable {
 /// Top-level apps shown as icons on the home desktop. Each opens its own
 /// module grid, mirroring a real app launcher.
 enum AppGroup: String, CaseIterable, Identifiable {
-    case prison, course
+    case prison, course, cult
     var id: String { rawValue }
     var title: String {
         switch self {
         case .prison: return "监狱"
         case .course: return "公开课"
+        case .cult: return "天体教"
         }
     }
     var subtitle: String {
         switch self {
         case .prison: return "入监流程 · 证明 · 管理"
         case .course: return "备课 · 上课 · 管理"
+        case .cult: return "圣地参拜 · 牌位 · 经书"
         }
     }
     var icon: String {
         switch self {
         case .prison: return "building.2.fill"
         case .course: return "book.closed.fill"
+        case .cult: return "moon.stars.fill"
         }
     }
     var gradient: [Color] {
         switch self {
         case .prison: return [Theme.accent, Theme.accent2]
         case .course: return [Theme.accent, Theme.success]
+        case .cult: return [Theme.accent2, Theme.danger]
         }
     }
     /// Modules shown inside this app. Course has its own dedicated home.
@@ -71,6 +75,7 @@ enum AppGroup: String, CaseIterable, Identifiable {
         switch self {
         case .prison: return [.intake, .certificate, .management]
         case .course: return []
+        case .cult: return []
         }
     }
 }
@@ -99,7 +104,7 @@ struct RootView: View {
             case .launcher:
                 LauncherView(openGroup: { g in
                     activeGroup = g
-                    if g == .course { phase = .module } else { phase = .appDesktop }
+                    if g == .course || g == .cult { phase = .module } else { phase = .appDesktop }
                 })
             case .appDesktop:
                 if let g = activeGroup {
@@ -108,7 +113,10 @@ struct RootView: View {
                     })
                 }
             case .module:
-                if activeGroup == .course {
+                if activeGroup == .cult {
+                    CultHomeView()
+                        .environment(\.moduleExit) { leaveModule() }
+                } else if activeGroup == .course {
                     CourseHomeView()
                         .environment(\.moduleExit) { leaveModule() }
                 } else if let module = active {
@@ -123,8 +131,8 @@ struct RootView: View {
                     GuidanceManager.shared.stop()
                     showExitGate = false
                     active = nil
-                    phase = (activeGroup == .course || activeGroup == nil) ? .launcher : .appDesktop
-                    if activeGroup == .course { activeGroup = nil }
+                    phase = (activeGroup != .prison) ? .launcher : .appDesktop
+                    if activeGroup != .prison { activeGroup = nil }
                     pendingExit = nil
                 },
                 onCancel: { showExitGate = false; pendingExit = nil }
