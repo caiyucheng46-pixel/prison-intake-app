@@ -34,14 +34,14 @@ final class CultManager: ObservableObject {
 
     @Published var round: CultRound?
     @Published var certificates: [CultCertificate] = []
-    @Published var documents: CultDocuments = CultDocuments()
+    @Published var documents: CultDocuments = CultDocuments.load(storage: StorageManager.shared)
 
     private let docsName = "cult-documents"
 
     private init() {
         round = try? storage.loadCodable(CultRound.self, name: roundName)
         certificates = (try? storage.loadCodable([CultCertificate].self, name: certsName)) ?? []
-        documents = (try? storage.loadCodable(CultDocuments.self, name: docsName)) ?? CultDocuments()
+        documents = CultDocuments.load(storage: storage)
     }
 
     func saveDocuments(_ d: CultDocuments) {
