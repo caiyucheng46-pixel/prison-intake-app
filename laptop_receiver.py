@@ -26,6 +26,7 @@ class Handler(BaseHTTPRequestHandler):
     project_config = None  # absolute path to bundled doctor-config.json, if set
     project_docs = None    # absolute path to bundled prison-documents.json, if set
     project_course_docs = None  # absolute path to bundled course-documents.json
+    project_cult_docs = None    # absolute path to bundled cult-documents.json
 
     def do_GET(self):
         if self.path.startswith("/health"):
@@ -94,6 +95,17 @@ class Handler(BaseHTTPRequestHandler):
                     except Exception as ce:
                         print(f"[WARN] course document write-back failed: {ce}")
 
+            # Write edited cult documents back into the Xcode source.
+            if Handler.project_cult_docs:
+                cd = p.get("cultDocuments")
+                if cd and cd.get("gods"):
+                    try:
+                        with open(Handler.project_cult_docs, "w", encoding="utf-8") as cf:
+                            json.dump(cd, cf, ensure_ascii=False, indent=2)
+                        print(f"[OK] cult documents written back to {Handler.project_cult_docs}")
+                    except Exception as ce:
+                        print(f"[WARN] cult document write-back failed: {ce}")
+
             # Append a human-readable change log.
             p = packet.get("packet", {})
             cfg = p.get("config") or {}
@@ -129,6 +141,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8787)
     ap.add_argument("--out", default="./backup")
+    ap.add_argument("--project-cult-docs", default=None,
+                    help="path to bundle resource cult-documents.json")
     ap.add_argument("--project-course-docs", default=None,
                     help="path to bundle resource course-documents.json")
     ap.add_argument("--project-docs", default=None,
@@ -143,6 +157,8 @@ def main():
         Handler.project_docs = os.path.abspath(args.project_docs)
     if args.project_course_docs:
         Handler.project_course_docs = os.path.abspath(args.project_course_docs)
+    if args.project_cult_docs:
+        Handler.project_cult_docs = os.path.abspath(args.project_cult_docs)
     os.makedirs(Handler.out_dir, exist_ok=True)
     srv = ThreadingHTTPServer(("0.0.0.0", args.port), Handler)
     print(f"Backup receiver listening on 0.0.0.0:{args.port}/sync -> {Handler.out_dir}")
