@@ -174,7 +174,18 @@ struct CultDocuments: Codable {
 
 extension CultDocuments {
     /// Load edited documents from the sandbox, falling back to defaults.
+    /// Single read path for all consumers. A stored/bundled document with
+    /// empty gods or puzzles falls back to the built-in defaults, so the
+    /// editor can never silently wipe the canon (custom scripture/gods).
     static func load(storage: StorageManager) -> CultDocuments {
-        (try? storage.loadCodable(CultDocuments.self, name: "cult-documents")) ?? CultDocuments()
+        let defaults = CultDocuments()
+        guard var d = try? storage.loadCodable(CultDocuments.self, name: "cult-documents") else {
+            return defaults
+        }
+        if d.gods.isEmpty { d.gods = defaults.gods }
+        if d.minorGods.isEmpty { d.minorGods = defaults.minorGods }
+        if d.puzzles.isEmpty { d.puzzles = defaults.puzzles }
+        if d.creed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { d.creed = defaults.creed }
+        return d
     }
 }
