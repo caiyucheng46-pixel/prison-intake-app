@@ -46,6 +46,7 @@ REP_GROUP = uid("group.report")
 LIB_GROUP = uid("group.lib")
 INTAKE_GROUP = uid("group.intake")
 COURSE_GROUP = uid("group.course")
+CULT_GROUP = uid("group.cult")
 PRODUCT_REF = uid("file.product")
 INFO_REF = uid("file.info")
 ENT_REF = uid("file.entitlements")
@@ -56,6 +57,10 @@ DOCREF = uid("file.prisondocs")
 DOCBUILD = uid("build.prisondocs")
 CDOCREF = uid("file.coursedocs")
 CDOCBUILD = uid("build.coursedocs")
+CULTDOCREF = uid("file.cultdocs")
+CULTDOCBUILD = uid("build.cultdocs")
+CULTIMGREF = uid("folder.cultimages")
+CULTIMGBUILD = uid("build.cultimages")
 ASSETS_BUILD = uid("build.assets")
 
 def group_children_for(folder_rel):
@@ -74,6 +79,7 @@ rep_children = group_children_for("PrisonApp/Features/Report")
 lib_children = group_children_for("PrisonApp/Features/Library")
 intake_children = group_children_for("PrisonApp/Features/Intake")
 course_children = group_children_for("PrisonApp/Features/Course")
+cult_children = group_children_for("PrisonApp/Features/Cult")
 top_children = group_children_for("PrisonApp")
 
 PROJECT = uid("project")
@@ -105,6 +111,8 @@ pbx = f'''// !$*UTF8*$!
 \t\t{DOCCFG_BUILD} /* doctor-config.json in Resources */ = {{isa = PBXBuildFile; fileRef = {DOCCFG_REF} /* doctor-config.json */; }};
 \t\t{DOCBUILD} /* prison-documents.json in Resources */ = {{isa = PBXBuildFile; fileRef = {DOCREF} /* prison-documents.json */; }};
 \t\t{CDOCBUILD} /* course-documents.json in Resources */ = {{isa = PBXBuildFile; fileRef = {CDOCREF} /* course-documents.json */; }};
+\t\t{CULTDOCBUILD} /* cult-documents.json in Resources */ = {{isa = PBXBuildFile; fileRef = {CULTDOCREF} /* cult-documents.json */; }};
+\t\t{CULTIMGBUILD} /* CultImages in Resources */ = {{isa = PBXBuildFile; fileRef = {CULTIMGREF} /* CultImages */; }};
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -116,6 +124,8 @@ pbx = f'''// !$*UTF8*$!
 \t\t{DOCCFG_REF} /* doctor-config.json */ = {{isa = PBXFileReference; lastKnownFileType = text.json; path = doctor-config.json; sourceTree = "<group>"; }};
 \t\t{DOCREF} /* prison-documents.json */ = {{isa = PBXFileReference; lastKnownFileType = text.json; path = prison-documents.json; sourceTree = "<group>"; }};
 \t\t{CDOCREF} /* course-documents.json */ = {{isa = PBXFileReference; lastKnownFileType = text.json; path = course-documents.json; sourceTree = "<group>"; }};
+\t\t{CULTDOCREF} /* cult-documents.json */ = {{isa = PBXFileReference; lastKnownFileType = text.json; path = cult-documents.json; sourceTree = "<group>"; }};
+\t\t{CULTIMGREF} /* CultImages */ = {{isa = PBXFileReference; lastKnownFileType = folder; path = CultImages; sourceTree = "<group>"; }};
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -153,6 +163,8 @@ pbx = f'''// !$*UTF8*$!
 \t\t\t\t{DOCCFG_REF} /* doctor-config.json */,
 \t\t\t\t{DOCREF} /* prison-documents.json */,
 \t\t\t\t{CDOCREF} /* course-documents.json */,
+\t\t\t\t{CULTDOCREF} /* cult-documents.json */,
+\t\t\t\t{CULTIMGREF} /* CultImages */,
 \t\t\t\t{ENT_REF} /* PrisonApp.entitlements */,
 \t\t\t\t{CORE_GROUP} /* Core */,
 \t\t\t\t{FEAT_GROUP} /* Features */,
@@ -178,6 +190,7 @@ pbx = f'''// !$*UTF8*$!
 \t\t\t\t{LIB_GROUP} /* Library */,
 \t\t\t\t{INTAKE_GROUP} /* Intake */,
 \t\t\t\t{COURSE_GROUP} /* Course */,
+\t\t\t\t{CULT_GROUP} /* Cult */,
 {chr(10).join(feat_root_children)}
 \t\t\t);
 \t\t\tpath = Features;
@@ -197,6 +210,14 @@ pbx = f'''// !$*UTF8*$!
 {chr(10).join(course_children)}
 \t\t\t);
 \t\t\tpath = Course;
+\t\t\tsourceTree = "<group>";
+\t\t}};
+\t\t{CULT_GROUP} /* Cult */ = {{
+\t\t\tisa = PBXGroup;
+\t\t\tchildren = (
+{chr(10).join(cult_children)}
+\t\t\t);
+\t\t\tpath = Cult;
 \t\t\tsourceTree = "<group>";
 \t\t}};
 \t\t{INTAKE_GROUP} /* Intake */ = {{
@@ -293,6 +314,8 @@ pbx = f'''// !$*UTF8*$!
 \t\t\t\t{DOCCFG_BUILD} /* doctor-config.json in Resources */,
 \t\t\t\t{DOCBUILD} /* prison-documents.json in Resources */,
 \t\t\t\t{CDOCBUILD} /* course-documents.json in Resources */,
+\t\t\t\t{CULTDOCBUILD} /* cult-documents.json in Resources */,
+\t\t\t\t{CULTIMGBUILD} /* CultImages in Resources */,
 \t\t\t);
 \t\t\trunOnlyForDeploymentPostprocessing = 0;
 \t\t}};
