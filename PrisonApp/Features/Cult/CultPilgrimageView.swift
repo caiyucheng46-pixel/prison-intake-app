@@ -64,7 +64,17 @@ struct CultPilgrimageView: View {
                 onExit()
             }, onCancel: { showExitGate = false })
         }
-        .onAppear { _ = cult.ensureRound() }
+        .onAppear {
+            let rr = cult.ensureRound()
+            // Restore everything the later stages depend on, not just the
+            // stage marker — otherwise归档 at the end silently fails.
+            if let i = rr.info { info = i }
+            if let f = rr.faceID { faceID = f }
+            if let n = rr.nudeSocksID { nudeSocksID = n }
+            if let restored = Stage(rawValue: rr.stageIndex), restored != .complete {
+                stage = restored
+            }
+        }
     }
 
     private var header: some View {
@@ -93,28 +103,28 @@ struct CultPilgrimageView: View {
     private var content: some View {
         switch stage {
         case .creed:
-            CreedView(creed: docs.creed, gods: docs.gods) { stage = .identity }
+            CreedView(creed: docs.creed, gods: docs.gods) { go(.identity) }
         case .identity:
             CultIdentityView(info: $info, faceID: $faceID, nudeSocksID: $nudeSocksID, albumID: r?.albumID ?? "") {
                 guard var rr = r else { return }
                 rr.info = info; rr.faceID = faceID; rr.nudeSocksID = nudeSocksID
                 cult.saveRound(rr)
-                stage = .purity
+                go(.purity)
             }
         case .purity:
-            PurityRiteView { stage = .chapel }
+            PurityRiteView { go(.chapel) }
         case .chapel:
             ChapelView(gods: docs.gods.filter { $0.zone == .chapel },
                        minors: docs.minorGods.filter { $0.zone == .chapel },
-                       puzzles: docs.puzzles.filter { $0.penalty == .slap || $0.penalty == .kneel }) { stage = .corridor }
+                       puzzles: docs.puzzles.filter { $0.penalty == .slap || $0.penalty == .kneel }) { go(.corridor) }
         case .corridor:
             CorridorView(gods: docs.gods.filter { $0.zone == .corridor },
                          minors: docs.minorGods.filter { $0.zone == .corridor },
-                         puzzles: docs.puzzles.filter { $0.penalty == .stand || $0.penalty == .disrobe || $0.penalty == .chant }) { stage = .sanctuary }
+                         puzzles: docs.puzzles.filter { $0.penalty == .stand || $0.penalty == .disrobe || $0.penalty == .chant }) { go(.sanctuary) }
         case .sanctuary:
             SanctuaryView(gods: docs.gods, minors: docs.minorGods.filter { $0.zone == .sanctuary }) {
                 archive()
-                stage = .complete
+                go(.complete)
             }
         case .complete:
             completeView
@@ -131,6 +141,15 @@ struct CultPilgrimageView: View {
             Button { onExit() } label: { Text("完成").primaryButton() }.padding(.horizontal, 40)
             Spacer()
         }
+    }
+
+    /// Persist every stage change so quitting mid-pilgrimage resumes at the
+    /// same stage instead of restarting at the creed scroll.
+    private func go(_ s: Stage) {
+        stage = s
+        guard var rr = cult.round else { return }
+        rr.stageIndex = s.rawValue
+        cult.saveRound(rr)
     }
 
     private func archive() {
