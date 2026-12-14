@@ -5,7 +5,7 @@ import SwiftUI
 struct CultDocumentsEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var cult = CultManager.shared
-    @State private var draft: CultDocuments = CultDocuments()
+    @State private var draft: CultDocuments = CultDocuments.load(storage: StorageManager.shared)
     @State private var loaded = false
     @State private var newCreed = ""
 
