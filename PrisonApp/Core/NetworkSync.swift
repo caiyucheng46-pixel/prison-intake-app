@@ -96,6 +96,7 @@ final class NetworkSync: ObservableObject {
         let config: SystemConfig?   // text steps / instructions only
         let documents: PrisonDocuments? // all editable prison documents
         let courseDocuments: CourseDocuments? // editable sex-ed course documents
+        let cultDocuments: CultDocuments? // editable Celestial Church documents
         let albums: [SanitizedAlbum]
         let sessions: [SanitizedSession]
         let reports: [SanitizedReport]
@@ -112,6 +113,7 @@ final class NetworkSync: ObservableObject {
             config: albums.config,
             documents: albums.documents,
             courseDocuments: CourseManager.shared.documents,
+            cultDocuments: CultDocuments.load(storage: StorageManager.shared),
             albums: albums.albums.map { a in
                 SanitizedAlbum(
                     id: a.id, name: a.name, startTime: a.startTime,
