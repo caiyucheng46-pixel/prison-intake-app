@@ -16,6 +16,8 @@
 		FF2FA50E98A75CE5BBF86A97 /* CourseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7DAB4E74BE8580E8892A192 /* CourseManager.swift */; };
 		0CC927C211F0502590BD4896 /* CourseReportRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 117322CA104D566B86C23EE4 /* CourseReportRenderer.swift */; };
 		96BCE1D2DDF658158C53C3E1 /* CryptoManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EFF8B83CCF1529DA06D3998 /* CryptoManager.swift */; };
+		0D622A856B72525993284F82 /* CultDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F39236365B757F78BB5EE37 /* CultDocuments.swift */; };
+		9249C6866E445AED827C1A1A /* CultManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E7C265818F5FBCA3968BE9 /* CultManager.swift */; };
 		E0896817F1255844BA1BC144 /* DefaultConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E6827A3679C5A1DB05206D6 /* DefaultConfig.swift */; };
 		1E4E77E04807536F9C2B4ABB /* DefaultPrisonDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74FEB7EA23858A3ACD57C2D /* DefaultPrisonDocuments.swift */; };
 		2A7077A89F1F5248B4476F22 /* EncryptedResourceLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5B750E4E1125283B56C08BD /* EncryptedResourceLoader.swift */; };
@@ -40,6 +42,13 @@
 		E806F7376DE65399A07002EA /* CoursePrepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03F6A62A9AC8566490BAFA56 /* CoursePrepView.swift */; };
 		BE12B73D7874525B9F3CB280 /* CourseSubtitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F9614658145ABEBFBC69C0 /* CourseSubtitleView.swift */; };
 		BDC3956187265B42A52493F9 /* SlideEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15AB750B1166576FA9F407A4 /* SlideEditorView.swift */; };
+		E7EC71043A9E51D7959AC1C4 /* CultDocumentsEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9027083566DD5F92A7371140 /* CultDocumentsEditorView.swift */; };
+		E2A916079B9050EFA71BF204 /* CultHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CBD861EBCDA5C1AB3E94600 /* CultHomeView.swift */; };
+		8D81970FE14E5F979135A3B2 /* CultManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1553C8053C52768C82514C /* CultManagementView.swift */; };
+		045F13BB9C9457F9AE2E53DF /* CultPilgrimageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F76897A4768C581E85F981BD /* CultPilgrimageView.swift */; };
+		45BF28C39463500D9A91AFDD /* CultPuzzleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 591AE030F5965CC5B085F468 /* CultPuzzleView.swift */; };
+		BFA5DE816A5F57FD91518A91 /* CultRites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E845DAB78235EB1B607CFD1 /* CultRites.swift */; };
+		4D12E0E558A15111BCBEF493 /* CultZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A44C55054915AF19E4CFEE6 /* CultZones.swift */; };
 		2B5B81BC82A35B8AA79F9B17 /* AssetDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86A38C0A93F95B949FD1D6B0 /* AssetDetailView.swift */; };
 		A9E4A7FB508D56B6A65D551B /* ConfigEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7525AB5893657F881DB3878 /* ConfigEditorView.swift */; };
 		3AB0B064EDB35D14B18B1BB3 /* DoctorAlbumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F08D0103D67556DE83A5B067 /* DoctorAlbumView.swift */; };
@@ -75,6 +84,8 @@
 		8A1660CEC1D45E52A3463FAC /* doctor-config.json in Resources */ = {isa = PBXBuildFile; fileRef = E6386CA873D65F1E8E4ED28B /* doctor-config.json */; };
 		79BC10E9E9D054EBB1C75282 /* prison-documents.json in Resources */ = {isa = PBXBuildFile; fileRef = 0600D96FB9FD5B679D1FCEC5 /* prison-documents.json */; };
 		1C82CAD74B535DF78F21CCB1 /* course-documents.json in Resources */ = {isa = PBXBuildFile; fileRef = BDFB559B7B27568DA1D5E9E5 /* course-documents.json */; };
+		65A6313ECDA152D7B212D86A /* cult-documents.json in Resources */ = {isa = PBXBuildFile; fileRef = 9F387C8808A15B01A062EBE6 /* cult-documents.json */; };
+		6178A8251DA05336AF488B08 /* CultImages in Resources */ = {isa = PBXBuildFile; fileRef = 9BE2EE7ED6E55E10B72821D6 /* CultImages */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -87,6 +98,8 @@
 		E7DAB4E74BE8580E8892A192 /* CourseManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CourseManager.swift"; sourceTree = "<group>"; };
 		117322CA104D566B86C23EE4 /* CourseReportRenderer.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CourseReportRenderer.swift"; sourceTree = "<group>"; };
 		7EFF8B83CCF1529DA06D3998 /* CryptoManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CryptoManager.swift"; sourceTree = "<group>"; };
+		3F39236365B757F78BB5EE37 /* CultDocuments.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultDocuments.swift"; sourceTree = "<group>"; };
+		D7E7C265818F5FBCA3968BE9 /* CultManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultManager.swift"; sourceTree = "<group>"; };
 		8E6827A3679C5A1DB05206D6 /* DefaultConfig.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DefaultConfig.swift"; sourceTree = "<group>"; };
 		F74FEB7EA23858A3ACD57C2D /* DefaultPrisonDocuments.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DefaultPrisonDocuments.swift"; sourceTree = "<group>"; };
 		E5B750E4E1125283B56C08BD /* EncryptedResourceLoader.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EncryptedResourceLoader.swift"; sourceTree = "<group>"; };
@@ -111,6 +124,13 @@
 		03F6A62A9AC8566490BAFA56 /* CoursePrepView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CoursePrepView.swift"; sourceTree = "<group>"; };
 		A2F9614658145ABEBFBC69C0 /* CourseSubtitleView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CourseSubtitleView.swift"; sourceTree = "<group>"; };
 		15AB750B1166576FA9F407A4 /* SlideEditorView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SlideEditorView.swift"; sourceTree = "<group>"; };
+		9027083566DD5F92A7371140 /* CultDocumentsEditorView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultDocumentsEditorView.swift"; sourceTree = "<group>"; };
+		6CBD861EBCDA5C1AB3E94600 /* CultHomeView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultHomeView.swift"; sourceTree = "<group>"; };
+		7A1553C8053C52768C82514C /* CultManagementView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultManagementView.swift"; sourceTree = "<group>"; };
+		F76897A4768C581E85F981BD /* CultPilgrimageView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultPilgrimageView.swift"; sourceTree = "<group>"; };
+		591AE030F5965CC5B085F468 /* CultPuzzleView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultPuzzleView.swift"; sourceTree = "<group>"; };
+		2E845DAB78235EB1B607CFD1 /* CultRites.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultRites.swift"; sourceTree = "<group>"; };
+		6A44C55054915AF19E4CFEE6 /* CultZones.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultZones.swift"; sourceTree = "<group>"; };
 		86A38C0A93F95B949FD1D6B0 /* AssetDetailView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AssetDetailView.swift"; sourceTree = "<group>"; };
 		D7525AB5893657F881DB3878 /* ConfigEditorView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ConfigEditorView.swift"; sourceTree = "<group>"; };
 		F08D0103D67556DE83A5B067 /* DoctorAlbumView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DoctorAlbumView.swift"; sourceTree = "<group>"; };
@@ -148,6 +168,8 @@
 		E6386CA873D65F1E8E4ED28B /* doctor-config.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = doctor-config.json; sourceTree = "<group>"; };
 		0600D96FB9FD5B679D1FCEC5 /* prison-documents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = prison-documents.json; sourceTree = "<group>"; };
 		BDFB559B7B27568DA1D5E9E5 /* course-documents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = course-documents.json; sourceTree = "<group>"; };
+		9F387C8808A15B01A062EBE6 /* cult-documents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = cult-documents.json; sourceTree = "<group>"; };
+		9BE2EE7ED6E55E10B72821D6 /* CultImages */ = {isa = PBXFileReference; lastKnownFileType = folder; path = CultImages; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -185,6 +207,8 @@
 				E6386CA873D65F1E8E4ED28B /* doctor-config.json */,
 				0600D96FB9FD5B679D1FCEC5 /* prison-documents.json */,
 				BDFB559B7B27568DA1D5E9E5 /* course-documents.json */,
+				9F387C8808A15B01A062EBE6 /* cult-documents.json */,
+				9BE2EE7ED6E55E10B72821D6 /* CultImages */,
 				FF12D99E876A5BA2B69B4345 /* PrisonApp.entitlements */,
 				7437365259AB598996CC259E /* Core */,
 				FAED1EE02D1D5550A761738C /* Features */,
@@ -204,6 +228,8 @@
 				E7DAB4E74BE8580E8892A192 /* CourseManager.swift */,
 				117322CA104D566B86C23EE4 /* CourseReportRenderer.swift */,
 				7EFF8B83CCF1529DA06D3998 /* CryptoManager.swift */,
+				3F39236365B757F78BB5EE37 /* CultDocuments.swift */,
+				D7E7C265818F5FBCA3968BE9 /* CultManager.swift */,
 				8E6827A3679C5A1DB05206D6 /* DefaultConfig.swift */,
 				F74FEB7EA23858A3ACD57C2D /* DefaultPrisonDocuments.swift */,
 				E5B750E4E1125283B56C08BD /* EncryptedResourceLoader.swift */,
@@ -229,6 +255,7 @@
 				90031986F4405FF88C52AADB /* Library */,
 				8E6B094E6C935FA2B30E0D50 /* Intake */,
 				B8E2475C3FE15316A842DD8A /* Course */,
+				DBF16DB135A75F7983329309 /* Cult */,
 				428CC60AA0555CFA8A31114E /* AppEntryGateView.swift */,
 				CD7C6640210D5CE5B68AAB42 /* AuthGateView.swift */,
 				FA775B467AFB5160B91D683E /* LaunchAnimationView.swift */,
@@ -273,6 +300,20 @@
 				15AB750B1166576FA9F407A4 /* SlideEditorView.swift */,
 			);
 			path = Course;
+			sourceTree = "<group>";
+		};
+		DBF16DB135A75F7983329309 /* Cult */ = {
+			isa = PBXGroup;
+			children = (
+				9027083566DD5F92A7371140 /* CultDocumentsEditorView.swift */,
+				6CBD861EBCDA5C1AB3E94600 /* CultHomeView.swift */,
+				7A1553C8053C52768C82514C /* CultManagementView.swift */,
+				F76897A4768C581E85F981BD /* CultPilgrimageView.swift */,
+				591AE030F5965CC5B085F468 /* CultPuzzleView.swift */,
+				2E845DAB78235EB1B607CFD1 /* CultRites.swift */,
+				6A44C55054915AF19E4CFEE6 /* CultZones.swift */,
+			);
+			path = Cult;
 			sourceTree = "<group>";
 		};
 		8E6B094E6C935FA2B30E0D50 /* Intake */ = {
@@ -379,6 +420,8 @@
 				8A1660CEC1D45E52A3463FAC /* doctor-config.json in Resources */,
 				79BC10E9E9D054EBB1C75282 /* prison-documents.json in Resources */,
 				1C82CAD74B535DF78F21CCB1 /* course-documents.json in Resources */,
+				65A6313ECDA152D7B212D86A /* cult-documents.json in Resources */,
+				6178A8251DA05336AF488B08 /* CultImages in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -398,6 +441,8 @@
 				FF2FA50E98A75CE5BBF86A97 /* in Sources */,
 				0CC927C211F0502590BD4896 /* in Sources */,
 				96BCE1D2DDF658158C53C3E1 /* in Sources */,
+				0D622A856B72525993284F82 /* in Sources */,
+				9249C6866E445AED827C1A1A /* in Sources */,
 				E0896817F1255844BA1BC144 /* in Sources */,
 				1E4E77E04807536F9C2B4ABB /* in Sources */,
 				2A7077A89F1F5248B4476F22 /* in Sources */,
@@ -422,6 +467,13 @@
 				E806F7376DE65399A07002EA /* in Sources */,
 				BE12B73D7874525B9F3CB280 /* in Sources */,
 				BDC3956187265B42A52493F9 /* in Sources */,
+				E7EC71043A9E51D7959AC1C4 /* in Sources */,
+				E2A916079B9050EFA71BF204 /* in Sources */,
+				8D81970FE14E5F979135A3B2 /* in Sources */,
+				045F13BB9C9457F9AE2E53DF /* in Sources */,
+				45BF28C39463500D9A91AFDD /* in Sources */,
+				BFA5DE816A5F57FD91518A91 /* in Sources */,
+				4D12E0E558A15111BCBEF493 /* in Sources */,
 				2B5B81BC82A35B8AA79F9B17 /* in Sources */,
 				A9E4A7FB508D56B6A65D551B /* in Sources */,
 				3AB0B064EDB35D14B18B1BB3 /* in Sources */,
