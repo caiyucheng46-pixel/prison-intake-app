@@ -1,0 +1,29 @@
+workflows:
+  ios-unsigned:
+    name: Build unsigned IPA
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build archive (unsigned)
+        script: |
+          mkdir -p build
+          xcodebuild -project PrisonApp.xcodeproj \
+            -scheme PrisonApp \
+            -configuration Release \
+            -derivedDataPath build/DerivedData \
+            -archivePath build/PrisonApp.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="" \
+            clean archive
+      - name: Export IPA
+        script: |
+          mkdir -p Payload
+          cp -R build/PrisonApp.xcarchive/Products/Applications/PrisonApp.app Payload/
+          zip -qry PrisonApp-unsigned.ipa Payload
+          ls -lh PrisonApp-unsigned.ipa
+    artifacts:
+      - PrisonApp-unsigned.ipa
