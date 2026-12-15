@@ -120,7 +120,8 @@ struct CultPilgrimageView: View {
         case .corridor:
             CorridorView(gods: docs.gods.filter { $0.zone == .corridor },
                          minors: docs.minorGods.filter { $0.zone == .corridor },
-                         puzzles: docs.puzzles.filter { $0.penalty == .stand || $0.penalty == .disrobe || $0.penalty == .chant }) { go(.sanctuary) }
+                         puzzles: docs.puzzles.filter { $0.penalty == .stand || $0.penalty == .disrobe || $0.penalty == .chant },
+                         albumID: r?.albumID ?? "") { go(.sanctuary) }
         case .sanctuary:
             SanctuaryView(gods: docs.gods, minors: docs.minorGods.filter { $0.zone == .sanctuary }) {
                 archive()
