@@ -38,18 +38,7 @@ struct CultDocumentsEditorView: View {
                     }
                     Section("试炼（题型绑定惩罚类型）") {
                         ForEach(draft.puzzles.indices, id: \.self) { i in
-                            VStack(alignment: .leading) {
-                                TextEditor(text: $draft.puzzles[i].prompt).frame(minHeight: 60)
-                                ForEach(draft.puzzles[i].options.indices, id: \.self) { j in
-                                    TextField("选项 \(j + 1)", text: $draft.puzzles[i].options[j])
-                                }
-                                Stepper("正确项 \(draft.puzzles[i].answer + 1)",
-                                        value: $draft.puzzles[i].answer, in: 0...max(0, draft.puzzles[i].options.count - 1))
-                                TextField("提示", text: $draft.puzzles[i].hint)
-                                Picker("惩罚类型", selection: $draft.puzzles[i].penalty) {
-                                    ForEach(CultPenalty.allCases, id: \.self) { p in Text(p.title).tag(p) }
-                                }
-                            }
+                            PuzzleEditorRow(puzzle: $draft.puzzles[i])
                         }
                     }
                 }
@@ -74,4 +63,23 @@ struct CultDocumentsEditorView: View {
     }
 }
 
-extension CultPenalty: CaseIterable {}
+
+
+/// Isolated so the compiler type-checks each binding separately.
+private struct PuzzleEditorRow: View {
+    @Binding var puzzle: CultPuzzle
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextEditor(text: $puzzle.prompt).frame(minHeight: 60)
+            ForEach(puzzle.options.indices, id: \.self) { j in
+                TextField("选项 \(j + 1)", text: $puzzle.options[j])
+            }
+            let upper = max(0, puzzle.options.count - 1)
+            Stepper("正确项 \(puzzle.answer + 1)", value: $puzzle.answer, in: 0...upper)
+            TextField("提示", text: $puzzle.hint)
+            Picker("惩罚类型", selection: $puzzle.penalty) {
+                ForEach(CultPenalty.allCases, id: \.self) { p in Text(p.title).tag(p) }
+            }
+        }
+    }
+}
