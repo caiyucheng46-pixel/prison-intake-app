@@ -13,6 +13,12 @@ struct ChapelView: View {
     @State private var bewildering = false
     @State private var slapRemaining = 300
     @State private var slapCount = 0
+    @State private var showMinorRite = false
+
+    private var currentMinor: CultMinorGod? {
+        guard index >= gods.count, index - gods.count < minors.count else { return nil }
+        return minors[index - gods.count]
+    }
 
     private var all: [CultDeity] {
         gods.map { CultDeity(id: $0.id, name: $0.name, latin: $0.latin, title: $0.title, rite: $0.appetite, imageName: $0.imageName) }
@@ -43,6 +49,11 @@ struct ChapelView: View {
                         Text("系统随机宣罚中，间隔至少六息，不会连在一起。")
                             .font(.caption2).foregroundColor(Theme.text2)
                     }
+                    if currentMinor != nil {
+                        Button { showMinorRite = true } label: {
+                            Label("行 \(currentMinor?.title ?? "") 之礼", systemImage: "hands.sparkles.fill").primaryButton()
+                        }.padding(.horizontal)
+                    }
                     HStack {
                         Button("上一位") { index = max(0, index - 1) }.disabled(index == 0)
                         Spacer()
@@ -57,6 +68,11 @@ struct ChapelView: View {
         }
         .sheet(isPresented: $showPuzzle) {
             CultPuzzleView(puzzles: puzzles)
+        }
+        .fullScreenCover(isPresented: $showMinorRite) {
+            if let m = currentMinor {
+                CultMinorRiteView(god: m) { showMinorRite = false }
+            }
         }
         .onDisappear { slapTimer?.invalidate(); GuidanceManager.shared.stop() }
     }
@@ -102,10 +118,23 @@ struct CorridorView: View {
     let gods: [CultGod]
     let minors: [CultMinorGod]
     let puzzles: [CultPuzzle]
+    let albumID: String
     let onNext: () -> Void
 
     @State private var index = 0
     @State private var showPuzzle = false
+    @State private var showMinorRite = false
+    @State private var showPrideRite = false
+    @State private var showEnvyRite = false
+
+    private var currentMinor: CultMinorGod? {
+        guard index >= gods.count, index - gods.count < minors.count else { return nil }
+        return minors[index - gods.count]
+    }
+    private var currentGod: CultGod? {
+        guard index < gods.count else { return nil }
+        return gods[index]
+    }
 
     private var all: [CultDeity] {
         gods.map { CultDeity(id: $0.id, name: $0.name, latin: $0.latin, title: $0.title, rite: $0.appetite, imageName: $0.imageName) }
@@ -119,6 +148,21 @@ struct CorridorView: View {
                 Text("还愿长廊 · 牌位 \(index + 1)/\(all.count)").font(.caption).foregroundColor(Theme.text2)
                 if index < all.count {
                     DeityCard(deity: all[index])
+                    if currentMinor != nil {
+                        Button { showMinorRite = true } label: {
+                            Label("行 \(currentMinor?.title ?? "") 之礼", systemImage: "hands.sparkles.fill").primaryButton()
+                        }.padding(.horizontal)
+                    }
+                    if currentGod?.id == "pride" {
+                        Button { showPrideRite = true } label: {
+                            Label("行抱腿卧躺礼（3 分钟随机摄照）", systemImage: "camera.fill").primaryButton()
+                        }.padding(.horizontal)
+                    }
+                    if currentGod?.id == "envy" {
+                        Button { showEnvyRite = true } label: {
+                            Label("行观片妒火礼", systemImage: "play.rectangle.fill").primaryButton()
+                        }.padding(.horizontal)
+                    }
                     HStack {
                         Button("上一位") { index = max(0, index - 1) }.disabled(index == 0)
                         Spacer()
@@ -132,6 +176,17 @@ struct CorridorView: View {
             }
         }
         .sheet(isPresented: $showPuzzle) { CultPuzzleView(puzzles: puzzles) }
+        .fullScreenCover(isPresented: $showMinorRite) {
+            if let m = currentMinor {
+                CultMinorRiteView(god: m) { showMinorRite = false }
+            }
+        }
+        .fullScreenCover(isPresented: $showPrideRite) {
+            PrideCaptureRite(albumID: albumID) { showPrideRite = false }
+        }
+        .fullScreenCover(isPresented: $showEnvyRite) {
+            EnvyVideoRite { showEnvyRite = false }
+        }
     }
 }
 
