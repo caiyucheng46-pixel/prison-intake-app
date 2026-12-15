@@ -124,7 +124,7 @@ struct ExamAlbum: Codable, Identifiable {
 }
 
 enum AlbumOwner: String, Codable {
-    case prison, course, cult
+    case prison, course, cult, spolia
 }
 
 // MARK: - Report
