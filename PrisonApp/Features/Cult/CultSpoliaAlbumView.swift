@@ -20,21 +20,21 @@ struct CultSpoliaAlbumView: View {
             Theme.bg.ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("斯波莉娅 · 裸照银行").font(.title2.bold()).foregroundColor(Theme.text)
+                    Text("斯波莉娅 · 战利品相册").font(.title2.bold()).foregroundColor(Theme.text)
                     Text("等级：\(spolia.tier) · 上供 \(items.count) 张 · 二维码 \(spolia.id)")
                         .font(.caption).foregroundColor(Theme.text2)
                         .textSelection(.enabled)
 
                     if spoliaMgr.needLivePhotoToday(spolia) {
                         VStack(spacing: 10) {
-                            Text("今日尚未向战利品女神缴纳贡品。请拍一张全裸照片：确认后二十秒准备，自动拍摄。缴纳后当日十二点前可自由进出金库，无需再供。")
+                            Text("今日尚未向斯波莉娅现场上供。请拍一张全裸照片：确认后二十秒准备，自动拍摄。上供后当日十二点前再入此相册无需重拍。")
                                 .font(.subheadline).foregroundColor(Theme.text2)
                             Button { needCapture = true } label: {
-                                Label("缴纳今日贡品（20 秒准备自动拍）", systemImage: "camera.fill").primaryButton()
+                                Label("现场上供（20 秒准备自动拍）", systemImage: "camera.fill").primaryButton()
                             }
                         }.padding().cardBackground()
                     } else {
-                        Text("今日贡品已缴，可自由进出金库。").font(.caption).foregroundColor(Theme.success)
+                        Text("今日已上供，无需重拍。").font(.caption).foregroundColor(Theme.success)
                     }
 
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
@@ -67,7 +67,7 @@ struct CultSpoliaAlbumView: View {
             SpoliaLiveCapture(albumID: spolia.albumID) { asset in
                 spoliaMgr.addLivePhoto(asset, to: spolia)
                 if let updated = spoliaMgr.find(token: spolia.id) { spolia = updated }
-                message = "贡品已缴，金库开放，等级 \(spolia.tier)"
+                message = "上供已录，等级 \(spolia.tier)"
             }
         }
         .sheet(item: $preview) { a in
@@ -135,7 +135,7 @@ struct SpoliaLiveCapture: View {
                 if phase == 0 {
                     VStack(spacing: 18) {
                         Image(systemName: "camera.circle.fill").font(.system(size: 56)).foregroundColor(Theme.accent)
-                        Text("缴纳今日贡品").font(.title2.bold()).foregroundColor(Theme.text)
+                        Text("现场上供").font(.title2.bold()).foregroundColor(Theme.text)
                         Text("全身赤裸面对镜头。确认后二十秒准备，到点自动拍摄一张。")
                             .font(.subheadline).foregroundColor(Theme.text2)
                             .multilineTextAlignment(.center).padding(.horizontal, 30)
@@ -146,7 +146,7 @@ struct SpoliaLiveCapture: View {
                     VStack {
                         Spacer()
                         if phase == 1 { Text("准备 \(prep)s").font(.title2.bold()).foregroundColor(.white) }
-                        else { Text("贡品已收").font(.title2.bold()).foregroundColor(.white) }
+                        else { Text("上供已毕").font(.title2.bold()).foregroundColor(.white) }
                         Spacer()
                     }
                 }
@@ -175,7 +175,7 @@ struct SpoliaLiveCapture: View {
                 id: id, albumID: albumID, kind: .photo,
                 encryptedFileName: name, thumbFileName: nil, duration: nil,
                 createdAt: Date(), checkItemID: "spolia-live", stepIndex: 0, segmentIndex: 0,
-                caption: "金库贡品"
+                caption: "现场上供"
             )
             DispatchQueue.main.async {
                 albums.commitAsset(asset)
