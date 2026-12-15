@@ -57,16 +57,6 @@ struct ChapelView: View {
                             Label("行 \(currentMinor?.title ?? "") 之礼", systemImage: "hands.sparkles.fill").primaryButton()
                         }.padding(.horizontal)
                     }
-                    if d.id == "hypocrisy" {
-                        Button { showVerenaRite = true } label: {
-                            Label("行淫叫诵经礼（5 分钟守戒）", systemImage: "book.closed.circle.fill").primaryButton()
-                        }.padding(.horizontal)
-                    }
-                    if d.id == "lust" {
-                        Button { showLustRite = true } label: {
-                            Label("行镜前自渎礼（至少 3 分钟）", systemImage: "eye.circle.fill").primaryButton()
-                        }.padding(.horizontal)
-                    }
                     HStack {
                         Button("上一位") { index = max(0, index - 1) }.disabled(index == 0)
                         Spacer()
@@ -170,16 +160,6 @@ struct CorridorView: View {
                             Label("行 \(currentMinor?.title ?? "") 之礼", systemImage: "hands.sparkles.fill").primaryButton()
                         }.padding(.horizontal)
                     }
-                    if d.id == "hypocrisy" {
-                        Button { showVerenaRite = true } label: {
-                            Label("行淫叫诵经礼（5 分钟守戒）", systemImage: "book.closed.circle.fill").primaryButton()
-                        }.padding(.horizontal)
-                    }
-                    if d.id == "lust" {
-                        Button { showLustRite = true } label: {
-                            Label("行镜前自渎礼（至少 3 分钟）", systemImage: "eye.circle.fill").primaryButton()
-                        }.padding(.horizontal)
-                    }
                     if currentGod?.id == "greed" {
                         Button { showGreedRite = true } label: {
                             Label("行金囊上供礼（3 分钟随机摄照）", systemImage: "dollarsign.circle.fill").primaryButton()
@@ -213,8 +193,6 @@ struct CorridorView: View {
                 CultMinorRiteView(god: m, albumID: albumID) { showMinorRite = false }
             }
         }
-        .fullScreenCover(isPresented: $showLustRite) { LustRite { showLustRite = false } }
-        .fullScreenCover(isPresented: $showVerenaRite) { VerenaRite { showVerenaRite = false } }
         .fullScreenCover(isPresented: $showGreedRite) {
             CultGreedRite(albumID: albumID) { showGreedRite = false }
         }
