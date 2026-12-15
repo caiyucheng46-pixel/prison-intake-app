@@ -33,6 +33,19 @@ struct CultMinorGod: Codable, Identifiable, Hashable {
     var domain: String
     var rite: String
     var zone: CultZone
+    /// Dedicated rite kind. Nil = generic veneration (pledge + countdown).
+    var riteKind: MinorRiteKind?
+}
+
+enum MinorRiteKind: String, Codable {
+    case chant        // 奥拉：口诵献词，逐字判定，错则诵罚
+    case rearTurn     // 安娜莉丝：转身俯首，后庭审视
+    case buttockBow   // 克露娜：转身背像俯身
+    case genital      // 塞克莎：跪行袒露
+    case breast       // 玛梅拉：袒露平举
+    case socks        // 佩达：净足守袜
+    case prideCapture // 傲慢专属随机摄照（主神仪式，非从神）
+    case envyVideo    // 嫉妒专属观片（主神仪式）
 }
 
 /// A puzzle with a deterministic correct answer and a small built-in margin
@@ -81,6 +94,8 @@ struct CultDocuments: Codable {
     "天体"是裸体的美称。善是蒙眼的布，恶是唯一不欺人的真。
     六位永驻青春的成年女神俯视尘世，一眼看穿人身上的恶；衣衫遮蔽她们的目光，唯有赤身，方得瞻仰。
     人、万物皆以恶为本。修行不是洗净恶，而是承认恶、显露恶、献上恶。
+    献恶非善，亦非善之伪。献恶是使恶由未证成已证：未证之恶如水中之影，风过即散；已证之恶如铭石之刻，历劫不磨。
+    所急者非怕为恶——汝本已恶——所急者，怕汝之恶终身未得成形，空过此生，与未生同。
     愿你脱下伪装，留袜立于净土，开始朝拜。
     """
 
@@ -102,26 +117,26 @@ struct CultDocuments: Codable {
                 vice: "贪婪", appetite: "嗜信徒一件贴身衣物以为上供；恶鞋与最外层之衣，皆所不取。",
                 imageName: "god4.png", zone: .corridor),
         CultGod(id: "pride", name: "苏佩尔芭", latin: "Domina Superba", title: "高座之后",
-                vice: "傲慢", appetite: "嗜看人的后窍，昂首踏岩，唯俯首露后者得近其身。",
+                vice: "傲慢", appetite: "嗜抱腿卧躺，使肛门、私处、足部、脸部同框；三分钟内随机摄照留证，俯首露后者得近其身。",
                 imageName: "god5.png", zone: .corridor),
         CultGod(id: "envy", name: "因维迪娅", latin: "Domina Invidia", title: "青眼之后",
-                vice: "嫉妒", appetite: "嗜看求而不得之妒；令信徒跪观受宠者，不得触己，妒火即祭。",
+                vice: "嫉妒", appetite: "嗜看信徒观看色情视频而双手背后、不得自慰；欲火内焚而不得泄，妒火即祭。",
                 imageName: "god6.png", zone: .corridor),
     ]
 
     static let defaultMinorGods: [CultMinorGod] = [
         CultMinorGod(id: "sexa", name: "塞克莎", title: "性器女神", domain: "性器官",
-                     rite: "跪行至像前，袒露受检视，口诵其名三遍。", zone: .chapel),
+                     rite: "跪行至像前，袒露受检视，口诵其名三遍。", zone: .chapel, riteKind: .genital),
         CultMinorGod(id: "analise", name: "安娜莉丝", title: "后庭女神", domain: "肛门",
-                     rite: "以指定姿势转身礼拜，俯首不动，待其审视。", zone: .corridor),
+                     rite: "以指定姿势转身礼拜，俯首不动，待其审视。", zone: .corridor, riteKind: .rearTurn),
         CultMinorGod(id: "aula", name: "奥拉", title: "口舌导师", domain: "口舌与祷词",
-                     rite: "口诵献词，字字清晰，错一字则诵罚。", zone: .chapel),
+                     rite: "口诵献词，字字清晰，错一字则诵罚。", zone: .chapel, riteKind: .chant),
         CultMinorGod(id: "mamela", name: "玛梅拉", title: "胸乳女神", domain: "胸乳",
-                     rite: "袒露行礼，双手平举，静候片刻。", zone: .chapel),
+                     rite: "袒露行礼，双手平举，静候片刻。", zone: .chapel, riteKind: .breast),
         CultMinorGod(id: "cluna", name: "克露娜", title: "臀女神", domain: "臀部",
-                     rite: "转身背像，俯身行礼。", zone: .corridor),
+                     rite: "转身背像，俯身行礼。", zone: .corridor, riteKind: .buttockBow),
         CultMinorGod(id: "peda", name: "佩达", title: "足袜侍女", domain: "足与袜（守净）",
-                     rite: "净足礼，袜不得脱，足不触地。", zone: .purity),
+                     rite: "净足礼，袜不得脱，足不触地。", zone: .purity, riteKind: .socks),
         CultMinorGod(id: "pudora", name: "普多拉", title: "羞耻女神", domain: "掌嘴之刑",
                      rite: "立于其牌位前自掌，语音计数，不得少。", zone: .corridor),
         CultMinorGod(id: "genuflexa", name: "根弗莱", title: "罚跪女神", domain: "跪罚之刑",
