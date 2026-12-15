@@ -43,7 +43,7 @@ struct CultGreedRite: View {
                 case .forfeit:
                     VStack(spacing: 16) {
                         Text("罚没上供").font(.title2.bold()).foregroundColor(Theme.text)
-                        Text("奥蕾莉亚厌恶鞋与最外层衣物，只取贴身内层一件，上供入金库。")
+                        Text("奥蕾莉亚厌恶鞋与最外层衣物，只取贴身内层一件，作为上供。")
                             .font(.subheadline).foregroundColor(Theme.text2)
                             .multilineTextAlignment(.center).padding(.horizontal, 30)
                         Button { forfeited = true; phase = .spank } label: { Text("已献出一件贴身衣物").primaryButton() }
