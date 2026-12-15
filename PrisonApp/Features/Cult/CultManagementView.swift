@@ -11,7 +11,12 @@ struct CultManagementView: View {
 
     @State private var showDocs = false
     @State private var selected: CultCertificate?
+    @State private var selectedAlbum: ExamAlbum?
     @State private var status = ""
+
+    private var cultAlbums: [ExamAlbum] {
+        albums.albums.filter { $0.owner == .cult }.sorted { $0.startTime > $1.startTime }
+    }
 
     var body: some View {
         NavigationStack {
@@ -27,6 +32,26 @@ struct CultManagementView: View {
                     }.padding(.horizontal, 20).padding(.top, 12)
 
                     List {
+                        Section("本轮相册（按参拜轮次）") {
+                            ForEach(cultAlbums) { a in
+                                Button { selectedAlbum = a } label: {
+                                    HStack(spacing: 12) {
+                                        Image(systemName: "folder.fill").foregroundColor(Theme.accent)
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(a.name).font(.subheadline.bold()).foregroundColor(Theme.text)
+                                            Text("\(albums.assets(in: a.id).count) 个影像 · \(a.startTime.formatted())")
+                                                .font(.caption).foregroundColor(Theme.text2)
+                                        }
+                                        Spacer()
+                                        Image(systemName: "chevron.right").foregroundColor(Theme.text2)
+                                    }
+                                }
+                            }
+                            .onDelete { idx in
+                                let targets = idx.map { cultAlbums[$0] }
+                                for a in targets { albums.deleteAlbum(id: a.id) }
+                            }
+                        }
                         Section("历史证书（仅完成的参拜）") {
                             ForEach(cult.certificates) { c in
                                 Button { selected = c } label: {
@@ -64,8 +89,75 @@ struct CultManagementView: View {
             .toolbar { ToolbarItem(placement: .navigationBarLeading) { Button("完成") { onExit() } } }
             .fullScreenCover(isPresented: $showDocs) { CultDocumentsEditorView() }
             .sheet(item: $selected) { c in CultCertificateView(cert: c) }
+            .sheet(item: $selectedAlbum) { a in CultAlbumDetailView(album: a) }
             .onAppear { _ = cult.ensureRound() }
         }
+    }
+}
+
+/// Album detail — same prison pattern: grouped thumbnails, tappable to view.
+struct CultAlbumDetailView: View {
+    @EnvironmentObject var albums: AlbumManager
+    let album: ExamAlbum
+    @State private var preview: MediaAsset?
+    private var assets: [MediaAsset] { albums.assets(in: album.id) }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Theme.bg.ignoresSafeArea()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text(album.name).font(.title2.bold()).foregroundColor(Theme.text)
+                        Text("共 \(assets.count) 项 · 开始 \(album.startTime.formatted())")
+                            .font(.caption).foregroundColor(Theme.text2)
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 10)], spacing: 10) {
+                            ForEach(assets) { a in
+                                Button { preview = a } label: {
+                                    VStack {
+                                        ZStack {
+                                            if let img = thumb(a) {
+                                                Image(uiImage: img).resizable().scaledToFill()
+                                            } else {
+                                                Rectangle().fill(Theme.surface2)
+                                                Image(systemName: a.kind == .video ? "video" : "photo").foregroundColor(Theme.text2)
+                                            }
+                                        }
+                                        .frame(height: 110).clipped()
+                                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                                        Text(a.checkItemID ?? a.kind.rawValue).font(.caption2).foregroundColor(Theme.text2)
+                                    }
+                                }
+                            }
+                        }
+                        if assets.isEmpty {
+                            Text("本轮暂无影像，参拜中拍摄的照片会存于此处。")
+                                .font(.caption).foregroundColor(Theme.text2).padding().cardBackground()
+                        }
+                    }.padding(20)
+                }
+            }
+            .navigationTitle("相册")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { } } }
+            .sheet(item: $preview) { a in
+                if let key = try? CryptoManager.shared.albumKey(for: a.albumID),
+                   let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
+                   let img = UIImage(data: d) {
+                    NavigationStack {
+                        Image(uiImage: img).resizable().scaledToFit()
+                            .navigationTitle("影像").navigationBarTitleDisplayMode(.inline)
+                            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { preview = nil } } }
+                    }
+                }
+            }
+        }
+    }
+
+    private func thumb(_ a: MediaAsset) -> UIImage? {
+        guard let key = try? CryptoManager.shared.albumKey(for: a.albumID),
+              let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key) else { return nil }
+        return UIImage(data: d)
     }
 }
 
