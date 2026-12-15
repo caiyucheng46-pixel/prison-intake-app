@@ -74,7 +74,10 @@ struct CultIdentityView: View {
     @State private var shooting: ShootKind?
     @State private var ready = false
 
-    enum ShootKind: String { case face, nudeSocks }
+    enum ShootKind: String, Identifiable {
+        var id: String { rawValue }
+        case face, nudeSocks
+    }
     private var allDone: Bool { faceID != nil && nudeSocksID != nil && !info.fullName.isEmpty }
 
     var body: some View {
