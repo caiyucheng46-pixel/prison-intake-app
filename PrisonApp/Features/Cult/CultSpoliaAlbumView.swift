@@ -121,6 +121,7 @@ struct CultSpoliaAlbumView: View {
 
 /// Live offering capture: confirm -> 20s prep -> auto shot, stored in spolia album.
 struct SpoliaLiveCapture: View {
+    @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var albums: AlbumManager
     let albumID: String
     let onDone: (MediaAsset) -> Void
@@ -151,6 +152,9 @@ struct SpoliaLiveCapture: View {
                     }
                 }
             }
+            .navigationTitle("现场上供")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("关闭") { dismiss() } } }
             .onAppear { capture.configure(); capture.startPreview() }
             .onDisappear { capture.stopPreview() }
         }
