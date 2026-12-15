@@ -148,6 +148,8 @@ struct CultDocuments: Codable {
                      rite: "于长廊尽头默述自身之恶，由她记册。", zone: .corridor),
         CultMinorGod(id: "elara", name: "伊拉拉", title: "圣殿大祭司", domain: "终礼",
                      rite: "受六神审视，赐天体之印。", zone: .sanctuary),
+        CultMinorGod(id: "spolia", name: "斯波莉娅", title: "战利品女神 · 贿印之主", domain: "裸照献礼与二维码之印",
+                     rite: "发证前须上供至少三张裸照以贿之；她嗜看信徒裸照，阅毕大悦，赐二维码与分级证书。", zone: .sanctuary),
         CultMinorGod(id: "lucerna", name: "卢切尔娜", title: "香烛侍女", domain: "引路",
                      rite: "随烛引路，逐位朝拜。", zone: .purity),
     ]
