@@ -18,6 +18,7 @@
 		96BCE1D2DDF658158C53C3E1 /* CryptoManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EFF8B83CCF1529DA06D3998 /* CryptoManager.swift */; };
 		0D622A856B72525993284F82 /* CultDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F39236365B757F78BB5EE37 /* CultDocuments.swift */; };
 		9249C6866E445AED827C1A1A /* CultManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E7C265818F5FBCA3968BE9 /* CultManager.swift */; };
+		62B2B142A5B456BE9FA50EA5 /* CultSpoliaManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB860BBB4DA1570D8A24EC0A /* CultSpoliaManager.swift */; };
 		E0896817F1255844BA1BC144 /* DefaultConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E6827A3679C5A1DB05206D6 /* DefaultConfig.swift */; };
 		1E4E77E04807536F9C2B4ABB /* DefaultPrisonDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74FEB7EA23858A3ACD57C2D /* DefaultPrisonDocuments.swift */; };
 		2A7077A89F1F5248B4476F22 /* EncryptedResourceLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5B750E4E1125283B56C08BD /* EncryptedResourceLoader.swift */; };
@@ -43,14 +44,18 @@
 		BE12B73D7874525B9F3CB280 /* CourseSubtitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F9614658145ABEBFBC69C0 /* CourseSubtitleView.swift */; };
 		BDC3956187265B42A52493F9 /* SlideEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15AB750B1166576FA9F407A4 /* SlideEditorView.swift */; };
 		E7EC71043A9E51D7959AC1C4 /* CultDocumentsEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9027083566DD5F92A7371140 /* CultDocumentsEditorView.swift */; };
+		B922FDCDE20353F2B42C3086 /* CultGreedRite.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9A38E40FE185F089ED5F3B0 /* CultGreedRite.swift */; };
 		E2A916079B9050EFA71BF204 /* CultHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CBD861EBCDA5C1AB3E94600 /* CultHomeView.swift */; };
 		1B1CC8A237F650E4BF7F8AFB /* CultMajorRites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4525B28814A653839BE09FDA /* CultMajorRites.swift */; };
 		8D81970FE14E5F979135A3B2 /* CultManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1553C8053C52768C82514C /* CultManagementView.swift */; };
 		DF568A00C0DC5496A6C34E76 /* CultMinorRites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57011C065FDB53A8869D5D00 /* CultMinorRites.swift */; };
+		D8899C2D890C5445898A1483 /* CultPenaltyPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CE9C2BE3C2155B6B7B31CDA /* CultPenaltyPage.swift */; };
 		045F13BB9C9457F9AE2E53DF /* CultPilgrimageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F76897A4768C581E85F981BD /* CultPilgrimageView.swift */; };
 		45BF28C39463500D9A91AFDD /* CultPuzzleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 591AE030F5965CC5B085F468 /* CultPuzzleView.swift */; };
 		2F7A7BCBF72B52C5BDD13D3A /* CultRiteCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B16FA9EADC2E5481872B0393 /* CultRiteCaptureView.swift */; };
 		BFA5DE816A5F57FD91518A91 /* CultRites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E845DAB78235EB1B607CFD1 /* CultRites.swift */; };
+		7835DE42494D5FC89C925D51 /* CultSpoliaAlbumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABA4E137AB5655DAA788809A /* CultSpoliaAlbumView.swift */; };
+		C3178FB8C0405206AA0EFE0A /* CultSpoliaFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCCB7A048BB5472AD6EF4A4 /* CultSpoliaFlow.swift */; };
 		4D12E0E558A15111BCBEF493 /* CultZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A44C55054915AF19E4CFEE6 /* CultZones.swift */; };
 		2B5B81BC82A35B8AA79F9B17 /* AssetDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86A38C0A93F95B949FD1D6B0 /* AssetDetailView.swift */; };
 		A9E4A7FB508D56B6A65D551B /* ConfigEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7525AB5893657F881DB3878 /* ConfigEditorView.swift */; };
@@ -103,6 +108,7 @@
 		7EFF8B83CCF1529DA06D3998 /* CryptoManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CryptoManager.swift"; sourceTree = "<group>"; };
 		3F39236365B757F78BB5EE37 /* CultDocuments.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultDocuments.swift"; sourceTree = "<group>"; };
 		D7E7C265818F5FBCA3968BE9 /* CultManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultManager.swift"; sourceTree = "<group>"; };
+		CB860BBB4DA1570D8A24EC0A /* CultSpoliaManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultSpoliaManager.swift"; sourceTree = "<group>"; };
 		8E6827A3679C5A1DB05206D6 /* DefaultConfig.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DefaultConfig.swift"; sourceTree = "<group>"; };
 		F74FEB7EA23858A3ACD57C2D /* DefaultPrisonDocuments.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DefaultPrisonDocuments.swift"; sourceTree = "<group>"; };
 		E5B750E4E1125283B56C08BD /* EncryptedResourceLoader.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EncryptedResourceLoader.swift"; sourceTree = "<group>"; };
@@ -128,14 +134,18 @@
 		A2F9614658145ABEBFBC69C0 /* CourseSubtitleView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CourseSubtitleView.swift"; sourceTree = "<group>"; };
 		15AB750B1166576FA9F407A4 /* SlideEditorView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SlideEditorView.swift"; sourceTree = "<group>"; };
 		9027083566DD5F92A7371140 /* CultDocumentsEditorView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultDocumentsEditorView.swift"; sourceTree = "<group>"; };
+		A9A38E40FE185F089ED5F3B0 /* CultGreedRite.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultGreedRite.swift"; sourceTree = "<group>"; };
 		6CBD861EBCDA5C1AB3E94600 /* CultHomeView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultHomeView.swift"; sourceTree = "<group>"; };
 		4525B28814A653839BE09FDA /* CultMajorRites.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultMajorRites.swift"; sourceTree = "<group>"; };
 		7A1553C8053C52768C82514C /* CultManagementView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultManagementView.swift"; sourceTree = "<group>"; };
 		57011C065FDB53A8869D5D00 /* CultMinorRites.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultMinorRites.swift"; sourceTree = "<group>"; };
+		5CE9C2BE3C2155B6B7B31CDA /* CultPenaltyPage.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultPenaltyPage.swift"; sourceTree = "<group>"; };
 		F76897A4768C581E85F981BD /* CultPilgrimageView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultPilgrimageView.swift"; sourceTree = "<group>"; };
 		591AE030F5965CC5B085F468 /* CultPuzzleView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultPuzzleView.swift"; sourceTree = "<group>"; };
 		B16FA9EADC2E5481872B0393 /* CultRiteCaptureView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultRiteCaptureView.swift"; sourceTree = "<group>"; };
 		2E845DAB78235EB1B607CFD1 /* CultRites.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultRites.swift"; sourceTree = "<group>"; };
+		ABA4E137AB5655DAA788809A /* CultSpoliaAlbumView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultSpoliaAlbumView.swift"; sourceTree = "<group>"; };
+		ABCCB7A048BB5472AD6EF4A4 /* CultSpoliaFlow.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultSpoliaFlow.swift"; sourceTree = "<group>"; };
 		6A44C55054915AF19E4CFEE6 /* CultZones.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultZones.swift"; sourceTree = "<group>"; };
 		86A38C0A93F95B949FD1D6B0 /* AssetDetailView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AssetDetailView.swift"; sourceTree = "<group>"; };
 		D7525AB5893657F881DB3878 /* ConfigEditorView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ConfigEditorView.swift"; sourceTree = "<group>"; };
@@ -236,6 +246,7 @@
 				7EFF8B83CCF1529DA06D3998 /* CryptoManager.swift */,
 				3F39236365B757F78BB5EE37 /* CultDocuments.swift */,
 				D7E7C265818F5FBCA3968BE9 /* CultManager.swift */,
+				CB860BBB4DA1570D8A24EC0A /* CultSpoliaManager.swift */,
 				8E6827A3679C5A1DB05206D6 /* DefaultConfig.swift */,
 				F74FEB7EA23858A3ACD57C2D /* DefaultPrisonDocuments.swift */,
 				E5B750E4E1125283B56C08BD /* EncryptedResourceLoader.swift */,
@@ -312,14 +323,18 @@
 			isa = PBXGroup;
 			children = (
 				9027083566DD5F92A7371140 /* CultDocumentsEditorView.swift */,
+				A9A38E40FE185F089ED5F3B0 /* CultGreedRite.swift */,
 				6CBD861EBCDA5C1AB3E94600 /* CultHomeView.swift */,
 				4525B28814A653839BE09FDA /* CultMajorRites.swift */,
 				7A1553C8053C52768C82514C /* CultManagementView.swift */,
 				57011C065FDB53A8869D5D00 /* CultMinorRites.swift */,
+				5CE9C2BE3C2155B6B7B31CDA /* CultPenaltyPage.swift */,
 				F76897A4768C581E85F981BD /* CultPilgrimageView.swift */,
 				591AE030F5965CC5B085F468 /* CultPuzzleView.swift */,
 				B16FA9EADC2E5481872B0393 /* CultRiteCaptureView.swift */,
 				2E845DAB78235EB1B607CFD1 /* CultRites.swift */,
+				ABA4E137AB5655DAA788809A /* CultSpoliaAlbumView.swift */,
+				ABCCB7A048BB5472AD6EF4A4 /* CultSpoliaFlow.swift */,
 				6A44C55054915AF19E4CFEE6 /* CultZones.swift */,
 			);
 			path = Cult;
@@ -452,6 +467,7 @@
 				96BCE1D2DDF658158C53C3E1 /* in Sources */,
 				0D622A856B72525993284F82 /* in Sources */,
 				9249C6866E445AED827C1A1A /* in Sources */,
+				62B2B142A5B456BE9FA50EA5 /* in Sources */,
 				E0896817F1255844BA1BC144 /* in Sources */,
 				1E4E77E04807536F9C2B4ABB /* in Sources */,
 				2A7077A89F1F5248B4476F22 /* in Sources */,
@@ -477,14 +493,18 @@
 				BE12B73D7874525B9F3CB280 /* in Sources */,
 				BDC3956187265B42A52493F9 /* in Sources */,
 				E7EC71043A9E51D7959AC1C4 /* in Sources */,
+				B922FDCDE20353F2B42C3086 /* in Sources */,
 				E2A916079B9050EFA71BF204 /* in Sources */,
 				1B1CC8A237F650E4BF7F8AFB /* in Sources */,
 				8D81970FE14E5F979135A3B2 /* in Sources */,
 				DF568A00C0DC5496A6C34E76 /* in Sources */,
+				D8899C2D890C5445898A1483 /* in Sources */,
 				045F13BB9C9457F9AE2E53DF /* in Sources */,
 				45BF28C39463500D9A91AFDD /* in Sources */,
 				2F7A7BCBF72B52C5BDD13D3A /* in Sources */,
 				BFA5DE816A5F57FD91518A91 /* in Sources */,
+				7835DE42494D5FC89C925D51 /* in Sources */,
+				C3178FB8C0405206AA0EFE0A /* in Sources */,
 				4D12E0E558A15111BCBEF493 /* in Sources */,
 				2B5B81BC82A35B8AA79F9B17 /* in Sources */,
 				A9E4A7FB508D56B6A65D551B /* in Sources */,
