@@ -160,6 +160,14 @@
       "zone": "sanctuary"
     },
     {
+      "id": "spolia",
+      "name": "斯波莉娅",
+      "title": "战利品女神 · 贿印之主",
+      "domain": "裸照献礼与二维码之印",
+      "rite": "发证前须上供至少三张裸照以贿之；她嗜看信徒裸照，阅毕大悦，赐二维码与分级证书。",
+      "zone": "sanctuary"
+    },
+    {
       "id": "lucerna",
       "name": "卢切尔娜",
       "title": "香烛侍女",
