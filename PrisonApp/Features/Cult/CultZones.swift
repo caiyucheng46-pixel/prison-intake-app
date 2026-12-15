@@ -140,6 +140,8 @@ struct CorridorView: View {
     @State private var showPuzzle = false
     @State private var showMinorRite = false
     @State private var showPrideRite = false
+    @State private var showGreedRite = false
+    @State private var pendingForceTier: CultPenaltyPage.Tier? = nil
     @State private var showEnvyRite = false
 
     private var currentMinor: CultMinorGod? {
@@ -178,6 +180,11 @@ struct CorridorView: View {
                             Label("行镜前自渎礼（至少 3 分钟）", systemImage: "eye.circle.fill").primaryButton()
                         }.padding(.horizontal)
                     }
+                    if currentGod?.id == "greed" {
+                        Button { showGreedRite = true } label: {
+                            Label("行金囊上供礼（3 分钟随机摄照）", systemImage: "dollarsign.circle.fill").primaryButton()
+                        }.padding(.horizontal)
+                    }
                     if currentGod?.id == "pride" {
                         Button { showPrideRite = true } label: {
                             Label("行抱腿卧躺礼（3 分钟随机摄照）", systemImage: "camera.fill").primaryButton()
@@ -208,8 +215,21 @@ struct CorridorView: View {
         }
         .fullScreenCover(isPresented: $showLustRite) { LustRite { showLustRite = false } }
         .fullScreenCover(isPresented: $showVerenaRite) { VerenaRite { showVerenaRite = false } }
+        .fullScreenCover(isPresented: $showGreedRite) {
+            CultGreedRite(albumID: albumID) { showGreedRite = false }
+        }
         .fullScreenCover(isPresented: $showPrideRite) {
-            PrideCaptureRite(albumID: albumID) { showPrideRite = false }
+            PrideCaptureRite(albumID: albumID, onForcePenalty: { tier in
+                pendingForceTier = tier
+            }) { showPrideRite = false }
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { pendingForceTier != nil },
+            set: { if !$0 { pendingForceTier = nil } }
+        )) {
+            if let t = pendingForceTier {
+                PenaltyRunnerView(tier: t)
+            }
         }
         .fullScreenCover(isPresented: $showEnvyRite) {
             EnvyVideoRite { showEnvyRite = false }
