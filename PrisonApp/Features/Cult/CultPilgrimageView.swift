@@ -116,7 +116,8 @@ struct CultPilgrimageView: View {
         case .chapel:
             ChapelView(gods: docs.gods.filter { $0.zone == .chapel },
                        minors: docs.minorGods.filter { $0.zone == .chapel },
-                       puzzles: docs.puzzles.filter { $0.penalty == .slap || $0.penalty == .kneel }) { go(.corridor) }
+                       puzzles: docs.puzzles.filter { $0.penalty == .slap || $0.penalty == .kneel },
+                       albumID: r?.albumID ?? "") { go(.corridor) }
         case .corridor:
             CorridorView(gods: docs.gods.filter { $0.zone == .corridor },
                          minors: docs.minorGods.filter { $0.zone == .corridor },
