@@ -16,9 +16,10 @@ struct CultPilgrimageView: View {
     @State private var status = ""
 
     enum Stage: Int, CaseIterable {
-        case creed = 0, identity, purity, chapel, corridor, sanctuary, complete
+        case notices = 0, creed, identity, purity, chapel, corridor, sanctuary, complete
         var title: String {
             switch self {
+            case .notices: return "参拜须知"
             case .creed: return "教义卷轴"
             case .identity: return "留影"
             case .purity: return "净土"
@@ -102,6 +103,8 @@ struct CultPilgrimageView: View {
     @ViewBuilder
     private var content: some View {
         switch stage {
+        case .notices:
+            CultNoticesView { go(.creed) }
         case .creed:
             CreedView(creed: docs.creed, gods: docs.gods) { go(.identity) }
         case .identity:
