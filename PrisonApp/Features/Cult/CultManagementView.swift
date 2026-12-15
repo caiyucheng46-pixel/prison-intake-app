@@ -164,8 +164,21 @@ struct CultAlbumDetailView: View {
 /// Certificate detail: personal info, face, nude-with-socks full-body, timestamp.
 struct CultCertificateView: View {
     @EnvironmentObject var albums: AlbumManager
+    @StateObject private var cult = CultManager.shared
     let cert: CultCertificate
     @State private var showExport = false
+    @State private var showPicker = false
+    @State private var message = ""
+
+    private var allCultAssets: [MediaAsset] {
+        albums.assets(in: cert.albumID)
+    }
+    /// Mandatory two shots are always first and cannot be removed.
+    private var mandatory: [String] { [cert.faceID, cert.nudeSocksID] }
+    private var selected: [String] {
+        var c = cert
+        return mandatory + c.extraAssetIDs.filter { !mandatory.contains($0) }
+    }
 
     var body: some View {
         NavigationStack {
@@ -184,76 +197,171 @@ struct CultCertificateView: View {
                             CultInfoRow(k: "体重", v: cert.info.weight + " kg")
                         }.padding().cardBackground()
 
-                        Text("正脸照").font(.headline).foregroundColor(Theme.text)
-                        photo(cert.faceID)
-                        Text("裸体穿袜全身照").font(.headline).foregroundColor(Theme.text)
-                        photo(cert.nudeSocksID)
+                        HStack {
+                            Text("证书影像（\(selected.count) 张）").font(.headline).foregroundColor(Theme.text)
+                            Spacer()
+                            Button { showPicker = true } label: {
+                                Label("添加图片", systemImage: "plus.circle.fill").foregroundColor(Theme.accent)
+                            }
+                        }
+                        Text("正脸照与裸体穿袜全身照为必需，不可移除；其余可任意添加 n 张。")
+                            .font(.caption).foregroundColor(Theme.text2)
+
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
+                            ForEach(selected, id: \.self) { id in
+                                ZStack(alignment: .topTrailing) {
+                                    thumb(id).frame(height: 100).clipped()
+                                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    if mandatory.contains(id) {
+                                        Image(systemName: "lock.fill").font(.caption)
+                                            .foregroundColor(.white).padding(4)
+                                            .background(Color.black.opacity(0.5))
+                                            .clipShape(Circle()).padding(4)
+                                    } else {
+                                        Button { remove(id) } label: {
+                                            Image(systemName: "xmark.circle.fill").foregroundColor(.white)
+                                        }.padding(4)
+                                    }
+                                }
+                            }
+                        }
 
                         Button { showExport = true } label: {
                             Label("导出证书长图", systemImage: "square.and.arrow.up").foregroundColor(Theme.accent)
                         }
+                        if !message.isEmpty { Text(message).font(.caption).foregroundColor(Theme.accent) }
                     }.padding(20)
                 }
             }
             .navigationTitle("证书")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { } } }
+            .sheet(isPresented: $showPicker) {
+                CultCertImagePicker(assets: allCultAssets.filter { !selected.contains($0.id) }) { id in add(id) }
+            }
             .sheet(isPresented: $showExport) {
-                if let img = renderCertificate() {
-                    CultExportSheet(image: img)
-                }
+                if let img = renderCertificate() { CultExportSheet(image: img) }
             }
         }
     }
 
-    private func photo(_ id: String) -> some View {
+    private func thumb(_ id: String) -> some View {
         Group {
             if let a = albums.asset(id: id, albumID: cert.albumID),
                let key = try? CryptoManager.shared.albumKey(for: cert.albumID),
                let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
                let img = UIImage(data: d) {
-                Image(uiImage: img).resizable().scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                Image(uiImage: img).resizable().scaledToFill()
             } else {
-                Rectangle().fill(Theme.surface2).frame(height: 160)
+                Rectangle().fill(Theme.surface2)
+                Image(systemName: "photo").foregroundColor(Theme.text2)
             }
         }
     }
 
+    private func add(_ id: String) {
+        guard var c = cult.certificates.first(where: { $0.id == cert.id }) else { return }
+        if !c.extraAssetIDs.contains(id) && !mandatory.contains(id) { c.extraAssetIDs.append(id) }
+        cult.updateCertificate(c)
+        message = "已添加（共 \(mandatory.count + c.extraAssetIDs.count) 张）"
+    }
+
+    private func remove(_ id: String) {
+        guard var c = cult.certificates.first(where: { $0.id == cert.id }) else { return }
+        c.extraAssetIDs.removeAll { $0 == id }
+        cult.updateCertificate(c)
+        message = "已移除"
+    }
+
+    /// Adaptive long image: header + info + all selected images laid out in
+    /// a grid that never overlaps and keeps each image legible.
     private func renderCertificate() -> UIImage? {
         let w: CGFloat = 1242
-        let h: CGFloat = 2200
+        let pad: CGFloat = 60
+        let cols = 2
+        let gap: CGFloat = 24
+        let cellW = (w - pad * 2 - gap * CGFloat(cols - 1)) / CGFloat(cols)
+        let cellH: CGFloat = cellW * 1.25
+        let ids = selected
+        let rows = max(1, (ids.count + cols - 1) / cols)
+        let headerH: CGFloat = 380
+        let h = headerH + pad + CGFloat(rows) * (cellH + gap) + 80
         let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1
         return UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: fmt).image { ctx in
             UIColor.white.setFill(); ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
             UIColor(white: 0.1, alpha: 1).setFill(); ctx.fill(CGRect(x: 0, y: 0, width: w, height: 220))
-            "天体教 · 参拜证书".draw(at: CGPoint(x: 72, y: 70), withAttributes: [
+            "天体教 · 参拜证书".draw(at: CGPoint(x: pad, y: 60), withAttributes: [
                 .font: UIFont.boldSystemFont(ofSize: 52), .foregroundColor: UIColor.white
             ])
-            "完成时间：\(cert.completedAt.formatted())".draw(at: CGPoint(x: 72, y: 150), withAttributes: [
+            "完成时间：\(cert.completedAt.formatted())".draw(at: CGPoint(x: pad, y: 140), withAttributes: [
                 .font: UIFont.systemFont(ofSize: 24), .foregroundColor: UIColor(white: 0.8, alpha: 1)
             ])
-            var y: CGFloat = 260
-            let lines = ["姓名：\(cert.info.fullName)", "性别：\(cert.info.gender)", "证件：\(cert.info.idNumber)",
-                         "电话：\(cert.info.phone)", "身高：\(cert.info.height)cm  体重：\(cert.info.weight)kg"]
+            let lines = ["姓名：\(cert.info.fullName)", "性别：\(cert.info.gender)",
+                         "证件：\(cert.info.idNumber)", "电话：\(cert.info.phone)",
+                         "身高：\(cert.info.height)cm  体重：\(cert.info.weight)kg",
+                         "证书影像：\(ids.count) 张"]
+            var y: CGFloat = 250
             for line in lines {
-                line.draw(at: CGPoint(x: 72, y: y), withAttributes: [
-                    .font: UIFont.systemFont(ofSize: 28), .foregroundColor: UIColor.black
+                line.draw(at: CGPoint(x: pad, y: y), withAttributes: [
+                    .font: UIFont.systemFont(ofSize: 26), .foregroundColor: UIColor.black
                 ])
-                y += 50
+                y += 40
             }
-            y += 30
-            for id in [cert.faceID, cert.nudeSocksID] {
+            y = headerH + pad
+            for (i, id) in ids.enumerated() {
+                let col = i % cols
+                let row = i / cols
+                let rect = CGRect(x: pad + CGFloat(col) * (cellW + gap),
+                                  y: y + CGFloat(row) * (cellH + gap),
+                                  width: cellW, height: cellH)
+                UIColor(white: 0.94, alpha: 1).setFill(); ctx.fill(rect)
                 if let a = albums.asset(id: id, albumID: cert.albumID),
                    let key = try? CryptoManager.shared.albumKey(for: cert.albumID),
                    let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
                    let img = UIImage(data: d) {
-                    let ih: CGFloat = 700
-                    let iw = ih * img.size.width / max(1, img.size.height)
-                    img.draw(in: CGRect(x: 72, y: y, width: min(iw, 1098), height: ih))
-                    y += ih + 40
+                    let scale = min(rect.width / img.size.width, rect.height / img.size.height)
+                    let dw = img.size.width * scale, dh = img.size.height * scale
+                    img.draw(in: CGRect(x: rect.midX - dw / 2, y: rect.midY - dh / 2, width: dw, height: dh))
+                }
+                let label = mandatory.contains(id) ? "必需 · \(id == cert.faceID ? "正脸" : "全裸全身")" : "自选影像"
+                label.draw(at: CGPoint(x: rect.minX + 8, y: rect.maxY - 30), withAttributes: [
+                    .font: UIFont.systemFont(ofSize: 18), .foregroundColor: UIColor.darkGray
+                ])
+            }
+        }
+    }
+}
+
+struct CultCertImagePicker: View {
+    @Environment(\.dismiss) private var dismiss
+    let assets: [MediaAsset]
+    let onPick: (String) -> Void
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Theme.bg.ignoresSafeArea()
+                ScrollView {
+                    if assets.isEmpty {
+                        Text("没有更多可添加的影像").foregroundColor(Theme.text2).padding()
+                    }
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
+                        ForEach(assets) { a in
+                            Button { onPick(a.id); dismiss() } label: {
+                                if let key = try? CryptoManager.shared.albumKey(for: a.albumID),
+                                   let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
+                                   let img = UIImage(data: d) {
+                                    Image(uiImage: img).resizable().scaledToFill().frame(height: 100).clipped()
+                                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                                } else {
+                                    Rectangle().fill(Theme.surface2).frame(height: 100)
+                                }
+                            }
+                        }
+                    }.padding()
                 }
             }
+            .navigationTitle("添加证书图片")
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { dismiss() } } }
         }
     }
 }
