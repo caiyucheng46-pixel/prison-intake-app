@@ -105,6 +105,7 @@ struct CultManagementView: View {
 
 /// Album detail — same prison pattern: grouped thumbnails, tappable to view.
 struct CultAlbumDetailView: View {
+    @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var albums: AlbumManager
     let album: ExamAlbum
     @State private var preview: MediaAsset?
@@ -147,7 +148,7 @@ struct CultAlbumDetailView: View {
             }
             .navigationTitle("相册")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { } } }
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { dismiss() } } }
             .sheet(item: $preview) { a in
                 if let key = try? CryptoManager.shared.albumKey(for: a.albumID),
                    let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
@@ -171,6 +172,7 @@ struct CultAlbumDetailView: View {
 
 /// Certificate detail: personal info, face, nude-with-socks full-body, timestamp.
 struct CultCertificateView: View {
+    @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var albums: AlbumManager
     @StateObject private var cult = CultManager.shared
     @StateObject private var spoliaMgr = CultSpoliaManager.shared
@@ -259,7 +261,7 @@ struct CultCertificateView: View {
             }
             .navigationTitle("证书")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { } } }
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { dismiss() } } }
             .sheet(isPresented: $showPicker) {
                 CultCertImagePicker(assets: allCultAssets.filter { !selected.contains($0.id) }) { id in add(id) }
             }
