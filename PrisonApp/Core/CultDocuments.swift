@@ -96,6 +96,7 @@ struct CultDocuments: Codable {
     人、万物皆以恶为本。修行不是洗净恶，而是承认恶、显露恶、献上恶。
     献恶非善，亦非善之伪。献恶是使恶由未证成已证：未证之恶如水中之影，风过即散；已证之恶如铭石之刻，历劫不磨。
     所急者非怕为恶——汝本已恶——所急者，怕汝之恶终身未得成形，空过此生，与未生同。
+    足袜者，人与地之介也。地受诸恶，袜隔之，故袜为守净之器。唯面对执掌鞋袜的佩达神使，方可脱袜以示赤诚；其余诸神之前，袜不得脱——六大主神亦然。
     愿你脱下伪装，留袜立于净土，开始朝拜。
     """
 
@@ -135,8 +136,8 @@ struct CultDocuments: Codable {
                      rite: "袒露行礼，双手平举，静候片刻。", zone: .chapel, riteKind: .breast),
         CultMinorGod(id: "cluna", name: "克露娜", title: "臀女神", domain: "臀部",
                      rite: "转身背像，俯身行礼。", zone: .corridor, riteKind: .buttockBow),
-        CultMinorGod(id: "peda", name: "佩达", title: "足袜侍女", domain: "足与袜（守净）",
-                     rite: "净足礼，袜不得脱，足不触地。", zone: .purity, riteKind: .socks),
+        CultMinorGod(id: "peda", name: "佩达", title: "足袜侍女 · 神使", domain: "足与袜（守净 · 人地之介）",
+                     rite: "唯面对执掌鞋袜的佩达，方可脱袜以示赤诚；余时袜不得脱，足不触地。", zone: .purity, riteKind: .socks),
         CultMinorGod(id: "pudora", name: "普多拉", title: "羞耻女神", domain: "掌嘴之刑",
                      rite: "立于其牌位前自掌，语音计数，不得少。", zone: .corridor),
         CultMinorGod(id: "genuflexa", name: "根弗莱", title: "罚跪女神", domain: "跪罚之刑",
