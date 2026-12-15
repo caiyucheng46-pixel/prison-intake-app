@@ -67,7 +67,7 @@ enum PuzzleKind: String, Codable {
     case envy       // 妒者之证
 }
 
-enum CultPenalty: String, Codable {
+enum CultPenalty: String, Codable, CaseIterable {
     case slap       // 掌嘴
     case kneel      // 罚跪
     case stand      // 罚站（双脚）
