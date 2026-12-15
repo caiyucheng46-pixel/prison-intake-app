@@ -5,6 +5,7 @@ import SwiftUI
 struct PrideCaptureRite: View {
     @EnvironmentObject var albums: AlbumManager
     let albumID: String
+    let onForcePenalty: (CultPenaltyPage.Tier) -> Void
     let onDone: () -> Void
 
     @StateObject private var capture = VideoCaptureSession()
@@ -90,6 +91,11 @@ struct PrideCaptureRite: View {
             } else {
                 t.invalidate(); phase = .finished
                 GuidanceManager.shared.speak("摄照礼毕")
+                // 苏佩尔芭的心情：约三成心情好不罚，其余随机抽一档强罚。
+                if Int.random(in: 1...10) > 3 {
+                    let all: [CultPenaltyPage.Tier] = [.C, .B, .A, .S]
+                    onForcePenalty(all.randomElement()!)
+                }
             }
         }
     }
