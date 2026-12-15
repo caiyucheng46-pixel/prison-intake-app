@@ -9,19 +9,21 @@ struct CultMinorRiteView: View {
 
     var body: some View {
         Group {
-        guard let kind = god.riteKind else {
-            return AnyView(GenericRite(god: god, onDone: onDone))
-        }
-        switch kind {
-        case .chant: ChantRite(god: god, onDone: onDone)
-        case .rearTurn: RearTurnRite(god: god, onDone: onDone)
-        case .buttockBow: ButtockBowRite(god: god, onDone: onDone)
-        case .genital: GenitalRite(god: god, onDone: onDone)
-        case .breast: BreastRite(god: god, onDone: onDone)
-        case .socks: SocksRite(god: god, onDone: onDone)
-        case .generic: GenericRite(god: god, onDone: onDone)
-        case .prideCapture, .envyVideo: GenericRite(god: god, onDone: onDone)
-        }
+            if let kind = god.riteKind {
+                switch kind {
+                case .chant: ChantRite(god: god, onDone: onDone)
+                case .rearTurn: RearTurnRite(god: god, onDone: onDone)
+                case .buttockBow: ButtockBowRite(god: god, onDone: onDone)
+                case .genital: GenitalRite(god: god, onDone: onDone)
+                case .breast: BreastRite(god: god, onDone: onDone)
+                case .socks: SocksRite(god: god, onDone: onDone)
+                // These two belong to major gods and are driven from
+                // CorridorView, never reached through a minor deity.
+                case .prideCapture, .envyVideo: GenericRite(god: god, onDone: onDone)
+                }
+            } else {
+                GenericRite(god: god, onDone: onDone)
+            }
         }
     }
 }
