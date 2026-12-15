@@ -238,8 +238,8 @@ struct CultCertificateView: View {
                         }
 
                         Divider().background(Theme.surface2)
-                        Text("斯波莉娅 · 裸照银行存折").font(.headline).foregroundColor(Theme.text)
-                        Text("发证前须向战利品女神上供至少三张裸照。她嗜看信徒裸照，阅毕大悦，赐二维码存折与分级证书。凭存折扫码进入裸照银行（金库）。")
+                        Text("斯波莉娅 · 上供与证书").font(.headline).foregroundColor(Theme.text)
+                        Text("发证前须向斯波莉娅上供至少三张裸照。她嗜看信徒裸照，阅毕大悦，赐二维码与分级证书。凭二维码扫码可进入她的战利品相册。")
                             .font(.caption).foregroundColor(Theme.text2)
                         Button { showBribe = true } label: {
                             Label("上供裸照（至少 3 张）", systemImage: "gift.fill").foregroundColor(Theme.accent)
