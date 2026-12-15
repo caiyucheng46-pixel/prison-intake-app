@@ -6,6 +6,7 @@ struct ChapelView: View {
     let gods: [CultGod]
     let minors: [CultMinorGod]
     let puzzles: [CultPuzzle]
+    let albumID: String
     let onNext: () -> Void
 
     @State private var index = 0
@@ -14,6 +15,8 @@ struct ChapelView: View {
     @State private var slapRemaining = 300
     @State private var slapCount = 0
     @State private var showMinorRite = false
+    @State private var showLustRite = false
+    @State private var showVerenaRite = false
 
     private var currentMinor: CultMinorGod? {
         guard index >= gods.count, index - gods.count < minors.count else { return nil }
@@ -54,6 +57,16 @@ struct ChapelView: View {
                             Label("行 \(currentMinor?.title ?? "") 之礼", systemImage: "hands.sparkles.fill").primaryButton()
                         }.padding(.horizontal)
                     }
+                    if d.id == "hypocrisy" {
+                        Button { showVerenaRite = true } label: {
+                            Label("行淫叫诵经礼（5 分钟守戒）", systemImage: "book.closed.circle.fill").primaryButton()
+                        }.padding(.horizontal)
+                    }
+                    if d.id == "lust" {
+                        Button { showLustRite = true } label: {
+                            Label("行镜前自渎礼（至少 3 分钟）", systemImage: "eye.circle.fill").primaryButton()
+                        }.padding(.horizontal)
+                    }
                     HStack {
                         Button("上一位") { index = max(0, index - 1) }.disabled(index == 0)
                         Spacer()
@@ -71,9 +84,11 @@ struct ChapelView: View {
         }
         .fullScreenCover(isPresented: $showMinorRite) {
             if let m = currentMinor {
-                CultMinorRiteView(god: m) { showMinorRite = false }
+                CultMinorRiteView(god: m, albumID: albumID) { showMinorRite = false }
             }
         }
+        .fullScreenCover(isPresented: $showLustRite) { LustRite { showLustRite = false } }
+        .fullScreenCover(isPresented: $showVerenaRite) { VerenaRite { showVerenaRite = false } }
         .onDisappear { slapTimer?.invalidate(); GuidanceManager.shared.stop() }
     }
 
@@ -153,6 +168,16 @@ struct CorridorView: View {
                             Label("行 \(currentMinor?.title ?? "") 之礼", systemImage: "hands.sparkles.fill").primaryButton()
                         }.padding(.horizontal)
                     }
+                    if d.id == "hypocrisy" {
+                        Button { showVerenaRite = true } label: {
+                            Label("行淫叫诵经礼（5 分钟守戒）", systemImage: "book.closed.circle.fill").primaryButton()
+                        }.padding(.horizontal)
+                    }
+                    if d.id == "lust" {
+                        Button { showLustRite = true } label: {
+                            Label("行镜前自渎礼（至少 3 分钟）", systemImage: "eye.circle.fill").primaryButton()
+                        }.padding(.horizontal)
+                    }
                     if currentGod?.id == "pride" {
                         Button { showPrideRite = true } label: {
                             Label("行抱腿卧躺礼（3 分钟随机摄照）", systemImage: "camera.fill").primaryButton()
@@ -178,9 +203,11 @@ struct CorridorView: View {
         .sheet(isPresented: $showPuzzle) { CultPuzzleView(puzzles: puzzles) }
         .fullScreenCover(isPresented: $showMinorRite) {
             if let m = currentMinor {
-                CultMinorRiteView(god: m) { showMinorRite = false }
+                CultMinorRiteView(god: m, albumID: albumID) { showMinorRite = false }
             }
         }
+        .fullScreenCover(isPresented: $showLustRite) { LustRite { showLustRite = false } }
+        .fullScreenCover(isPresented: $showVerenaRite) { VerenaRite { showVerenaRite = false } }
         .fullScreenCover(isPresented: $showPrideRite) {
             PrideCaptureRite(albumID: albumID) { showPrideRite = false }
         }
