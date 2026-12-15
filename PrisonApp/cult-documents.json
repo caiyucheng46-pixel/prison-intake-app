@@ -1,8 +1,277 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T00:00:00Z",
-  "creed": "天体教 · Ordo Caelestis\n\n\"天体\"是裸体的美称。善是蒙眼的布，恶是唯一不欺人的真。",
-  "gods": [],
-  "minorGods": [],
-  "puzzles": []
+  "updatedAt": "2026-12-15T00:00:00Z",
+  "creed": "天体教 · Ordo Caelestis\n\n\"天体\"是裸体的美称。善是蒙眼的布，恶是唯一不欺人的真。\n六位永驻青春的成年女神俯视尘世，一眼看穿人身上的恶；衣衫遮蔽她们的目光，唯有赤身，方得瞻仰。\n人、万物皆以恶为本。修行不是洗净恶，而是承认恶、显露恶、献上恶。\n献恶非善，亦非善之伪。献恶是使恶由未证成已证：未证之恶如水中之影，风过即散；已证之恶如铭石之刻，历劫不磨。\n所急者非怕为恶——汝本已恶——所急者，怕汝之恶终身未得成形，空过此生，与未生同。\n愿你脱下伪装，留袜立于净土，开始朝拜。",
+  "gods": [
+    {
+      "id": "hypocrisy",
+      "name": "维蕾娜",
+      "latin": "Domina Verena",
+      "title": "镜与蛇之后",
+      "vice": "伪善",
+      "appetite": "嗜看信徒边自慰边淫叫边念经书，享其表里不一之张力。",
+      "imageName": "god1.png",
+      "zone": "chapel"
+    },
+    {
+      "id": "bewilderment",
+      "name": "艾芙琳",
+      "latin": "Domina Aveline",
+      "title": "迷径之后",
+      "vice": "迷茫",
+      "appetite": "嗜看信徒蒙眼掌嘴，五分钟之内反复宣罚，不知下一击何时落下。",
+      "imageName": "god2.png",
+      "zone": "chapel"
+    },
+    {
+      "id": "lust",
+      "name": "莉桑德拉",
+      "latin": "Domina Lysandra",
+      "title": "明镜之后",
+      "vice": "色欲",
+      "appetite": "嗜看人自慰，执镜照出隐秘欲念，须于镜前自渎至其颔首。",
+      "imageName": "god3.png",
+      "zone": "chapel"
+    },
+    {
+      "id": "greed",
+      "name": "奥蕾莉亚",
+      "latin": "Domina Aurelia",
+      "title": "金囊之后",
+      "vice": "贪婪",
+      "appetite": "嗜信徒一件贴身衣物以为上供；恶鞋与最外层之衣，皆所不取。",
+      "imageName": "god4.png",
+      "zone": "corridor"
+    },
+    {
+      "id": "pride",
+      "name": "苏佩尔芭",
+      "latin": "Domina Superba",
+      "title": "高座之后",
+      "vice": "傲慢",
+      "appetite": "嗜抱腿卧躺，使肛门、私处、足部、脸部同框；三分钟内随机摄照留证，俯首露后者得近其身。",
+      "imageName": "god5.png",
+      "zone": "corridor"
+    },
+    {
+      "id": "envy",
+      "name": "因维迪娅",
+      "latin": "Domina Invidia",
+      "title": "青眼之后",
+      "vice": "嫉妒",
+      "appetite": "嗜看信徒观看色情视频而双手背后、不得自慰；欲火内焚而不得泄，妒火即祭。",
+      "imageName": "god6.png",
+      "zone": "corridor"
+    }
+  ],
+  "minorGods": [
+    {
+      "id": "sexa",
+      "name": "塞克莎",
+      "title": "性器女神",
+      "domain": "性器官",
+      "rite": "跪行至像前，袒露受检视，口诵其名三遍。",
+      "zone": "chapel",
+      "riteKind": "genital"
+    },
+    {
+      "id": "analise",
+      "name": "安娜莉丝",
+      "title": "后庭女神",
+      "domain": "肛门",
+      "rite": "以指定姿势转身礼拜，俯首不动，待其审视。",
+      "zone": "corridor",
+      "riteKind": "rearTurn"
+    },
+    {
+      "id": "aula",
+      "name": "奥拉",
+      "title": "口舌导师",
+      "domain": "口舌与祷词",
+      "rite": "口诵献词，字字清晰，错一字则诵罚。",
+      "zone": "chapel",
+      "riteKind": "chant"
+    },
+    {
+      "id": "mamela",
+      "name": "玛梅拉",
+      "title": "胸乳女神",
+      "domain": "胸乳",
+      "rite": "袒露行礼，双手平举，静候片刻。",
+      "zone": "chapel",
+      "riteKind": "breast"
+    },
+    {
+      "id": "cluna",
+      "name": "克露娜",
+      "title": "臀女神",
+      "domain": "臀部",
+      "rite": "转身背像，俯身行礼。",
+      "zone": "corridor",
+      "riteKind": "buttockBow"
+    },
+    {
+      "id": "peda",
+      "name": "佩达",
+      "title": "足袜侍女",
+      "domain": "足与袜（守净）",
+      "rite": "净足礼，袜不得脱，足不触地。",
+      "zone": "purity",
+      "riteKind": "socks"
+    },
+    {
+      "id": "pudora",
+      "name": "普多拉",
+      "title": "羞耻女神",
+      "domain": "掌嘴之刑",
+      "rite": "立于其牌位前自掌，语音计数，不得少。",
+      "zone": "corridor"
+    },
+    {
+      "id": "genuflexa",
+      "name": "根弗莱",
+      "title": "罚跪女神",
+      "domain": "跪罚之刑",
+      "rite": "牌位前双膝跪定，计时方起。",
+      "zone": "corridor"
+    },
+    {
+      "id": "stasia",
+      "name": "斯塔西娅",
+      "title": "立罚女神",
+      "domain": "罚站之刑",
+      "rite": "双脚立定、双手平举，定时不动；不单足。",
+      "zone": "corridor"
+    },
+    {
+      "id": "votiva",
+      "name": "沃蒂瓦",
+      "title": "记恶女神",
+      "domain": "记恶之册",
+      "rite": "于长廊尽头默述自身之恶，由她记册。",
+      "zone": "corridor"
+    },
+    {
+      "id": "elara",
+      "name": "伊拉拉",
+      "title": "圣殿大祭司",
+      "domain": "终礼",
+      "rite": "受六神审视，赐天体之印。",
+      "zone": "sanctuary"
+    },
+    {
+      "id": "lucerna",
+      "name": "卢切尔娜",
+      "title": "香烛侍女",
+      "domain": "引路",
+      "rite": "随烛引路，逐位朝拜。",
+      "zone": "purity"
+    }
+  ],
+  "puzzles": [
+    {
+      "id": "p1",
+      "kind": "mirror",
+      "prompt": "镜蛇卷有言：'蛇衔镜，镜破而影不破。'此句所指何义？",
+      "options": [
+        "衣为影之尘垢，裸为影之本体",
+        "镜比蛇更真",
+        "破镜者可免朝拜"
+      ],
+      "answer": 0,
+      "hint": "想想影与衣，谁是本。",
+      "penalty": "slap"
+    },
+    {
+      "id": "p2",
+      "kind": "mirror",
+      "prompt": "'恶无深浅，衣有厚薄。'故修行当如何？",
+      "options": [
+        "去衣亦去恶",
+        "去衣而恶自见",
+        "添衣以蔽恶"
+      ],
+      "answer": 1,
+      "hint": "经曰：去衣不去恶。",
+      "penalty": "slap"
+    },
+    {
+      "id": "p3",
+      "kind": "discern",
+      "prompt": "执镜照欲、令信徒自渎者是何神？",
+      "options": [
+        "维蕾娜",
+        "莉桑德拉",
+        "因维迪娅"
+      ],
+      "answer": 1,
+      "hint": "明镜之后。",
+      "penalty": "kneel"
+    },
+    {
+      "id": "p4",
+      "kind": "discern",
+      "prompt": "嗜看信徒蒙眼掌嘴者是何神？",
+      "options": [
+        "艾芙琳",
+        "苏佩尔芭",
+        "奥蕾莉亚"
+      ],
+      "answer": 0,
+      "hint": "迷径之后。",
+      "penalty": "kneel"
+    },
+    {
+      "id": "p5",
+      "kind": "offering",
+      "prompt": "贪婪之后所取之上供为何？",
+      "options": [
+        "鞋与外衣",
+        "贴身内层衣物一件",
+        "金银钱币"
+      ],
+      "answer": 1,
+      "hint": "恶鞋与最外层，皆所不取。",
+      "penalty": "disrobe"
+    },
+    {
+      "id": "p6",
+      "kind": "offering",
+      "prompt": "献上外衣与鞋，贪婪之后会如何？",
+      "options": [
+        "大悦",
+        "不取",
+        "免罚"
+      ],
+      "answer": 1,
+      "hint": "她讨厌鞋与最外层的一切。",
+      "penalty": "disrobe"
+    },
+    {
+      "id": "p7",
+      "kind": "envy",
+      "prompt": "因维迪娅所嗜之祭品为何？",
+      "options": [
+        "金银",
+        "求而不得之妒火",
+        "掌声"
+      ],
+      "answer": 1,
+      "hint": "青眼之后爱看人相妒。",
+      "penalty": "stand"
+    },
+    {
+      "id": "p8",
+      "kind": "envy",
+      "prompt": "受宠者在场时，信徒被命不得为何？",
+      "options": [
+        "不得触碰自己",
+        "不得睁眼",
+        "不得念经"
+      ],
+      "answer": 0,
+      "hint": "她要看你只能看别人被爱抚。",
+      "penalty": "stand"
+    }
+  ]
 }
