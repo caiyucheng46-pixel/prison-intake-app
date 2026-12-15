@@ -12,6 +12,10 @@ struct CultPilgrimageView: View {
     @State private var faceID: String?
     @State private var nudeSocksID: String?
     @State private var showScripture = false
+    @State private var showPenalty = false
+    @State private var showShameOffering = false
+    @State private var showAchievements = false
+    @State private var widgetExpanded = false
     @State private var showExitGate = false
     @State private var status = ""
 
@@ -42,22 +46,39 @@ struct CultPilgrimageView: View {
                 progress
                 content
             }
-            // Always-available scripture button
+            // Collapsible floating widget: scripture / penalty / shame-offering
             VStack {
                 Spacer()
                 HStack {
                     Spacer()
-                    Button { showScripture = true } label: {
-                        Image(systemName: "book.closed.fill").font(.title2)
-                            .foregroundColor(Theme.bg)
-                            .frame(width: 50, height: 50).background(Theme.accent)
-                            .clipShape(Circle()).shadow(radius: 6)
-                    }.accessibilityLabel("打开经书")
+                    VStack(alignment: .trailing, spacing: 10) {
+                        if widgetExpanded {
+                            WidgetAction(icon: "book.closed.fill", label: "经书") { showScripture = true }
+                            WidgetAction(icon: "exclamationmark.octagon.fill", label: "惩罚") { showPenalty = true }
+                            WidgetAction(icon: "eye.fill", label: "羞耻裸照·贡品") { showShameOffering = true }
+                            WidgetAction(icon: "photo.stack.fill", label: "成果查看") { showAchievements = true }
+                        }
+                        Button {
+                            withAnimation { widgetExpanded.toggle() }
+                        } label: {
+                            Image(systemName: widgetExpanded ? "xmark" : "ellipsis")
+                                .font(.title2).foregroundColor(Theme.bg)
+                                .frame(width: 50, height: 50).background(Theme.accent)
+                                .clipShape(Circle()).shadow(radius: 6)
+                        }.accessibilityLabel("展开工具")
+                    }
                 }
                 .padding(.trailing, 18).padding(.bottom, 24)
             }
         }
         .fullScreenCover(isPresented: $showScripture) { ScriptureView() }
+        .fullScreenCover(isPresented: $showPenalty) { CultPenaltyPage() }
+        .fullScreenCover(isPresented: $showShameOffering) {
+            ShameOfferingSheet(albumID: r?.albumID ?? "")
+        }
+        .fullScreenCover(isPresented: $showAchievements) {
+            CultAchievementsView(albumID: r?.albumID ?? "")
+        }
         .fullScreenCover(isPresented: $showExitGate) {
             ExitGateView(onVerified: {
                 showExitGate = false
