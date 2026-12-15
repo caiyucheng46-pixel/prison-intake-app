@@ -9,6 +9,9 @@ struct CultCertificate: Codable, Identifiable {
     var info: PersonalInfo
     var faceID: String
     var nudeSocksID: String     // full-body, nude above socks (socks kept on)
+    /// Player-selected images (n, unlimited). The two mandatory shots above
+    /// are always included and cannot be removed.
+    var extraAssetIDs: [String] = []
     var longImageID: String?
 }
 
