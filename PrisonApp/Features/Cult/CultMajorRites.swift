@@ -190,3 +190,171 @@ struct EnvyVideoRite: View {
         }
     }
 }
+
+/// 莉桑德拉（色欲）：镜前自渎至少三分钟；三分钟内若未高潮/射精，
+/// 须继续至高潮或射精方止。莉桑德拉执镜照欲，颔首方礼成。
+struct LustRite: View {
+    let onDone: () -> Void
+    @State private var phase = 0
+    @State private var remaining = 180
+    @State private var extra = 0
+    @State private var achieved = false
+    @State private var timer: Timer?
+    @State private var reminders: [Timer] = []
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Theme.bg.ignoresSafeArea()
+                VStack(spacing: 20) {
+                    Image(systemName: "eye.circle.fill").font(.system(size: 60)).foregroundColor(Theme.accent)
+                    Text("莉桑德拉 · 镜前自渎礼").font(.title2.bold()).foregroundColor(Theme.text)
+                    if phase == 0 {
+                        Text("执镜照出隐秘欲念。正对镜面自渎，至少三分钟；若三分钟内未至高潮或射精，须继续直至达成。莉桑德拉颔首方礼成。")
+                            .font(.subheadline).foregroundColor(Theme.text2)
+                            .multilineTextAlignment(.center).padding(.horizontal, 30)
+                        Button { begin() } label: { Text("确认，开始").primaryButton() }
+                    } else {
+                        Text(String(format: "%02d:%02d", remaining / 60, remaining % 60))
+                            .font(.system(size: 36, weight: .bold, design: .monospaced))
+                            .foregroundColor(Theme.accent)
+                        Text(remaining > 0 ? "镜前自渎 · 至少三分钟" : (achieved ? "已达 · 礼成" : "未达 · 须继续至高潮或射精"))
+                            .font(.subheadline).foregroundColor(remaining > 0 ? Theme.text2 : Theme.danger)
+                        HStack(spacing: 16) {
+                            Button("已达高潮/射精") { finish() }
+                                .foregroundColor(Theme.success).disabled(remaining > 0)
+                            if remaining == 0 && !achieved {
+                                Button("尚未达成") { extend() }
+                                    .foregroundColor(Theme.danger)
+                            }
+                        }
+                    }
+                }.padding()
+            }
+            .onDisappear { cleanup() }
+        }
+    }
+
+    private func begin() {
+        phase = 1; remaining = 180; achieved = false
+        GuidanceManager.shared.speak("镜前自渎礼开始，至少三分钟")
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { t in
+            if remaining > 0 { remaining -= 1 } else { t.invalidate() }
+        }
+        var at = 20
+        while at < 175 {
+            let m = at
+            let r = Timer.scheduledTimer(withTimeInterval: TimeInterval(m), repeats: false) { _ in
+                GuidanceManager.shared.speak("镜中会照出你的欲念，不可遮掩")
+            }
+            reminders.append(r); at += Int.random(in: 20...40)
+        }
+    }
+
+    private func extend() {
+        extra += 120
+        remaining = 120
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { t in
+            if remaining > 0 { remaining -= 1 } else { t.invalidate() }
+        }
+        GuidanceManager.shared.speak("未达，须继续至高潮或射精，再加两分钟")
+    }
+
+    private func finish() {
+        achieved = true; cleanup()
+        GuidanceManager.shared.speak("莉桑德拉颔首，礼成")
+        onDone()
+    }
+
+    private func cleanup() {
+        timer?.invalidate()
+        reminders.forEach { $0.invalidate() }
+        reminders.removeAll()
+        GuidanceManager.shared.stop()
+    }
+}
+
+/// 维蕾娜（伪善）：边淫叫边按章法读经，全程不得高潮或射精。
+/// 经书按顺序逐篇推进，跳篇即伪；随机抽查是否守戒。
+struct VerenaRite: View {
+    let onDone: () -> Void
+    @State private var phase = 0
+    @State private var remaining = 300
+    @State private var currentChapter = 1
+    @State private var lastCheck = ""
+    @State private var violated = false
+    @State private var timer: Timer?
+    @State private var checks: [Timer] = []
+    private let totalChapters = 12
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Theme.bg.ignoresSafeArea()
+                VStack(spacing: 18) {
+                    Image(systemName: "book.closed.circle.fill").font(.system(size: 56)).foregroundColor(Theme.accent)
+                    Text("维蕾娜 · 淫叫诵经礼").font(.title2.bold()).foregroundColor(Theme.text)
+                    if phase == 0 {
+                        Text("自慰并淫叫，同时按经书章法逐篇诵读，不得跳篇、不得乱读。全程严禁高潮或射精——一旦泄身，即为伪，礼废。五分钟。")
+                            .font(.subheadline).foregroundColor(Theme.text2)
+                            .multilineTextAlignment(.center).padding(.horizontal, 30)
+                        Button { begin() } label: { Text("确认，开始").primaryButton() }
+                    } else {
+                        Text(String(format: "%02d:%02d", remaining / 60, remaining % 60))
+                            .font(.system(size: 30, weight: .bold, design: .monospaced))
+                            .foregroundColor(violated ? Theme.danger : Theme.accent)
+                        Text("当前经篇：第 \(currentChapter) 篇 / \(totalChapters)").font(.subheadline).foregroundColor(Theme.text)
+                        Text("严禁高潮或射精 · 淫叫勿断").font(.caption).foregroundColor(Theme.danger)
+                        if !lastCheck.isEmpty {
+                            Text("维蕾娜：\(lastCheck)").font(.subheadline).italic()
+                                .foregroundColor(Theme.accent).multilineTextAlignment(.center)
+                        }
+                        HStack(spacing: 14) {
+                            Button("诵毕此篇，下一篇") { nextChapter() }
+                                .foregroundColor(Theme.accent)
+                            Button("已守戒，礼成") { finish() }
+                                .foregroundColor(Theme.success).disabled(remaining > 0 || violated)
+                            Button("泄身（礼废）") { violate() }
+                                .foregroundColor(Theme.danger)
+                        }
+                    }
+                }.padding()
+            }
+            .onDisappear { cleanup() }
+        }
+    }
+
+    private func begin() {
+        phase = 1; remaining = 300; violated = false; currentChapter = 1
+        GuidanceManager.shared.speak("淫叫诵经礼开始，按章法逐篇诵读，严禁泄身")
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { t in
+            if remaining > 0 { remaining -= 1 } else { t.invalidate() }
+        }
+        let lines = [
+            "嘴上念经，身子却在抖。表里不一，正是我所爱。",
+            "这一篇，你读得心不在焉。再读。",
+            "淫叫声比经文还响。很好，别停。",
+            "忍住。泄了便是伪，伪者不得近我。",
+            "第几篇了？跳篇的谎，我一眼看穿。",
+        ]
+        var at = 25; var i = 0
+        while at < 290 {
+            let m = at; let line = lines[i % lines.count]; i += 1
+            let r = Timer.scheduledTimer(withTimeInterval: TimeInterval(m), repeats: false) { _ in
+                lastCheck = line; GuidanceManager.shared.speak(line)
+            }
+            checks.append(r); at += Int.random(in: 25...45)
+        }
+    }
+
+    private func nextChapter() {
+        if currentChapter < totalChapters { currentChapter += 1 }
+        GuidanceManager.shared.speak("第\(currentChapter)篇")
+    }
+    private func violate() { violated = true; cleanup(); GuidanceManager.shared.speak("泄身，礼废。伪者不得近我") }
+    private func finish() { cleanup(); GuidanceManager.shared.speak("守戒五分钟，维蕾娜颔首"); onDone() }
+    private func cleanup() {
+        timer?.invalidate(); checks.forEach { $0.invalidate() }; checks.removeAll()
+        GuidanceManager.shared.stop()
+    }
+}
