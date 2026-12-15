@@ -109,10 +109,25 @@ struct PrideCaptureRite: View {
 /// 嫉妒专属：观色情视频，双手背后，不得自慰。计时与语音监督。
 struct EnvyVideoRite: View {
     let onDone: () -> Void
-    @State private var remaining = 180
+    @State private var remaining = 300
     @State private var started = false
     @State private var timers: [Timer] = []
     @State private var reminderCount = 0
+    @State private var lastTaunt = ""
+
+    /// The青眼之后's teasing lines — playful, not solemn.
+    private let taunts = [
+        "看吧，看他们被宠幸的样子。你只能看着，手在背后乖乖放着。",
+        "想碰？手在背后呢。因维迪娅就爱看你这副憋着的样子。",
+        "屏幕里的人多快活。你呢？再忍忍，火越大，我越高兴。",
+        "别以为把手藏起来我就不知道你心里在想什么。我一眼就看穿了。",
+        "哟，还在看？越是得不到，越够味儿。你现在的样子真好看。",
+        "他们被我摸着头的时候，你正跪在这儿。要不要再靠近点屏幕？手别动。",
+        "真乖。就这样，欲火自己烧着，别泄。泄了就不算祭品了。",
+        "你嫉妒的样子比他们快活的样子还让我开心。再来五分钟我也愿意。",
+        "手、背后。对，就那个姿势。我在数你咽口水的次数呢。",
+        "想自慰？想就对了。想而不能，才是我的祭。",
+    ]
 
     var body: some View {
         NavigationStack {
@@ -121,7 +136,7 @@ struct EnvyVideoRite: View {
                 VStack(spacing: 20) {
                     Image(systemName: "eye.fill").font(.system(size: 60)).foregroundColor(Theme.accent2)
                     Text("因维迪娅 · 观片妒火礼").font(.title2.bold()).foregroundColor(Theme.text)
-                    Text("播放你自备的色情视频，双手置于背后，全程不得自慰。欲火内焚而不得泄，妒火即祭。三分钟。")
+                    Text("播放你自备的色情视频，双手置于背后，全程不得自慰。欲火内焚而不得泄，妒火即祭。五分钟。")
                         .font(.subheadline).foregroundColor(Theme.text2)
                         .multilineTextAlignment(.center).padding(.horizontal, 30)
                     if started {
@@ -129,7 +144,13 @@ struct EnvyVideoRite: View {
                             .font(.system(size: 36, weight: .bold, design: .monospaced))
                             .foregroundColor(Theme.accent)
                         Text("双手背后 · 不得自慰").font(.subheadline).foregroundColor(Theme.danger)
-                        Text("系统已随机提醒 \(reminderCount) 次").font(.caption).foregroundColor(Theme.text2)
+                        if !lastTaunt.isEmpty {
+                            Text("因维迪娅：\(lastTaunt)")
+                                .font(.subheadline).italic().foregroundColor(Theme.accent)
+                                .multilineTextAlignment(.center).padding(.horizontal)
+                                .animation(.easeIn, value: lastTaunt)
+                        }
+                        Text("已低语 \(reminderCount) 次").font(.caption).foregroundColor(Theme.text2)
                     }
                     if !started || remaining == 0 {
                         Button(remaining == 0 ? "礼毕" : "开始观片") {
@@ -144,22 +165,28 @@ struct EnvyVideoRite: View {
 
     private func start() {
         started = true
-        remaining = 180
-        GuidanceManager.shared.speak("观片妒火礼开始，双手背后，不得自慰")
+        remaining = 300
+        lastTaunt = ""
+        GuidanceManager.shared.speak("观片妒火礼开始，双手背后，不得自慰，五分钟")
         let main = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { t in
             if remaining > 0 { remaining -= 1 } else { t.invalidate() }
         }
         timers.append(main)
-        // random verbal reminders, >=10s apart
-        var at = 8
-        while at < 175 {
+        // Random teasing lines, >=12s apart, shuffled pool, non-repeating
+        // until exhausted. Each utterance is isolated — no clustering.
+        var pool = taunts.shuffled()
+        var at = 10
+        while at < 290 {
             let moment = at
+            let line = pool.removeFirst()
             let r = Timer.scheduledTimer(withTimeInterval: TimeInterval(moment), repeats: false) { _ in
                 reminderCount += 1
-                GuidanceManager.shared.speak("双手背后，不得自慰")
+                lastTaunt = line
+                GuidanceManager.shared.speak(line)
             }
             timers.append(r)
-            at += Int.random(in: 10...25)
+            at += Int.random(in: 12...28)
+            if pool.isEmpty { pool = taunts.shuffled() }
         }
     }
 }
