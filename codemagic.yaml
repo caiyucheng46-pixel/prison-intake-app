@@ -8,6 +8,7 @@ workflows:
     scripts:
       - name: Build archive (unsigned)
         script: |
+          set -o pipefail
           mkdir -p build
           xcodebuild -project PrisonApp.xcodeproj \
             -scheme PrisonApp \
@@ -18,7 +19,7 @@ workflows:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
             DEVELOPMENT_TEAM="" \
-            clean archive
+            clean archive 2>&1 | tee build-xcode.log
       - name: Export IPA
         script: |
           mkdir -p Payload
@@ -27,3 +28,4 @@ workflows:
           ls -lh PrisonApp-unsigned.ipa
     artifacts:
       - PrisonApp-unsigned.ipa
+      - build-xcode.log
