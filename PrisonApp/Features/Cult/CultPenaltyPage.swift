@@ -88,6 +88,7 @@ struct CultPenaltyPage: View {
 /// Executes one tier: slaps, spanks, kneel, crouch (feet apart, hands on head),
 /// scripture copying, and timed shame-nude captures (20s prep then auto shot).
 struct PenaltyRunnerView: View {
+    @Environment(\.dismiss) private var dismiss
     let tier: CultPenaltyPage.Tier
     @EnvironmentObject var albums: AlbumManager
     @State private var step = 0
@@ -107,7 +108,7 @@ struct PenaltyRunnerView: View {
                 VStack(spacing: 18) {
                     Image(systemName: "checkmark.seal.fill").font(.system(size: 60)).foregroundColor(Theme.success)
                     Text("\(tier.rawValue) 档惩罚已毕").font(.title2.bold()).foregroundColor(Theme.text)
-                    Button("返回") { }.foregroundColor(Theme.accent)
+                    Button("返回") { dismiss() }.foregroundColor(Theme.accent)
                 }
             } else {
                 VStack(spacing: 18) {
@@ -180,6 +181,7 @@ struct PenaltyRunnerView: View {
 
 /// Timed shame captures: choose pose -> confirm -> 20s prep -> auto shot.
 struct ShameCaptureSheet: View {
+    @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var albums: AlbumManager
     let albumID: String
     let count: Int
@@ -241,7 +243,7 @@ struct ShameCaptureSheet: View {
             }
             .navigationTitle("羞耻摄照")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("关闭") { } } }
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("关闭") { dismiss() } } }
             .onAppear { capture.configure(); capture.startPreview() }
             .onDisappear { capture.stopPreview() }
         }
