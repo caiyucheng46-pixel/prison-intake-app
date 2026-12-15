@@ -44,7 +44,9 @@
 		BDC3956187265B42A52493F9 /* SlideEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15AB750B1166576FA9F407A4 /* SlideEditorView.swift */; };
 		E7EC71043A9E51D7959AC1C4 /* CultDocumentsEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9027083566DD5F92A7371140 /* CultDocumentsEditorView.swift */; };
 		E2A916079B9050EFA71BF204 /* CultHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CBD861EBCDA5C1AB3E94600 /* CultHomeView.swift */; };
+		1B1CC8A237F650E4BF7F8AFB /* CultMajorRites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4525B28814A653839BE09FDA /* CultMajorRites.swift */; };
 		8D81970FE14E5F979135A3B2 /* CultManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1553C8053C52768C82514C /* CultManagementView.swift */; };
+		DF568A00C0DC5496A6C34E76 /* CultMinorRites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57011C065FDB53A8869D5D00 /* CultMinorRites.swift */; };
 		045F13BB9C9457F9AE2E53DF /* CultPilgrimageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F76897A4768C581E85F981BD /* CultPilgrimageView.swift */; };
 		45BF28C39463500D9A91AFDD /* CultPuzzleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 591AE030F5965CC5B085F468 /* CultPuzzleView.swift */; };
 		BFA5DE816A5F57FD91518A91 /* CultRites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E845DAB78235EB1B607CFD1 /* CultRites.swift */; };
@@ -126,7 +128,9 @@
 		15AB750B1166576FA9F407A4 /* SlideEditorView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SlideEditorView.swift"; sourceTree = "<group>"; };
 		9027083566DD5F92A7371140 /* CultDocumentsEditorView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultDocumentsEditorView.swift"; sourceTree = "<group>"; };
 		6CBD861EBCDA5C1AB3E94600 /* CultHomeView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultHomeView.swift"; sourceTree = "<group>"; };
+		4525B28814A653839BE09FDA /* CultMajorRites.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultMajorRites.swift"; sourceTree = "<group>"; };
 		7A1553C8053C52768C82514C /* CultManagementView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultManagementView.swift"; sourceTree = "<group>"; };
+		57011C065FDB53A8869D5D00 /* CultMinorRites.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultMinorRites.swift"; sourceTree = "<group>"; };
 		F76897A4768C581E85F981BD /* CultPilgrimageView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultPilgrimageView.swift"; sourceTree = "<group>"; };
 		591AE030F5965CC5B085F468 /* CultPuzzleView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultPuzzleView.swift"; sourceTree = "<group>"; };
 		2E845DAB78235EB1B607CFD1 /* CultRites.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultRites.swift"; sourceTree = "<group>"; };
@@ -307,7 +311,9 @@
 			children = (
 				9027083566DD5F92A7371140 /* CultDocumentsEditorView.swift */,
 				6CBD861EBCDA5C1AB3E94600 /* CultHomeView.swift */,
+				4525B28814A653839BE09FDA /* CultMajorRites.swift */,
 				7A1553C8053C52768C82514C /* CultManagementView.swift */,
+				57011C065FDB53A8869D5D00 /* CultMinorRites.swift */,
 				F76897A4768C581E85F981BD /* CultPilgrimageView.swift */,
 				591AE030F5965CC5B085F468 /* CultPuzzleView.swift */,
 				2E845DAB78235EB1B607CFD1 /* CultRites.swift */,
@@ -469,7 +475,9 @@
 				BDC3956187265B42A52493F9 /* in Sources */,
 				E7EC71043A9E51D7959AC1C4 /* in Sources */,
 				E2A916079B9050EFA71BF204 /* in Sources */,
+				1B1CC8A237F650E4BF7F8AFB /* in Sources */,
 				8D81970FE14E5F979135A3B2 /* in Sources */,
+				DF568A00C0DC5496A6C34E76 /* in Sources */,
 				045F13BB9C9457F9AE2E53DF /* in Sources */,
 				45BF28C39463500D9A91AFDD /* in Sources */,
 				BFA5DE816A5F57FD91518A91 /* in Sources */,
