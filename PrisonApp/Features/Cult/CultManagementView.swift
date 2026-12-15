@@ -8,10 +8,12 @@ struct CultManagementView: View {
     @EnvironmentObject var albums: AlbumManager
     @EnvironmentObject var sync: NetworkSync
     @StateObject private var cult = CultManager.shared
+    @StateObject private var spoliaMgr = CultSpoliaManager.shared
 
     @State private var showDocs = false
     @State private var selected: CultCertificate?
     @State private var selectedAlbum: ExamAlbum?
+    @State private var showQRScanner = false
     @State private var status = ""
 
     private var cultAlbums: [ExamAlbum] {
@@ -26,9 +28,14 @@ struct CultManagementView: View {
                     HStack {
                         Text("管理端").font(.largeTitle.bold()).foregroundColor(Theme.text)
                         Spacer()
-                        Button { showDocs = true } label: {
-                            Image(systemName: "doc.text.magnifyingglass").font(.title2).foregroundColor(Theme.accent)
-                        }.accessibilityLabel("文档")
+                        HStack(spacing: 14) {
+                            Button { showQRScanner = true } label: {
+                                Image(systemName: "qrcode.viewfinder").font(.title2).foregroundColor(Theme.accent)
+                            }.accessibilityLabel("扫码")
+                            Button { showDocs = true } label: {
+                                Image(systemName: "doc.text.magnifyingglass").font(.title2).foregroundColor(Theme.accent)
+                            }.accessibilityLabel("文档")
+                        }
                     }.padding(.horizontal, 20).padding(.top, 12)
 
                     List {
@@ -90,6 +97,7 @@ struct CultManagementView: View {
             .fullScreenCover(isPresented: $showDocs) { CultDocumentsEditorView() }
             .sheet(item: $selected) { c in CultCertificateView(cert: c) }
             .sheet(item: $selectedAlbum) { a in CultAlbumDetailView(album: a) }
+            .fullScreenCover(isPresented: $showQRScanner) { CultQRScanner() }
             .onAppear { _ = cult.ensureRound() }
         }
     }
@@ -165,9 +173,12 @@ struct CultAlbumDetailView: View {
 struct CultCertificateView: View {
     @EnvironmentObject var albums: AlbumManager
     @StateObject private var cult = CultManager.shared
+    @StateObject private var spoliaMgr = CultSpoliaManager.shared
     let cert: CultCertificate
     @State private var showExport = false
     @State private var showPicker = false
+    @State private var showBribe = false
+    @State private var bribeDone = false
     @State private var message = ""
 
     private var allCultAssets: [MediaAsset] {
@@ -226,6 +237,19 @@ struct CultCertificateView: View {
                             }
                         }
 
+                        Divider().background(Theme.surface2)
+                        Text("斯波莉娅 · 裸照银行存折").font(.headline).foregroundColor(Theme.text)
+                        Text("发证前须向战利品女神上供至少三张裸照。她嗜看信徒裸照，阅毕大悦，赐二维码存折与分级证书。凭存折扫码进入裸照银行（金库）。")
+                            .font(.caption).foregroundColor(Theme.text2)
+                        Button { showBribe = true } label: {
+                            Label("上供裸照（至少 3 张）", systemImage: "gift.fill").foregroundColor(Theme.accent)
+                        }
+                        if let sp = spoliaMgr.spolia.first(where: { $0.albumID.hasPrefix("spolia-") && $0.tier != "" }) {
+                            VStack(spacing: 8) {
+                                Text("证书等级：\(sp.tier)").font(.subheadline.bold()).foregroundColor(Theme.success)
+                                CultSpoliaQR(token: sp.id)
+                            }.padding().cardBackground()
+                        }
                         Button { showExport = true } label: {
                             Label("导出证书长图", systemImage: "square.and.arrow.up").foregroundColor(Theme.accent)
                         }
@@ -238,6 +262,13 @@ struct CultCertificateView: View {
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { } } }
             .sheet(isPresented: $showPicker) {
                 CultCertImagePicker(assets: allCultAssets.filter { !selected.contains($0.id) }) { id in add(id) }
+            }
+            .sheet(isPresented: $showBribe) {
+                SpoliaBribeSheet(cert: cert, onDone: { ids in
+                    spoliaMgr.create(forCertificate: cert.id, offerAssetIDs: ids, sourceAlbumID: cert.albumID)
+                    bribeDone = true
+                    message = "斯波莉娅大悦，已赐二维码"
+                })
             }
             .sheet(isPresented: $showExport) {
                 if let img = renderCertificate() { CultExportSheet(image: img) }
