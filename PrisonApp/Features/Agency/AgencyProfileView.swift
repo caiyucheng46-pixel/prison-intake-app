@@ -112,7 +112,7 @@ struct AgencyVerificationView: View {
     @State private var birthday = ""
     @State private var faceID: String?
     @State private var nudeID: String?
-    @State private var shooting: Int? = nil
+    @State private var shooting: ShootTarget? = nil
     @State private var note = ""
 
     private var canSubmit: Bool {
@@ -133,7 +133,7 @@ struct AgencyVerificationView: View {
                     Field(title: "生日", text: $birthday)
 
                     Button {
-                        shooting = 0
+                        shooting = ShootTarget(kind: 0)
                     } label: {
                         HStack {
                             Image(systemName: faceID == nil ? "camera.circle.fill" : "checkmark.circle.fill")
@@ -141,7 +141,7 @@ struct AgencyVerificationView: View {
                         }.foregroundColor(faceID == nil ? Theme.accent : Theme.success)
                     }
                     Button {
-                        shooting = 1
+                        shooting = ShootTarget(kind: 1)
                     } label: {
                         HStack {
                             Image(systemName: nudeID == nil ? "camera.circle.fill" : "checkmark.circle.fill")
@@ -163,14 +163,19 @@ struct AgencyVerificationView: View {
             .navigationTitle("实名认证")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("取消") { dismiss() } } }
-            .sheet(item: $shooting) { idx in
-                AgencyVerifyCapture(albumID: ag.profile.albumID, isFace: idx == 0) { aid in
-                    if idx == 0 { faceID = aid } else { nudeID = aid }
+            .sheet(item: $shooting) { target in
+                AgencyVerifyCapture(albumID: ag.profile.albumID, isFace: target.kind == 0) { aid in
+                    if target.kind == 0 { faceID = aid } else { nudeID = aid }
                     shooting = nil
                 }
             }
         }
     }
+}
+
+struct ShootTarget: Identifiable {
+    let kind: Int
+    var id: Int { kind }
 }
 
 struct Field: View {
