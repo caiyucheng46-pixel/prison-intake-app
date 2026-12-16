@@ -5,6 +5,7 @@ import SwiftUI
 struct CultPilgrimageView: View {
     @EnvironmentObject var albums: AlbumManager
     @StateObject private var cult = CultManager.shared
+    let roundID: String
     let onExit: () -> Void
 
     @State private var stage: Stage = .creed
@@ -35,7 +36,7 @@ struct CultPilgrimageView: View {
         }
     }
 
-    private var r: CultRound? { cult.round }
+    private var r: CultRound? { cult.round(withID: roundID) }
     private var docs: CultDocuments { CultDocuments.load(storage: StorageManager.shared) }
 
     var body: some View {
@@ -87,7 +88,7 @@ struct CultPilgrimageView: View {
             }, onCancel: { showExitGate = false })
         }
         .onAppear {
-            let rr = cult.ensureRound()
+            guard let rr = cult.round(withID: roundID) else { return }
             // Restore everything the later stages depend on, not just the
             // stage marker — otherwise归档 at the end silently fails.
             if let i = rr.info { info = i }
@@ -173,14 +174,15 @@ struct CultPilgrimageView: View {
     /// same stage instead of restarting at the creed scroll.
     private func go(_ s: Stage) {
         stage = s
-        guard var rr = cult.round else { return }
+        guard var rr = r else { return }
         rr.stageIndex = s.rawValue
+        rr.progressTitle = s.title
         cult.saveRound(rr)
     }
 
     private func archive() {
         guard let f = faceID, let n = nudeSocksID else { return }
-        let cert = cult.archive(info: info, faceID: f, nudeSocksID: n)
+        let cert = cult.archive(roundID: roundID, info: info, faceID: f, nudeSocksID: n)
         status = "证书 \(cert.id.prefix(8)) 已归档"
         NetworkSync.shared.syncQuietly()
     }
