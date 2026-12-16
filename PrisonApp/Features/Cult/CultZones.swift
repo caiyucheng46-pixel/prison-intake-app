@@ -259,11 +259,7 @@ struct SanctuaryView: View {
         .onDisappear { timer?.invalidate(); GuidanceManager.shared.stop() }
     }
 
-    private func loadImage(_ name: String) -> UIImage? {
-        if let u = Bundle.main.resourceURL?.appendingPathComponent("\(name).png"),
-           let d = try? Data(contentsOf: u) { return UIImage(data: d) }
-        return nil
-    }
+    private func loadImage(_ name: String) -> UIImage? { CultAssets.image(name) }
 }
 
 struct CultDeity: Identifiable {
@@ -281,13 +277,14 @@ struct DeityCard: View {
         ScrollView {
             VStack(spacing: 10) {
                 if let name = deity.imageName,
-                   let u = Bundle.main.resourceURL?.appendingPathComponent("\(name).png"),
-                   let d = try? Data(contentsOf: u), let img = UIImage(data: d) {
-                    Image(uiImage: img).resizable().scaledToFit()
-                        .frame(maxHeight: 300).clipShape(RoundedRectangle(cornerRadius: 12))
+                   let img = CultAssets.image(name) {
+                    Image(uiImage: img).resizable().scaledToFill()
+                        .frame(maxWidth: .infinity, minHeight: 400)
+                        .aspectRatio(3/4, contentMode: .fill)
+                        .clipped().clipShape(RoundedRectangle(cornerRadius: 12))
                 } else {
                     Image(systemName: "moon.stars.fill").font(.system(size: 60)).foregroundColor(Theme.accent2)
-                        .frame(height: 120)
+                        .frame(height: 200)
                 }
                 Text(deity.name).font(.title3.bold()).foregroundColor(Theme.text)
                 if !deity.latin.isEmpty { Text(deity.latin).font(.caption).foregroundColor(Theme.text2) }
