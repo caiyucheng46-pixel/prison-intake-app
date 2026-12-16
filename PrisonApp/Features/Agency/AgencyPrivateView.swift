@@ -81,20 +81,8 @@ struct AgencyPrivateView: View {
 
                     Divider().background(Theme.surface2)
                     Text("抢单记录").font(.headline).foregroundColor(Theme.text)
-                    ForEach(taken.prefix(10)) { o in
-                        HStack {
-                            Image(systemName: o.state == .accepted || o.state == .completed
-                                  ? "checkmark.circle.fill" : "xmark.circle.fill")
-                                .foregroundColor(o.state == .accepted || o.state == .completed ? Theme.success : Theme.text2)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(o.id).font(.caption).foregroundColor(Theme.text)
-                                Text(o.state == .takenByRival ? "被 \(o.rivalName ?? "脚本用户") 抢走"
-                                     : (o.state == .completed ? "已完成" : "你已接单"))
-                                    .font(.caption2).foregroundColor(Theme.text2)
-                            }
-                            Spacer()
-                            Text(String(format: "%.0f", o.price)).font(.caption).foregroundColor(Theme.text2)
-                        }
+                    ForEach(Array(taken.prefix(10))) { o in
+                        TakenOrderRow(order: o)
                     }
                 }.padding(20)
             }
@@ -244,5 +232,28 @@ struct DetailRow: View {
             Text(k).foregroundColor(Theme.text2).frame(width: 60, alignment: .leading)
             Text(v).foregroundColor(Theme.text).frame(maxWidth: .infinity, alignment: .leading)
         }.font(.subheadline)
+    }
+}
+
+
+struct TakenOrderRow: View {
+    let order: AgencyOrder
+    private var mine: Bool { order.state == .accepted || order.state == .completed }
+    private var statusText: String {
+        if order.state == .takenByRival { return "被 \(order.rivalName ?? "脚本用户") 抢走" }
+        if order.state == .completed { return "已完成" }
+        return "你已接单"
+    }
+    var body: some View {
+        HStack {
+            Image(systemName: mine ? "checkmark.circle.fill" : "xmark.circle.fill")
+                .foregroundColor(mine ? Theme.success : Theme.text2)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(order.id).font(.caption).foregroundColor(Theme.text)
+                Text(statusText).font(.caption2).foregroundColor(Theme.text2)
+            }
+            Spacer()
+            Text(String(format: "%.0f", order.price)).font(.caption).foregroundColor(Theme.text2)
+        }
     }
 }
