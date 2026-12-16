@@ -52,6 +52,7 @@ struct AgencyOrderSubmitView: View {
                     VStack(spacing: 18) {
                         Image(systemName: "checkmark.circle.fill").font(.system(size: 60)).foregroundColor(Theme.success)
                         Text("已提交 \(shotCount) 张").font(.title2.bold()).foregroundColor(Theme.text)
+                        if !note.isEmpty { Text(note).font(.subheadline).foregroundColor(Theme.accent) }
                         Button("完成") { onClose() }.primaryButton()
                     }.padding()
                 }
@@ -82,9 +83,10 @@ struct AgencyOrderSubmitView: View {
             albums.commitAsset(asset)
             DispatchQueue.main.async {
                 shotCount += 1
-                ag.complete(orderID: order.id)
+                if let result = ag.complete(orderID: order.id) {
+                    note = result.message
+                }
                 phase = 2
-                note = "订单已完成，报酬已入账"
             }
         }
     }
