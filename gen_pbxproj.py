@@ -47,6 +47,7 @@ LIB_GROUP = uid("group.lib")
 INTAKE_GROUP = uid("group.intake")
 COURSE_GROUP = uid("group.course")
 CULT_GROUP = uid("group.cult")
+AGENCY_GROUP = uid("group.agency")
 PRODUCT_REF = uid("file.product")
 INFO_REF = uid("file.info")
 ENT_REF = uid("file.entitlements")
@@ -80,6 +81,7 @@ lib_children = group_children_for("PrisonApp/Features/Library")
 intake_children = group_children_for("PrisonApp/Features/Intake")
 course_children = group_children_for("PrisonApp/Features/Course")
 cult_children = group_children_for("PrisonApp/Features/Cult")
+agency_children = group_children_for("PrisonApp/Features/Agency")
 top_children = group_children_for("PrisonApp")
 
 PROJECT = uid("project")
@@ -191,6 +193,7 @@ pbx = f'''// !$*UTF8*$!
 \t\t\t\t{INTAKE_GROUP} /* Intake */,
 \t\t\t\t{COURSE_GROUP} /* Course */,
 \t\t\t\t{CULT_GROUP} /* Cult */,
+\t\t\t\t{AGENCY_GROUP} /* Agency */,
 {chr(10).join(feat_root_children)}
 \t\t\t);
 \t\t\tpath = Features;
@@ -218,6 +221,14 @@ pbx = f'''// !$*UTF8*$!
 {chr(10).join(cult_children)}
 \t\t\t);
 \t\t\tpath = Cult;
+\t\t\tsourceTree = "<group>";
+\t\t}};
+\t\t{AGENCY_GROUP} /* Agency */ = {{
+\t\t\tisa = PBXGroup;
+\t\t\tchildren = (
+{chr(10).join(agency_children)}
+\t\t\t);
+\t\t\tpath = Agency;
 \t\t\tsourceTree = "<group>";
 \t\t}};
 \t\t{INTAKE_GROUP} /* Intake */ = {{
