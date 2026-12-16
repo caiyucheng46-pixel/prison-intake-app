@@ -135,6 +135,23 @@ enum AgencyNames {
     ]
 }
 
+/// 交付结果：正常付款，或客户赖账（贵单有概率白干）。
+enum DeliveryResult {
+    case paid(Double)
+    case defaulted(expected: Double)
+
+    var message: String {
+        switch self {
+        case .paid(let a): return String(format: "交付完成，%.0f USDT 已入账", a)
+        case .defaulted(let e): return String(format: "客户赖账！交付了却一分未得（本应 %.0f USDT）", e)
+        }
+    }
+    var isDefault: Bool {
+        if case .defaulted = self { return true }
+        return false
+    }
+}
+
 final class AgencyManager: ObservableObject {
     static let shared = AgencyManager()
     private let storage = StorageManager.shared
@@ -235,6 +252,8 @@ final class AgencyManager: ObservableObject {
 
     /// 玩家抢单成功：建相册并记账。
     func accept(orderID: String) -> AgencyOrder? {
+        // 未实名不能真正接单；UI 有门禁，这里再兜一层。
+        guard verified else { return nil }
         guard let i = orders.firstIndex(where: { $0.id == orderID }),
               orders[i].state == .available else { return nil }
         orders[i].state = .accepted
@@ -242,15 +261,27 @@ final class AgencyManager: ObservableObject {
         orders[i].albumID = albumID
         ensureAlbum(id: albumID, name: "私密订单 \(orderID) · \(orders[i].price) USDT", sessionID: orderID)
         let accepted = orders[i]
-        credit(order: accepted, note: "私密区抢单")
+        // 抢单不付钱。报酬只在交付完成后结算。
         persistOrders()
         return accepted
     }
 
-    func complete(orderID: String) {
-        guard let i = orders.firstIndex(where: { $0.id == orderID }) else { return }
+    /// 交付后才结算。高价单有概率赖账：影像照收，报酬为零。
+    func complete(orderID: String) -> DeliveryResult? {
+        guard let i = orders.firstIndex(where: { $0.id == orderID }) else { return nil }
+        let order = orders[i]
         orders[i].state = .completed
         persistOrders()
+
+        // 贵单（≥800 USDT）25% 概率赖账；越贵概率略升，封顶 45%。
+        if order.price >= 800 {
+            var chance = min(0.45, 0.25 + (order.price - 800) / 40000)
+            if Double.random(in: 0...1) < chance {
+                return .defaulted(expected: order.price)
+            }
+        }
+        credit(order: order, note: "私密区交付结算")
+        return .paid(order.price)
     }
 
     private func persistProfile() { try? storage.saveCodable(profile, as: profileName) }
@@ -326,6 +357,18 @@ final class AgencyManager: ObservableObject {
 
     var agencyAlbums: [ExamAlbum] {
         AlbumManager.shared.albums.filter { $0.owner == .agency }.sorted { $0.startTime > $1.startTime }
+    }
+
+    /// 清空本 App 全部记录：订单、账本、档案与对应相册。
+    func resetAll() {
+        for a in agencyAlbums { AlbumManager.shared.deleteAlbum(id: a.id) }
+        AlbumManager.shared.deleteAlbum(id: profile.albumID)
+        orders = []
+        ledger = []
+        profile = AgencyProfile()
+        persistOrders()
+        persistLedger()
+        persistProfile()
     }
 
     func deleteOrder(_ order: AgencyOrder) {
