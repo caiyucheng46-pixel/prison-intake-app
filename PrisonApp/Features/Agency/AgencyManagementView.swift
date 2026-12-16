@@ -1,0 +1,90 @@
+import SwiftUI
+
+/// 管理端：相册（按订单创建）+ 文档。
+struct AgencyManagementView: View {
+    @StateObject private var ag = AgencyManager.shared
+    @State private var selectedAlbum: ExamAlbum?
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("管理端").font(.title2.bold()).foregroundColor(Theme.text)
+                Text("相册按订单创建，删除相册不删除收入记录。")
+                    .font(.caption).foregroundColor(Theme.text2)
+
+                Text("订单相册（\(ag.agencyAlbums.count)）").font(.headline).foregroundColor(Theme.text)
+                ForEach(ag.agencyAlbums) { a in
+                    Button { selectedAlbum = a } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "folder.fill").foregroundColor(Theme.accent)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(a.name).font(.subheadline.bold()).foregroundColor(Theme.text)
+                                Text("\(AlbumManager.shared.assets(in: a.id).count) 项影像 · \(a.startTime.formatted())")
+                                    .font(.caption).foregroundColor(Theme.text2)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").foregroundColor(Theme.text2)
+                        }.padding(12).background(Theme.surface2)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                }
+                if ag.agencyAlbums.isEmpty { Text("暂无订单相册。").font(.caption).foregroundColor(Theme.text2) }
+            }.padding(20)
+        }
+        .sheet(item: $selectedAlbum) { a in
+            AgencyAlbumDetailView(album: a)
+        }
+    }
+}
+
+struct AgencyAlbumDetailView: View {
+    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject var albums: AlbumManager
+    let album: ExamAlbum
+    @State private var preview: MediaAsset?
+    private var items: [MediaAsset] { albums.assets(in: album.id) }
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Theme.bg.ignoresSafeArea()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text(album.name).font(.title2.bold()).foregroundColor(Theme.text)
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 12)], spacing: 12) {
+                            ForEach(items) { a in
+                                Button { preview = a } label: {
+                                    if let key = try? CryptoManager.shared.albumKey(for: a.albumID),
+                                       let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
+                                       let img = UIImage(data: d) {
+                                        Image(uiImage: img).resizable().scaledToFill()
+                                            .frame(maxWidth: .infinity).aspectRatio(3/4, contentMode: .fill)
+                                            .clipped().clipShape(RoundedRectangle(cornerRadius: 10))
+                                    } else {
+                                        Image(systemName: a.kind == .video ? "video" : "photo")
+                                            .font(.largeTitle).foregroundColor(Theme.text2)
+                                            .frame(maxWidth: .infinity).aspectRatio(3/4, contentMode: .fill)
+                                            .background(Theme.surface2)
+                                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                                    }
+                                }
+                            }
+                        }
+                        if items.isEmpty { Text("本订单暂无影像。").font(.caption).foregroundColor(Theme.text2) }
+                    }.padding(20)
+                }
+            }
+            .navigationTitle("订单相册")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { dismiss() } } }
+            .sheet(item: $preview) { a in
+                NavigationStack {
+                    if let key = try? CryptoManager.shared.albumKey(for: a.albumID),
+                       let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
+                       let img = UIImage(data: d) {
+                        Image(uiImage: img).resizable().scaledToFit()
+                            .navigationTitle("影像").navigationBarTitleDisplayMode(.inline)
+                    }
+                }
+            }
+        }
+    }
+}
