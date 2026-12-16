@@ -4,12 +4,23 @@ import SwiftUI
 struct AgencyProfileView: View {
     @StateObject private var ag = AgencyManager.shared
     @State private var showVerify = false
+    @State private var showGalleryEdit = false
+
+    private var profileAvatarImage: UIImage? {
+        if let id = ag.profile.avatarID, let img = ag.imageForAsset(id) { return img }
+        return ag.profileFaceImage
+    }
+    private var profileBannerImage: UIImage? {
+        if let id = ag.profile.bannerID, let img = ag.imageForAsset(id) { return img }
+        return ag.profileNudeImage
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 // Banner — nude photo, Twitter-like cover
                 ZStack(alignment: .bottomLeading) {
-                    if let img = ag.profileNudeImage {
+                    if let img = profileBannerImage {
                         Image(uiImage: img).resizable().scaledToFill()
                             .frame(height: 190).clipped()
                     } else {
@@ -24,7 +35,7 @@ struct AgencyProfileView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .top) {
                         // Avatar — face photo
-                        if let img = ag.profileFaceImage {
+                        if let img = profileAvatarImage {
                             Image(uiImage: img).resizable().scaledToFill()
                                 .frame(width: 84, height: 84).clipped()
                                 .clipShape(Circle())
@@ -72,10 +83,18 @@ struct AgencyProfileView: View {
                         Text("完成实名认证后展示正脸照与裸照。")
                             .font(.caption).foregroundColor(Theme.text2)
                     }
+
+                    Button { showGalleryEdit = true } label: {
+                        Label("编辑主页图片（头像/页顶/额外图库）", systemImage: "photo.stack")
+                            .foregroundColor(Theme.accent)
+                    }
+                    Text("实名认证的正脸照与裸照已锁定，不可编辑。")
+                        .font(.caption2).foregroundColor(Theme.text2)
                 }.padding(20)
             }
         }
         .sheet(isPresented: $showVerify) { AgencyVerificationView() }
+        .sheet(isPresented: $showGalleryEdit) { AgencyGalleryEditView() }
     }
 }
 
@@ -247,6 +266,141 @@ struct AgencyVerifyCapture: View, Identifiable {
                   ) else { return }
             albums.commitAsset(asset)
             DispatchQueue.main.async { phase = 2; onDone(asset.id); dismiss() }
+        }
+    }
+}
+
+/// 编辑主页图片：头像、页顶图、额外图库。实名正脸/裸照锁死。
+struct AgencyGalleryEditView: View {
+    @EnvironmentObject var albums: AlbumManager
+    @StateObject private var ag = AgencyManager.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var target = 0   // 0 avatar, 1 banner, 2 gallery
+    @State private var showCapture = false
+
+    private var candidates: [MediaAsset] {
+        var out: [MediaAsset] = []
+        for a in albums.albums where a.owner == .agency || a.owner == .spolia {
+            out.append(contentsOf: albums.assets(in: a.id))
+        }
+        return out
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("编辑主页图片").font(.title2.bold()).foregroundColor(Theme.text)
+                    Text("实名认证的正脸照与裸照已锁定，不能编辑。以下可自由添加/编辑。")
+                        .font(.caption).foregroundColor(Theme.text2)
+                    Picker("编辑对象", selection: $target) {
+                        Text("头像").tag(0); Text("页顶图").tag(1); Text("额外图库").tag(2)
+                    }.pickerStyle(.segmented)
+
+                    Button { showCapture = true } label: {
+                        Label("拍摄新图加入图库", systemImage: "camera.fill").foregroundColor(Theme.accent)
+                    }
+
+                    Text(target == 2 ? "点击图片加入额外图库；已加入的点击移除。" : "点击图片设为\(target == 0 ? "头像" : "页顶图")。")
+                        .font(.caption).foregroundColor(Theme.text2)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
+                        ForEach(candidates) { a in
+                            Button { pick(a.id, albumID: a.albumID) } label: {
+                                ZStack(alignment: .topTrailing) {
+                                    if let img = ag.imageForAsset(a.id) {
+                                        Image(uiImage: img).resizable().scaledToFill()
+                                            .frame(height: 100).clipped()
+                                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    } else {
+                                        Rectangle().fill(Theme.surface2).frame(height: 100)
+                                    }
+                                    if isSelected(a.id) {
+                                        Image(systemName: "checkmark.circle.fill").foregroundColor(Theme.success).padding(4)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }.padding(20)
+            }
+            .navigationTitle("主页图片")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { dismiss() } } }
+            .sheet(isPresented: $showCapture) {
+                AgencyGalleryCapture { id in
+                    ag.addGallery(id)
+                }
+            }
+        }
+    }
+
+    private func isSelected(_ id: String) -> Bool {
+        switch target {
+        case 0: return ag.profile.avatarID == id
+        case 1: return ag.profile.bannerID == id
+        default: return ag.profile.galleryIDs.contains(id)
+        }
+    }
+
+    private func pick(_ id: String, albumID: String) {
+        switch target {
+        case 0: ag.setAvatar(id)
+        case 1: ag.setBanner(id)
+        default:
+            if ag.profile.galleryIDs.contains(id) { ag.removeGallery(id) } else { ag.addGallery(id) }
+        }
+    }
+}
+
+/// 拍摄新图存进个人档案相册，返回 assetID。
+struct AgencyGalleryCapture: View {
+    @EnvironmentObject var albums: AlbumManager
+    @StateObject private var ag = AgencyManager.shared
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var capture = VideoCaptureSession()
+    @State private var phase = 0
+    @State private var prep = 0
+    let onDone: (String) -> Void
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Theme.bg.ignoresSafeArea()
+                if phase == 0 {
+                    VStack(spacing: 18) {
+                        Image(systemName: "camera.fill").font(.system(size: 56)).foregroundColor(Theme.accent)
+                        Text("拍摄主页图片").font(.title2.bold()).foregroundColor(Theme.text)
+                        Button { phase = 1; prep = 20 } label: { Text("开始（20 秒准备）").primaryButton() }
+                    }.padding()
+                } else if phase == 1 {
+                    CameraLayer(session: capture).ignoresSafeArea()
+                    VStack {
+                        Spacer()
+                        Text("准备 \(prep)s").font(.title2.bold()).foregroundColor(.white)
+                        Spacer()
+                    }
+                    .onAppear {
+                        capture.configure(); capture.startPreview()
+                        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { t in
+                            if prep > 0 { prep -= 1 } else { t.invalidate(); shoot() }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("拍摄")
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("关闭") { dismiss() } } }
+            .onDisappear { capture.stopPreview() }
+        }
+    }
+
+    private func shoot() {
+        capture.captureStill { data in
+            guard let data,
+                  let asset = try? VideoPipeline.shared.savePhoto(
+                      data: data, albumID: ag.profile.albumID, checkItemID: "profile-extra"
+                  ) else { return }
+            albums.commitAsset(asset)
+            DispatchQueue.main.async { onDone(asset.id); dismiss() }
         }
     }
 }
