@@ -22,10 +22,12 @@ struct CreedView: View {
                     let g = gods[godIndex]
                     VStack(alignment: .leading, spacing: 8) {
                         if let img = loadImage(g.imageName) {
-                            Image(uiImage: img).resizable().scaledToFit()
-                                .frame(maxHeight: 260).clipShape(RoundedRectangle(cornerRadius: 10))
+                            Image(uiImage: img).resizable().scaledToFill()
+                                .frame(maxWidth: .infinity, minHeight: 360)
+                                .aspectRatio(3/4, contentMode: .fill)
+                                .clipped().clipShape(RoundedRectangle(cornerRadius: 12))
                         } else {
-                            Rectangle().fill(Theme.surface2).frame(height: 200)
+                            Rectangle().fill(Theme.surface2).frame(height: 360)
                             Image(systemName: "moon.stars.fill").foregroundColor(Theme.text2)
                         }
                         Text("\(g.name) · \(g.latin)").font(.headline).foregroundColor(Theme.accent)
@@ -48,17 +50,7 @@ struct CreedView: View {
         }
     }
 
-    private func loadImage(_ name: String) -> UIImage? {
-        let fm = FileManager.default
-        let candidates = [
-            Bundle.main.bundleURL.appendingPathComponent("\(name).png"),
-            Bundle.main.resourceURL?.appendingPathComponent("\(name).png"),
-        ].compactMap { $0 }
-        for u in candidates where fm.fileExists(atPath: u.path) {
-            if let d = try? Data(contentsOf: u) { return UIImage(data: d) }
-        }
-        return nil
-    }
+    private func loadImage(_ name: String) -> UIImage? { CultAssets.image(name) }
 }
 
 /// Identity: personal info + face photo + nude-with-socks full-body.
