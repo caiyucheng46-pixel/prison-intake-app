@@ -40,13 +40,14 @@ enum AppModule: String, CaseIterable, Identifiable {
 /// Top-level apps shown as icons on the home desktop. Each opens its own
 /// module grid, mirroring a real app launcher.
 enum AppGroup: String, CaseIterable, Identifiable {
-    case prison, course, cult
+    case prison, course, cult, agency
     var id: String { rawValue }
     var title: String {
         switch self {
         case .prison: return "监狱"
         case .course: return "公开课"
         case .cult: return "天体教"
+        case .agency: return "星寰娱乐"
         }
     }
     var subtitle: String {
@@ -54,6 +55,7 @@ enum AppGroup: String, CaseIterable, Identifiable {
         case .prison: return "入监流程 · 证明 · 管理"
         case .course: return "备课 · 上课 · 管理"
         case .cult: return "圣地参拜 · 牌位 · 经书"
+        case .agency: return "才艺 · 私密接单 · 报酬 · 管理"
         }
     }
     var icon: String {
@@ -61,6 +63,7 @@ enum AppGroup: String, CaseIterable, Identifiable {
         case .prison: return "building.2.fill"
         case .course: return "book.closed.fill"
         case .cult: return "moon.stars.fill"
+        case .agency: return "sparkles.rectangle.stack.fill"
         }
     }
     var gradient: [Color] {
@@ -68,6 +71,7 @@ enum AppGroup: String, CaseIterable, Identifiable {
         case .prison: return [Theme.accent, Theme.accent2]
         case .course: return [Theme.accent, Theme.success]
         case .cult: return [Theme.accent2, Theme.danger]
+        case .agency: return [Theme.danger, Theme.accent]
         }
     }
     /// Modules shown inside this app. Course has its own dedicated home.
@@ -76,6 +80,7 @@ enum AppGroup: String, CaseIterable, Identifiable {
         case .prison: return [.intake, .certificate, .management]
         case .course: return []
         case .cult: return []
+        case .agency: return []
         }
     }
 }
@@ -104,7 +109,7 @@ struct RootView: View {
             case .launcher:
                 LauncherView(openGroup: { g in
                     activeGroup = g
-                    if g == .course || g == .cult { phase = .module } else { phase = .appDesktop }
+                    if g == .prison { phase = .appDesktop } else { phase = .module }
                 })
             case .appDesktop:
                 if let g = activeGroup {
@@ -113,7 +118,10 @@ struct RootView: View {
                     })
                 }
             case .module:
-                if activeGroup == .cult {
+                if activeGroup == .agency {
+                    AgencyHomeView()
+                        .environment(\.moduleExit) { leaveModule() }
+                } else if activeGroup == .cult {
                     CultHomeView()
                         .environment(\.moduleExit) { leaveModule() }
                 } else if activeGroup == .course {
