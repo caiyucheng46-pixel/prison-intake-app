@@ -38,6 +38,7 @@
 		E1B2512761F05599BB5739F3 /* AgencyManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6FE56D7E7555283B528156F /* AgencyManagementView.swift */; };
 		AA3F5996067554DA8823F06E /* AgencyOrderSubmitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58471B570BA95454A382C8B9 /* AgencyOrderSubmitView.swift */; };
 		4427A931F3E35C4C8BB27D1D /* AgencyPrivateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F76C5F9F964A599AA80A2210 /* AgencyPrivateView.swift */; };
+		50521D1F68E652CCBC9858D5 /* AgencyProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54DE8E9AE405ABBB333ADB1 /* AgencyProfileView.swift */; };
 		7E00B739F90953238B49459D /* AgencyTalentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E86BC78459566E857407F2 /* AgencyTalentView.swift */; };
 		D780318DCFCF52DF95A02C01 /* AppEntryGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 428CC60AA0555CFA8A31114E /* AppEntryGateView.swift */; };
 		86B802F05A255D43BB8FC9E3 /* AuthGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7C6640210D5CE5B68AAB42 /* AuthGateView.swift */; };
@@ -136,6 +137,7 @@
 		A6FE56D7E7555283B528156F /* AgencyManagementView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgencyManagementView.swift"; sourceTree = "<group>"; };
 		58471B570BA95454A382C8B9 /* AgencyOrderSubmitView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgencyOrderSubmitView.swift"; sourceTree = "<group>"; };
 		F76C5F9F964A599AA80A2210 /* AgencyPrivateView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgencyPrivateView.swift"; sourceTree = "<group>"; };
+		F54DE8E9AE405ABBB333ADB1 /* AgencyProfileView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgencyProfileView.swift"; sourceTree = "<group>"; };
 		A6E86BC78459566E857407F2 /* AgencyTalentView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgencyTalentView.swift"; sourceTree = "<group>"; };
 		428CC60AA0555CFA8A31114E /* AppEntryGateView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppEntryGateView.swift"; sourceTree = "<group>"; };
 		CD7C6640210D5CE5B68AAB42 /* AuthGateView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AuthGateView.swift"; sourceTree = "<group>"; };
@@ -367,6 +369,7 @@
 				A6FE56D7E7555283B528156F /* AgencyManagementView.swift */,
 				58471B570BA95454A382C8B9 /* AgencyOrderSubmitView.swift */,
 				F76C5F9F964A599AA80A2210 /* AgencyPrivateView.swift */,
+				F54DE8E9AE405ABBB333ADB1 /* AgencyProfileView.swift */,
 				A6E86BC78459566E857407F2 /* AgencyTalentView.swift */,
 			);
 			path = Agency;
@@ -519,6 +522,7 @@
 				E1B2512761F05599BB5739F3 /* in Sources */,
 				AA3F5996067554DA8823F06E /* in Sources */,
 				4427A931F3E35C4C8BB27D1D /* in Sources */,
+				50521D1F68E652CCBC9858D5 /* in Sources */,
 				7E00B739F90953238B49459D /* in Sources */,
 				D780318DCFCF52DF95A02C01 /* in Sources */,
 				86B802F05A255D43BB8FC9E3 /* in Sources */,
