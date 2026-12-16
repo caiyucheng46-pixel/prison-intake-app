@@ -7,11 +7,18 @@ struct AgencyManagementView: View {
     @State private var stageDraft = ""
     @State private var taglineDraft = ""
     @State private var loaded = false
+    @State private var showResetConfirm = false
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("管理端").font(.title2.bold()).foregroundColor(Theme.text)
-                Text("相册按订单创建，删除相册不删除收入记录。")
+                HStack {
+                    Text("管理端").font(.title2.bold()).foregroundColor(Theme.text)
+                    Spacer()
+                    Button(role: .destructive) { showResetConfirm = true } label: {
+                        Label("清空记录", systemImage: "trash.fill")
+                    }.foregroundColor(Theme.danger)
+                }
+                Text("相册按订单创建，删除相册不删除收入记录。清空将删除本 App 全部数据。")
                     .font(.caption).foregroundColor(Theme.text2)
 
                 Divider().background(Theme.surface2)
@@ -56,6 +63,15 @@ struct AgencyManagementView: View {
         }
         .onAppear {
             if !loaded { stageDraft = ag.profile.stageName; taglineDraft = ag.profile.tagline; loaded = true }
+        }
+        .alert("清空星寰娱乐全部记录", isPresented: $showResetConfirm) {
+            Button("取消", role: .cancel) {}
+            Button("全部清空", role: .destructive) {
+                ag.resetAll()
+                stageDraft = ""; taglineDraft = ""
+            }
+        } message: {
+            Text("将删除所有订单、余额、艺名档案与对应相册，不可恢复。")
         }
     }
 }
