@@ -200,7 +200,7 @@ final class AgencyManager: ObservableObject {
                           photoCount: photos, videoSeconds: seconds, zone: "private")
         let o = AgencyOrder(
             id: "P-\(UUID().uuidString.prefix(8))", zone: "private",
-            client: AgencyNames.client,
+            client: AgencyNames.client.randomElement()!,
             dressing: dressing, talents: picked, media: media,
             photoCount: photos, videoSeconds: seconds,
             price: price, state: .available, createdAt: Date()
@@ -228,7 +228,7 @@ final class AgencyManager: ObservableObject {
         guard let target = available.randomElement(),
               let i = orders.firstIndex(where: { $0.id == target.id }) else { return nil }
         orders[i].state = .takenByRival
-        orders[i].rivalName = AgencyNames.rival
+        orders[i].rivalName = AgencyNames.rival.randomElement()!
         persistOrders()
         return orders[i]
     }
