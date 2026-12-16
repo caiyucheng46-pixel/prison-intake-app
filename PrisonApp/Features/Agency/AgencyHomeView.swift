@@ -10,7 +10,8 @@ struct AgencyHomeView: View {
         AgencyEntry(index: 0, title: "才艺区", sub: "穿衣服 · 极低报酬", icon: "sparkles"),
         AgencyEntry(index: 1, title: "私密区", sub: "滚动订单 · 抢单", icon: "bolt.shield"),
         AgencyEntry(index: 2, title: "余额", sub: "模拟 USDT 报酬", icon: "dollarsign.circle.fill"),
-        AgencyEntry(index: 3, title: "管理端", sub: "相册 · 文档", icon: "doc.text.magnifyingglass"),
+        AgencyEntry(index: 3, title: "管理端", sub: "相册 · 文档 · 艺名", icon: "doc.text.magnifyingglass"),
+        AgencyEntry(index: 4, title: "个人中心", sub: "艺名主页 · 认证展示", icon: "person.crop.circle.fill"),
     ]
 
     var body: some View {
@@ -29,6 +30,7 @@ struct AgencyHomeView: View {
                         VStack(spacing: 6) {
                             Image(systemName: "sparkles.rectangle.stack.fill").font(.system(size: 56)).foregroundColor(Theme.danger)
                             Text("星寰娱乐").font(.largeTitle.bold()).foregroundColor(Theme.text)
+                            Text(ag.displayName).font(.subheadline).foregroundColor(Theme.accent)
                             Text("STELLARIS ENTERTAINMENT · 纯模拟 · 仅限成人").font(.caption).foregroundColor(Theme.text2)
                         }
                         HStack {
@@ -88,10 +90,11 @@ struct AgencyEntryView: View {
                 case 0: AgencyTalentView()
                 case 1: AgencyPrivateView()
                 case 2: AgencyBalanceView()
-                default: AgencyManagementView()
+                case 3: AgencyManagementView()
+                default: AgencyProfileView()
                 }
             }
-            .navigationTitle(["才艺区", "私密区", "余额明细", "管理端"][index])
+            .navigationTitle(["才艺区", "私密区", "余额明细", "管理端", "个人中心"][index])
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("关闭") { onClose() } } }
         }
