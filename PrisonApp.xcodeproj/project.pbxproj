@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		5E29D7CF95E959A9901C16F9 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E1D8C77D0B55D14882008EC /* App.swift */; };
+		BCDBE9E732DC52FBBC1BFBA1 /* AgencyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4411D903A6568C9C832281 /* AgencyManager.swift */; };
 		A92DEFA618185A7A8A3F169F /* AlbumManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCCB3D452E6C5FCD99B62D58 /* AlbumManager.swift */; };
 		17749F6018325CF495C8F6E9 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E637D79386E5A2BAD6372A9 /* AuthManager.swift */; };
 		89E727D829935F7FBF0593AB /* BundledConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 722EF8E6173E5B0FB02D06C0 /* BundledConfig.swift */; };
@@ -32,6 +33,12 @@
 		FF73B12BF7915178A3C7B30C /* StorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E51F97F7527584EB7A96E34 /* StorageManager.swift */; };
 		D35A26254B7C59C88AE68CB6 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125BAB534538507E9F10FF4C /* Theme.swift */; };
 		F1C1003F86E1583CA53FC305 /* VideoPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24B37BF4CC635D68A42D94EC /* VideoPipeline.swift */; };
+		51124AD82E765CEDAB14B4AA /* AgencyBalanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0512E92724885C3C82528F28 /* AgencyBalanceView.swift */; };
+		42D36545071D59D09A16C4B3 /* AgencyHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36E84A0ACFBA572CAF611BD9 /* AgencyHomeView.swift */; };
+		E1B2512761F05599BB5739F3 /* AgencyManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6FE56D7E7555283B528156F /* AgencyManagementView.swift */; };
+		AA3F5996067554DA8823F06E /* AgencyOrderSubmitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58471B570BA95454A382C8B9 /* AgencyOrderSubmitView.swift */; };
+		4427A931F3E35C4C8BB27D1D /* AgencyPrivateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F76C5F9F964A599AA80A2210 /* AgencyPrivateView.swift */; };
+		7E00B739F90953238B49459D /* AgencyTalentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E86BC78459566E857407F2 /* AgencyTalentView.swift */; };
 		D780318DCFCF52DF95A02C01 /* AppEntryGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 428CC60AA0555CFA8A31114E /* AppEntryGateView.swift */; };
 		86B802F05A255D43BB8FC9E3 /* AuthGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7C6640210D5CE5B68AAB42 /* AuthGateView.swift */; };
 		B00556C73C525CE4A74E01D3 /* CourseAlbumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2225D15B49105C10B4DA21F6 /* CourseAlbumView.swift */; };
@@ -99,6 +106,7 @@
 
 /* Begin PBXFileReference section */
 		6E1D8C77D0B55D14882008EC /* App.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App.swift"; sourceTree = "<group>"; };
+		FE4411D903A6568C9C832281 /* AgencyManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgencyManager.swift"; sourceTree = "<group>"; };
 		DCCB3D452E6C5FCD99B62D58 /* AlbumManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumManager.swift"; sourceTree = "<group>"; };
 		5E637D79386E5A2BAD6372A9 /* AuthManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AuthManager.swift"; sourceTree = "<group>"; };
 		722EF8E6173E5B0FB02D06C0 /* BundledConfig.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BundledConfig.swift"; sourceTree = "<group>"; };
@@ -123,6 +131,12 @@
 		0E51F97F7527584EB7A96E34 /* StorageManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StorageManager.swift"; sourceTree = "<group>"; };
 		125BAB534538507E9F10FF4C /* Theme.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Theme.swift"; sourceTree = "<group>"; };
 		24B37BF4CC635D68A42D94EC /* VideoPipeline.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VideoPipeline.swift"; sourceTree = "<group>"; };
+		0512E92724885C3C82528F28 /* AgencyBalanceView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgencyBalanceView.swift"; sourceTree = "<group>"; };
+		36E84A0ACFBA572CAF611BD9 /* AgencyHomeView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgencyHomeView.swift"; sourceTree = "<group>"; };
+		A6FE56D7E7555283B528156F /* AgencyManagementView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgencyManagementView.swift"; sourceTree = "<group>"; };
+		58471B570BA95454A382C8B9 /* AgencyOrderSubmitView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgencyOrderSubmitView.swift"; sourceTree = "<group>"; };
+		F76C5F9F964A599AA80A2210 /* AgencyPrivateView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgencyPrivateView.swift"; sourceTree = "<group>"; };
+		A6E86BC78459566E857407F2 /* AgencyTalentView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgencyTalentView.swift"; sourceTree = "<group>"; };
 		428CC60AA0555CFA8A31114E /* AppEntryGateView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppEntryGateView.swift"; sourceTree = "<group>"; };
 		CD7C6640210D5CE5B68AAB42 /* AuthGateView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AuthGateView.swift"; sourceTree = "<group>"; };
 		2225D15B49105C10B4DA21F6 /* CourseAlbumView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CourseAlbumView.swift"; sourceTree = "<group>"; };
@@ -238,6 +252,7 @@
 		7437365259AB598996CC259E /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				FE4411D903A6568C9C832281 /* AgencyManager.swift */,
 				DCCB3D452E6C5FCD99B62D58 /* AlbumManager.swift */,
 				5E637D79386E5A2BAD6372A9 /* AuthManager.swift */,
 				722EF8E6173E5B0FB02D06C0 /* BundledConfig.swift */,
@@ -276,6 +291,7 @@
 				8E6B094E6C935FA2B30E0D50 /* Intake */,
 				B8E2475C3FE15316A842DD8A /* Course */,
 				DBF16DB135A75F7983329309 /* Cult */,
+				1B418E225D9D50ADBDCF0154 /* Agency */,
 				428CC60AA0555CFA8A31114E /* AppEntryGateView.swift */,
 				CD7C6640210D5CE5B68AAB42 /* AuthGateView.swift */,
 				FA775B467AFB5160B91D683E /* LaunchAnimationView.swift */,
@@ -341,6 +357,19 @@
 				6A44C55054915AF19E4CFEE6 /* CultZones.swift */,
 			);
 			path = Cult;
+			sourceTree = "<group>";
+		};
+		1B418E225D9D50ADBDCF0154 /* Agency */ = {
+			isa = PBXGroup;
+			children = (
+				0512E92724885C3C82528F28 /* AgencyBalanceView.swift */,
+				36E84A0ACFBA572CAF611BD9 /* AgencyHomeView.swift */,
+				A6FE56D7E7555283B528156F /* AgencyManagementView.swift */,
+				58471B570BA95454A382C8B9 /* AgencyOrderSubmitView.swift */,
+				F76C5F9F964A599AA80A2210 /* AgencyPrivateView.swift */,
+				A6E86BC78459566E857407F2 /* AgencyTalentView.swift */,
+			);
+			path = Agency;
 			sourceTree = "<group>";
 		};
 		8E6B094E6C935FA2B30E0D50 /* Intake */ = {
@@ -460,6 +489,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5E29D7CF95E959A9901C16F9 /* in Sources */,
+				BCDBE9E732DC52FBBC1BFBA1 /* in Sources */,
 				A92DEFA618185A7A8A3F169F /* in Sources */,
 				17749F6018325CF495C8F6E9 /* in Sources */,
 				89E727D829935F7FBF0593AB /* in Sources */,
@@ -484,6 +514,12 @@
 				FF73B12BF7915178A3C7B30C /* in Sources */,
 				D35A26254B7C59C88AE68CB6 /* in Sources */,
 				F1C1003F86E1583CA53FC305 /* in Sources */,
+				51124AD82E765CEDAB14B4AA /* in Sources */,
+				42D36545071D59D09A16C4B3 /* in Sources */,
+				E1B2512761F05599BB5739F3 /* in Sources */,
+				AA3F5996067554DA8823F06E /* in Sources */,
+				4427A931F3E35C4C8BB27D1D /* in Sources */,
+				7E00B739F90953238B49459D /* in Sources */,
 				D780318DCFCF52DF95A02C01 /* in Sources */,
 				86B802F05A255D43BB8FC9E3 /* in Sources */,
 				B00556C73C525CE4A74E01D3 /* in Sources */,
