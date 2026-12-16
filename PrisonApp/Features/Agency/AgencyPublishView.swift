@@ -4,32 +4,42 @@ import SwiftUI
 /// 一套内照片/视频种类与数量不限，自由创作，推特式信息流展示。
 struct AgencyPublishView: View {
     @StateObject private var ag = AgencyManager.shared
-    @State private var showCreate = false
+    @State private var showStudio = false
     var body: some View {
+        ZStack {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("公开发行区").font(.title2.bold()).foregroundColor(Theme.text)
-                        Text("无偿个人创作 · 按套发行 · 数量不限").font(.caption).foregroundColor(Theme.text2)
-                    }
-                    Spacer()
-                    Button { showCreate = true } label: {
-                        Image(systemName: "plus.circle.fill").font(.title2).foregroundColor(Theme.accent)
-                    }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("公开发行区").font(.title2.bold()).foregroundColor(Theme.text)
+                    Text("无偿个人创作 · 按套发行 · 数量不限").font(.caption).foregroundColor(Theme.text2)
                 }
 
                 ForEach(ag.publishes) { set in
                     PublishCard(set: set)
                 }
                 if ag.publishes.isEmpty {
-                    Text("尚无发行作品。点右上角 + 发布第一套。")
+                    Text("尚无发行作品。点右下角按钮创作第一套。")
                         .font(.caption).foregroundColor(Theme.text2)
                         .frame(maxWidth: .infinity).padding(.vertical, 40)
                 }
             }.padding(20)
         }
-        .sheet(isPresented: $showCreate) { PublishComposeView() }
+        // Twitter-style FAB
+        VStack {
+            Spacer()
+            HStack {
+                Spacer()
+                Button { showStudio = true } label: {
+                    Image(systemName: "plus").font(.title.bold()).foregroundColor(.white)
+                        .frame(width: 56, height: 56).background(Theme.accent)
+                        .clipShape(Circle()).shadow(radius: 8)
+                }.accessibilityLabel("发布作品")
+            }.padding(.trailing, 20).padding(.bottom, 24)
+        }
+        }
+        .fullScreenCover(isPresented: $showStudio) {
+            AgencyPublishStudioView { showStudio = false }
+        }
     }
 }
 
@@ -160,6 +170,78 @@ struct PublishComposeView: View {
             .navigationTitle("发行")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("取消") { dismiss() } } }
+        }
+    }
+}
+
+/// 发行创作：复用创作区相机，创作完打包进发行区（一套）。
+struct AgencyPublishStudioView: View {
+    @EnvironmentObject var albums: AlbumManager
+    @StateObject private var ag = AgencyManager.shared
+    @Environment(\.dismiss) private var dismiss
+    let onDone: () -> Void
+
+    @State private var draftAlbumID = "agency-publish-\(UUID().uuidString.prefix(8))"
+    @State private var tab = 0
+    @State private var title = ""
+    @State private var packaged = false
+    @State private var showDiscard = false
+
+    private var draftCount: Int { albums.assets(in: draftAlbumID).count }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Theme.bg.ignoresSafeArea()
+                if packaged {
+                    VStack(spacing: 18) {
+                        Image(systemName: "checkmark.seal.fill").font(.system(size: 60)).foregroundColor(Theme.success)
+                        Text("已发行一套作品").font(.title2.bold()).foregroundColor(Theme.text)
+                        Text("共 \(draftCount) 项影像").font(.caption).foregroundColor(Theme.text2)
+                        Button("完成") { onDone(); dismiss() }.primaryButton()
+                    }.padding()
+                } else {
+                    VStack(spacing: 0) {
+                        Picker("入口", selection: $tab) {
+                            Text("相机").tag(0)
+                            Text("草稿相册").tag(1)
+                        }.pickerStyle(.segmented).padding()
+
+                        if tab == 0 {
+                            AgencyCreateCameraView(albumID: draftAlbumID, order: nil)
+                        } else {
+                            AgencyCreateAlbumView(albumID: draftAlbumID)
+                        }
+
+                        VStack(spacing: 8) {
+                            TextField("作品标题（可留空）", text: $title)
+                                .textFieldStyle(.plain).foregroundColor(Theme.text)
+                                .padding(10).background(Theme.surface2)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                            HStack(spacing: 12) {
+                                Button {
+                                    let ids = albums.assets(in: draftAlbumID).map { $0.id }
+                                    ag.createPublishSet(
+                                        title: title.isEmpty ? "无题作品" : title,
+                                        assetIDs: ids
+                                    )
+                                    packaged = true
+                                } label: { Text("打包发行（\(draftCount) 项）").primaryButton() }
+                                    .disabled(draftCount == 0).opacity(draftCount == 0 ? 0.5 : 1)
+                                Button(role: .destructive) { showDiscard = true } label: {
+                                    Text("放弃").foregroundColor(Theme.danger)
+                                }
+                            }
+                        }.padding(12)
+                    }
+                }
+            }
+            .navigationTitle("发行创作")
+            .navigationBarTitleDisplayMode(.inline)
+            .alert("放弃创作", isPresented: $showDiscard) {
+                Button("继续", role: .cancel) {}
+                Button("放弃", role: .destructive) { onDone(); dismiss() }
+            }
         }
     }
 }
