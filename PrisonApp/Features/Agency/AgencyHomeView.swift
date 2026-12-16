@@ -13,6 +13,7 @@ struct AgencyHomeView: View {
         AgencyEntry(index: 2, title: "余额", sub: "模拟 USDT 报酬", icon: "dollarsign.circle.fill"),
         AgencyEntry(index: 3, title: "管理端", sub: "相册 · 文档 · 艺名", icon: "doc.text.magnifyingglass"),
         AgencyEntry(index: 4, title: "个人中心", sub: "艺名主页 · 认证展示", icon: "person.crop.circle.fill"),
+        AgencyEntry(index: 5, title: "公开发行区", sub: "无偿创作 · 按套发行", icon: "rectangle.on.rectangle.angled.fill"),
     ]
 
     var body: some View {
@@ -120,7 +121,7 @@ struct AgencyEntryView: View {
                 default: AgencyManagementView()
                 }
             }
-            .navigationTitle(["才艺区", "私密区", "余额明细", "管理端"][index])
+            .navigationTitle(["才艺区", "私密区", "余额明细", "管理端", "", "公开发行区"][index])
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("关闭") { onClose() } } }
         }
