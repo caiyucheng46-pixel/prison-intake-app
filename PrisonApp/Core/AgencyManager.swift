@@ -96,10 +96,22 @@ struct AgencyProfile: Codable {
     var phone: String = ""
     var city: String = ""
     var birthday: String = ""
-    var faceID: String? = nil
-    var nudeID: String? = nil
+    var faceID: String? = nil          // locked after verification
+    var nudeID: String? = nil          // locked after verification
+    var avatarID: String? = nil        // editable
+    var bannerID: String? = nil        // editable 页顶图
+    var galleryIDs: [String] = []      // editable extra nudes
     var albumID: String = "agency-profile"
     var joinedAt: Date = Date()
+}
+
+/// 公开发行：无偿个人创作，以「一套」为单位，套内照片/视频数量不限。
+struct AgencyPublishSet: Codable, Identifiable {
+    var id: String
+    var title: String
+    var assetIDs: [String]
+    var createdAt: Date
+    var likes: Int = 0
 }
 
 struct AgencyLedger: Codable, Identifiable {
@@ -158,20 +170,43 @@ final class AgencyManager: ObservableObject {
     private let ordersName = "agency-orders"
     private let ledgerName = "agency-ledger"
     private let profileName = "agency-profile"
+    private let publishName = "agency-publishes"
+    private let inProgressName = "agency-in-progress"
 
     @Published var orders: [AgencyOrder] = []
     @Published var ledger: [AgencyLedger] = []
     @Published var profile: AgencyProfile = AgencyProfile()
+    @Published var publishes: [AgencyPublishSet] = []
 
     private init() {
         orders = (try? storage.loadCodable([AgencyOrder].self, name: ordersName)) ?? []
         ledger = (try? storage.loadCodable([AgencyLedger].self, name: ledgerName)) ?? []
         profile = (try? storage.loadCodable(AgencyProfile.self, name: profileName)) ?? AgencyProfile()
+        publishes = (try? storage.loadCodable([AgencyPublishSet].self, name: publishName)) ?? []
+
+        // 任何意外中断（杀进程/崩溃/被系统回收）都视为弃单，不可补救：
+        // 上次接单时写入的 in-progress 标记还在，说明没走到交付或正常放弃。
+        if let interruptedID = try? storage.loadCodable(String.self, name: inProgressName),
+           !interruptedID.isEmpty {
+            if let idx = orders.firstIndex(where: { $0.id == interruptedID && $0.state == .accepted }) {
+                let penalty = (orders[idx].price * 0.2).rounded()
+                orders[idx].state = .takenByRival
+                orders[idx].rivalName = "意外中断弃单（已扣违约金）"
+                chargePenalty(penalty)
+                persistOrders()
+            }
+            clearInProgress()
+        }
     }
 
     var balance: Double { ledger.reduce(0) { $0 + $1.amount } }
     var talentIncome: Double { ledger.filter { $0.zone == "talent" }.reduce(0) { $0 + $1.amount } }
     var privateIncome: Double { ledger.filter { $0.zone == "private" }.reduce(0) { $0 + $1.amount } }
+
+    private func setInProgress(_ id: String) { try? storage.saveCodable(id, as: inProgressName) }
+    private func clearInProgress() {
+        try? FileManager.default.removeItem(at: storage.indexURLForDelete(inProgressName))
+    }
 
     private func persistOrders() { try? storage.saveCodable(orders, as: ordersName) }
     private func persistLedger() { try? storage.saveCodable(ledger, as: ledgerName) }
@@ -263,12 +298,14 @@ final class AgencyManager: ObservableObject {
         let accepted = orders[i]
         // 抢单不付钱。报酬只在交付完成后结算。
         persistOrders()
+        setInProgress(orderID)
         return accepted
     }
 
     /// 交付后才结算。高价单有概率赖账：影像照收，报酬为零。
     func complete(orderID: String) -> DeliveryResult? {
         guard let i = orders.firstIndex(where: { $0.id == orderID }) else { return nil }
+        clearInProgress()
         let order = orders[i]
         orders[i].state = .completed
         persistOrders()
@@ -322,6 +359,8 @@ final class AgencyManager: ObservableObject {
         return decryptedImage(id)
     }
 
+    func imageForAsset(_ id: String) -> UIImage? { decryptedImage(id) }
+
     private func decryptedImage(_ id: String) -> UIImage? {
         let all = AlbumManager.shared.albums
         guard let album = all.first(where: { $0.assetIDs.contains(id) }),
@@ -359,16 +398,77 @@ final class AgencyManager: ObservableObject {
         AlbumManager.shared.albums.filter { $0.owner == .agency }.sorted { $0.startTime > $1.startTime }
     }
 
+    /// 违约金：余额扣为负时触发强制素材义务。
+    func chargePenalty(_ amount: Double) {
+        ledger.insert(AgencyLedger(id: UUID().uuidString,
+                                   orderID: "PENALTY-\(UUID().uuidString.prefix(6))",
+                                   amount: -amount, zone: "private", at: Date(),
+                                   note: "弃单违约金"), at: 0)
+        persistLedger()
+    }
+    var debtOwed: Bool { balance < 0 }
+
+    /// 弃单：标记订单为放弃并扣违约金（订单价的 20%）。
+    @discardableResult
+    func abandon(orderID: String) -> Double {
+        guard let i = orders.firstIndex(where: { $0.id == orderID }) else { return 0 }
+        clearInProgress()
+        let penalty = (orders[i].price * 0.2).rounded()
+        orders[i].state = .takenByRival
+        orders[i].rivalName = "已弃单（扣违约金）"
+        persistOrders()
+        chargePenalty(penalty)
+        return penalty
+    }
+
+    /// 个人中心可编辑项（原有正脸/裸照锁死，仅这三项可改）。
+    func setAvatar(_ id: String?) { profile.avatarID = id; persistProfile() }
+    func setBanner(_ id: String?) { profile.bannerID = id; persistProfile() }
+    func addGallery(_ id: String) {
+        if !profile.galleryIDs.contains(id) { profile.galleryIDs.append(id); persistProfile() }
+    }
+    func removeGallery(_ id: String) {
+        profile.galleryIDs.removeAll { $0 == id }; persistProfile()
+    }
+
+    /// 公开发行：一整套为单位，套内自由数量，无偿。
+    func createPublishSet(title: String, assetIDs: [String]) {
+        let set = AgencyPublishSet(id: UUID().uuidString, title: title,
+                                   assetIDs: assetIDs, createdAt: Date())
+        publishes.insert(set, at: 0)
+        try? storage.saveCodable(publishes, as: publishName)
+        clearInProgress()
+    }
+    func deletePublishSet(_ set: AgencyPublishSet) {
+        publishes.removeAll { $0.id == set.id }
+        try? storage.saveCodable(publishes, as: publishName)
+    }
+    func likePublishSet(_ set: AgencyPublishSet) {
+        guard let i = publishes.firstIndex(where: { $0.id == set.id }) else { return }
+        publishes[i].likes += 1
+        try? storage.saveCodable(publishes, as: publishName)
+    }
+    func publishAssets(_ set: AgencyPublishSet) -> [MediaAsset] {
+        set.assetIDs.compactMap { id in
+            let all = AlbumManager.shared.albums
+            guard let album = all.first(where: { $0.assetIDs.contains(id) }),
+                  let a = AlbumManager.shared.assets(in: album.id).first(where: { $0.id == id }) else { return nil }
+            return a
+        }
+    }
+
     /// 清空本 App 全部记录：订单、账本、档案与对应相册。
     func resetAll() {
         for a in agencyAlbums { AlbumManager.shared.deleteAlbum(id: a.id) }
         AlbumManager.shared.deleteAlbum(id: profile.albumID)
         orders = []
         ledger = []
+        publishes = []
         profile = AgencyProfile()
         persistOrders()
         persistLedger()
         persistProfile()
+        try? storage.saveCodable(publishes, as: publishName)
     }
 
     func deleteOrder(_ order: AgencyOrder) {
