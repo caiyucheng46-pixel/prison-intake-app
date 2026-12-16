@@ -4,6 +4,9 @@ import SwiftUI
 struct AgencyManagementView: View {
     @StateObject private var ag = AgencyManager.shared
     @State private var selectedAlbum: ExamAlbum?
+    @State private var stageDraft = ""
+    @State private var taglineDraft = ""
+    @State private var loaded = false
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -11,6 +14,24 @@ struct AgencyManagementView: View {
                 Text("相册按订单创建，删除相册不删除收入记录。")
                     .font(.caption).foregroundColor(Theme.text2)
 
+                Divider().background(Theme.surface2)
+                Text("文档 · 自定义艺名").font(.headline).foregroundColor(Theme.text)
+                VStack(alignment: .leading, spacing: 8) {
+                    TextField("艺名", text: $stageDraft)
+                        .textFieldStyle(.plain).foregroundColor(Theme.text)
+                        .padding(10).background(Theme.surface2)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                    TextField("个人简介", text: $taglineDraft)
+                        .textFieldStyle(.plain).foregroundColor(Theme.text)
+                        .padding(10).background(Theme.surface2)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                    Button("保存艺名与简介") {
+                        ag.setStageName(stageDraft)
+                        ag.setTagline(taglineDraft)
+                    }.foregroundColor(Theme.accent)
+                }
+
+                Divider().background(Theme.surface2)
                 Text("订单相册（\(ag.agencyAlbums.count)）").font(.headline).foregroundColor(Theme.text)
                 ForEach(ag.agencyAlbums) { a in
                     Button { selectedAlbum = a } label: {
@@ -32,6 +53,9 @@ struct AgencyManagementView: View {
         }
         .sheet(item: $selectedAlbum) { a in
             AgencyAlbumDetailView(album: a)
+        }
+        .onAppear {
+            if !loaded { stageDraft = ag.profile.stageName; taglineDraft = ag.profile.tagline; loaded = true }
         }
     }
 }
