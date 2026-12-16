@@ -155,8 +155,8 @@ struct ScriptureView: View {
     @State private var fontSize: CGFloat = 18
 
     private let treatises: [String] = {
-        guard let u = Bundle.main.resourceURL?.appendingPathComponent("scripture.txt"),
-              let s = try? String(contentsOf: u, encoding: .utf8) else { return ["经书未能载入。"] }
+        let s = CultAssets.scripture()
+        guard !s.isEmpty else { return ["经书未能载入。"] }
         var parts: [String] = []
         var current = ""
         for line in s.split(separator: "\n") {
