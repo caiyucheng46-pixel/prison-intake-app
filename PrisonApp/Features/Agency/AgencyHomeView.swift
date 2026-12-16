@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// 星寰娱乐 Stellaris Entertainment — 四个入口。纯模拟成人游戏。
+/// 星寰娱乐 Stellaris Entertainment — 五个入口。纯模拟成人游戏。
 struct AgencyHomeView: View {
     @Environment(\.moduleExit) private var exit
     @StateObject private var ag = AgencyManager.shared
     @State private var current: AgencyEntry? = nil
+    @State private var showProfile = false
 
     private let entries = [
         AgencyEntry(index: 0, title: "才艺区", sub: "穿衣服 · 极低报酬", icon: "sparkles"),
@@ -43,7 +44,9 @@ struct AgencyHomeView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 10))
 
                         ForEach(entries) { e in
-                            Button { current = e } label: {
+                            Button {
+                                if e.index == 4 { showProfile = true } else { current = e }
+                            } label: {
                                 HStack(spacing: 14) {
                                     Image(systemName: e.icon).font(.title2).foregroundColor(Theme.accent)
                                         .frame(width: 44)
@@ -65,8 +68,32 @@ struct AgencyHomeView: View {
             .navigationBarHidden(true)
             .fullScreenCover(item: $current) { entry in
                 AgencyEntryView(index: entry.index, onClose: { current = nil })
+                    .environment(\.openProfile) { current = nil; showProfile = true }
+            }
+            .fullScreenCover(isPresented: $showProfile) {
+                NavigationStack {
+                    AgencyProfileView()
+                        .navigationTitle("个人中心")
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar {
+                            ToolbarItem(placement: .navigationBarTrailing) {
+                                Button("关闭") { showProfile = false }
+                            }
+                        }
+                }
             }
         }
+    }
+}
+
+/// Environment hook so any module (e.g. 抢单页头像) can open 个人中心.
+struct OpenProfileKey: EnvironmentKey {
+    static let defaultValue: () -> Void = {}
+}
+extension EnvironmentValues {
+    var openProfile: () -> Void {
+        get { self[OpenProfileKey.self] }
+        set { self[OpenProfileKey.self] = newValue }
     }
 }
 
@@ -90,11 +117,10 @@ struct AgencyEntryView: View {
                 case 0: AgencyTalentView()
                 case 1: AgencyPrivateView()
                 case 2: AgencyBalanceView()
-                case 3: AgencyManagementView()
-                default: AgencyProfileView()
+                default: AgencyManagementView()
                 }
             }
-            .navigationTitle(["才艺区", "私密区", "余额明细", "管理端", "个人中心"][index])
+            .navigationTitle(["才艺区", "私密区", "余额明细", "管理端"][index])
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("关闭") { onClose() } } }
         }
