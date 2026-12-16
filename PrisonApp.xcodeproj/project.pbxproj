@@ -16,6 +16,7 @@
 		FF2FA50E98A75CE5BBF86A97 /* CourseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7DAB4E74BE8580E8892A192 /* CourseManager.swift */; };
 		0CC927C211F0502590BD4896 /* CourseReportRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 117322CA104D566B86C23EE4 /* CourseReportRenderer.swift */; };
 		96BCE1D2DDF658158C53C3E1 /* CryptoManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EFF8B83CCF1529DA06D3998 /* CryptoManager.swift */; };
+		CD7AF4E1B58655979F279090 /* CultAssets.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD2FEEE052C541EA83C5710 /* CultAssets.swift */; };
 		0D622A856B72525993284F82 /* CultDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F39236365B757F78BB5EE37 /* CultDocuments.swift */; };
 		9249C6866E445AED827C1A1A /* CultManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E7C265818F5FBCA3968BE9 /* CultManager.swift */; };
 		62B2B142A5B456BE9FA50EA5 /* CultSpoliaManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB860BBB4DA1570D8A24EC0A /* CultSpoliaManager.swift */; };
@@ -106,6 +107,7 @@
 		E7DAB4E74BE8580E8892A192 /* CourseManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CourseManager.swift"; sourceTree = "<group>"; };
 		117322CA104D566B86C23EE4 /* CourseReportRenderer.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CourseReportRenderer.swift"; sourceTree = "<group>"; };
 		7EFF8B83CCF1529DA06D3998 /* CryptoManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CryptoManager.swift"; sourceTree = "<group>"; };
+		DDD2FEEE052C541EA83C5710 /* CultAssets.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultAssets.swift"; sourceTree = "<group>"; };
 		3F39236365B757F78BB5EE37 /* CultDocuments.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultDocuments.swift"; sourceTree = "<group>"; };
 		D7E7C265818F5FBCA3968BE9 /* CultManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultManager.swift"; sourceTree = "<group>"; };
 		CB860BBB4DA1570D8A24EC0A /* CultSpoliaManager.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultSpoliaManager.swift"; sourceTree = "<group>"; };
@@ -244,6 +246,7 @@
 				E7DAB4E74BE8580E8892A192 /* CourseManager.swift */,
 				117322CA104D566B86C23EE4 /* CourseReportRenderer.swift */,
 				7EFF8B83CCF1529DA06D3998 /* CryptoManager.swift */,
+				DDD2FEEE052C541EA83C5710 /* CultAssets.swift */,
 				3F39236365B757F78BB5EE37 /* CultDocuments.swift */,
 				D7E7C265818F5FBCA3968BE9 /* CultManager.swift */,
 				CB860BBB4DA1570D8A24EC0A /* CultSpoliaManager.swift */,
@@ -465,6 +468,7 @@
 				FF2FA50E98A75CE5BBF86A97 /* in Sources */,
 				0CC927C211F0502590BD4896 /* in Sources */,
 				96BCE1D2DDF658158C53C3E1 /* in Sources */,
+				CD7AF4E1B58655979F279090 /* in Sources */,
 				0D622A856B72525993284F82 /* in Sources */,
 				9249C6866E445AED827C1A1A /* in Sources */,
 				62B2B142A5B456BE9FA50EA5 /* in Sources */,
