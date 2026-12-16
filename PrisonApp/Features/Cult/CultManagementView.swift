@@ -120,10 +120,10 @@ struct CultAlbumDetailView: View {
                         Text(album.name).font(.title2.bold()).foregroundColor(Theme.text)
                         Text("共 \(assets.count) 项 · 开始 \(album.startTime.formatted())")
                             .font(.caption).foregroundColor(Theme.text2)
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 10)], spacing: 10) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 12)], spacing: 12) {
                             ForEach(assets) { a in
                                 Button { preview = a } label: {
-                                    VStack {
+                                    VStack(alignment: .leading, spacing: 4) {
                                         ZStack {
                                             if let img = thumb(a) {
                                                 Image(uiImage: img).resizable().scaledToFill()
@@ -132,7 +132,9 @@ struct CultAlbumDetailView: View {
                                                 Image(systemName: a.kind == .video ? "video" : "photo").foregroundColor(Theme.text2)
                                             }
                                         }
-                                        .frame(height: 110).clipped()
+                                        .frame(maxWidth: .infinity)
+                                        .aspectRatio(3/4, contentMode: .fill)
+                                        .clipped()
                                         .clipShape(RoundedRectangle(cornerRadius: 10))
                                         Text(a.checkItemID ?? a.kind.rawValue).font(.caption2).foregroundColor(Theme.text2)
                                     }
