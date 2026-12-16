@@ -7,6 +7,7 @@ struct AgencyTalentView: View {
     @State private var photoCount = 3
     @State private var videoSeconds = 30
     @State private var note = ""
+    @State private var showVerify = false
 
     /// 才艺区不接单：纯按照片张数、视频时长计价，价格极低。
     private var pays: Double {
@@ -41,9 +42,16 @@ struct AgencyTalentView: View {
                 }.padding().cardBackground()
 
                 Button {
-                    ag.directPayout(amount: pays, note: "才艺区 · \(media.rawValue)（照\(photoCount)/片\(videoSeconds)秒）")
-                    note = String(format: "%.1f USDT 已直接入账", pays)
+                    if ag.verified {
+                        ag.directPayout(amount: pays, note: "才艺区 · \(media.rawValue)（照\(photoCount)/片\(videoSeconds)秒）")
+                        note = String(format: "%.1f USDT 已直接入账", pays)
+                    } else {
+                        showVerify = true
+                    }
                 } label: { Text("提交并结算").primaryButton() }
+                if !ag.verified {
+                    Text("未实名，提交前须先认证。").font(.caption).foregroundColor(Theme.danger)
+                }
 
                 if !note.isEmpty { Text(note).font(.caption).foregroundColor(Theme.success) }
 
@@ -58,5 +66,6 @@ struct AgencyTalentView: View {
                 }
             }.padding(20)
         }
+        .sheet(isPresented: $showVerify) { AgencyVerificationView() }
     }
 }
