@@ -90,6 +90,7 @@ struct CultPenaltyPage: View {
 struct PenaltyRunnerView: View {
     @Environment(\.dismiss) private var dismiss
     let tier: CultPenaltyPage.Tier
+    var roundID: String? = nil
     @EnvironmentObject var albums: AlbumManager
     @State private var step = 0
     @State private var count = 0
@@ -177,7 +178,10 @@ struct PenaltyRunnerView: View {
         }
     }
 
-    private var currentAlbumID: String { CultManager.shared.round?.albumID ?? "" }
+    private var currentAlbumID: String {
+        guard let rid = roundID else { return "" }
+        return CultManager.shared.round(withID: rid)?.albumID ?? ""
+    }
 
     private func perform() {
         guard !running, !complete else { return }
