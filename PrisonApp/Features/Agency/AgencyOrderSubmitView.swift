@@ -85,7 +85,7 @@ struct AgencyOrderSubmitView: View {
 struct AgencyCreateCameraView: View {
     @EnvironmentObject var albums: AlbumManager
     let albumID: String
-    let order: AgencyOrder
+    var order: AgencyOrder? = nil
 
     @StateObject private var capture = VideoCaptureSession()
     @State private var mode = 0                 // 0 拍照, 1 视频
@@ -115,7 +115,7 @@ struct AgencyCreateCameraView: View {
                         } else {
                             Stepper("准备时间：\(prepSeconds) 秒", value: $prepSeconds, in: 0...120)
                         }
-                        Text(order.talentSummary).font(.caption).foregroundColor(Theme.text2)
+                        Text(order?.talentSummary ?? "自由创作 · 数量不限").font(.caption).foregroundColor(Theme.text2)
                         Button { phase = 1 } label: { Text("进入相机").primaryButton() }
                     }.padding(20)
                 }
