@@ -10,6 +10,8 @@ struct AgencyPrivateView: View {
     @State private var selected: AgencyOrder?
     @State private var showSubmit = false
     @State private var activeOrder: AgencyOrder?
+    @State private var showVerifyGate = false
+    @State private var showVerifyForm = false
 
     private var available: [AgencyOrder] {
         ag.orders.filter { $0.zone == "private" && $0.state == .available }
@@ -87,8 +89,34 @@ struct AgencyPrivateView: View {
         .sheet(item: $selected) { o in
             OrderDetailSheet(order: o) { accepted in
                 activeOrder = accepted
-                showSubmit = true
+                if ag.verified { showSubmit = true } else { showVerifyGate = true }
             }
+        }
+        .fullScreenCover(isPresented: $showVerifyGate) {
+            NavigationStack {
+                ZStack {
+                    Theme.bg.ignoresSafeArea()
+                    VStack(spacing: 18) {
+                        Image(systemName: "exclamationmark.shield.fill").font(.system(size: 56)).foregroundColor(Theme.danger)
+                        Text("接单前须实名认证").font(.title2.bold()).foregroundColor(Theme.text)
+                        Text("首次接私密单前需填写个人信息并上传正脸照与裸照。")
+                            .font(.subheadline).foregroundColor(Theme.text2)
+                            .multilineTextAlignment(.center).padding(.horizontal, 30)
+                        Button {
+                            showVerifyForm = true
+                        } label: { Text("去认证").primaryButton() }
+                        Button("取消") { showVerifyGate = false }.foregroundColor(Theme.text2)
+                    }.padding()
+                }
+                .navigationTitle("实名门禁")
+                .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("关闭") { showVerifyGate = false } } }
+            }
+        }
+        .sheet(isPresented: $showVerifyForm) {
+            AgencyVerificationView()
+                .onDisappear {
+                    if ag.verified { showVerifyGate = false; showSubmit = true }
+                }
         }
         .fullScreenCover(isPresented: $showSubmit) {
             if let o = activeOrder {
