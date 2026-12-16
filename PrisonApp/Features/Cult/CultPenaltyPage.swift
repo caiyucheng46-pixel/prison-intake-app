@@ -95,7 +95,8 @@ struct PenaltyRunnerView: View {
     @State private var count = 0
     @State private var remain = 0
     @State private var timer: Timer?
-    @State private var done = false
+    @State private var running = false
+    @State private var complete = false
     @State private var showShame = false
     @State private var finished = false
 
@@ -121,25 +122,57 @@ struct PenaltyRunnerView: View {
                     if remain > 0 {
                         Text("剩余 \(remain)s").font(.title3.bold()).foregroundColor(Theme.accent)
                     }
-                    Button("执行一步") { perform() }.primaryButton().disabled(done)
-                    if done { Button("下一步") { advance() }.foregroundColor(Theme.success) }
+                    if complete {
+                        Text("此步已完成").font(.caption).foregroundColor(Theme.success)
+                    }
+
+                    HStack(spacing: 16) {
+                        // 执行一步：仅在尚未开始或未完成时可用
+                        Button(action: perform) {
+                            Label("执行一步", systemImage: "play.fill")
+                        }
+                        .primaryButton()
+                        .disabled(running || complete)
+
+                        // 重置：随时可重置当前步骤
+                        Button(action: resetStep) {
+                            Label("重置", systemImage: "arrow.counterclockwise")
+                        }
+                        .foregroundColor(Theme.text2)
+                        .disabled(running && !complete)
+
+                        // 下一步：仅当本步真正完成（播报/倒计时结束）后才出现
+                        if complete {
+                            Button(action: advance) {
+                                Label(step == steps.count - 1 ? "完成全部" : "下一步",
+                                      systemImage: "arrow.right")
+                            }
+                            .foregroundColor(Theme.success)
+                        }
+                    }
                 }.padding()
             }
         }
         .sheet(isPresented: $showShame) {
-            ShameCaptureSheet(albumID: currentAlbumID, count: tier.shamePhotos)
+            ShameCaptureSheet(albumID: currentAlbumID, count: tier.shamePhotos) { finishedShots in
+                count = finishedShots
+                finishStep()
+            }
         }
-        .onDisappear { timer?.invalidate() }
+        .onDisappear {
+            timer?.invalidate()
+            GuidanceManager.shared.stop()
+        }
     }
 
     @ViewBuilder
     private var instruction: some View {
         switch step {
-        case 0: Text("自掌 \(tier.slaps) 下，语音计数，不得少。").font(.subheadline).foregroundColor(Theme.text2)
-        case 1: Text("以手掌打臀 \(tier.spanks) 下。").font(.subheadline).foregroundColor(Theme.text2)
-        case 2: Text("全裸双膝罚跪 \(tier.kneelSeconds / 60) 分钟。").font(.subheadline).foregroundColor(Theme.text2)
-        case 3: Text("双脚微分、半蹲、双手抱头，保持 \(tier.crouchSeconds / 60) 分钟。").font(.subheadline).foregroundColor(Theme.text2)
-        case 4: Text("抄经 \(tier.scripture) 篇，按章法不得跳读。").font(.subheadline).foregroundColor(Theme.text2)
+        case 0: Text("自掌 \(tier.slaps) 下，语音逐下计数，播报结束后本步完成。").font(.subheadline).foregroundColor(Theme.text2)
+        case 1: Text("以手掌打臀 \(tier.spanks) 下，播报结束后本步完成。").font(.subheadline).foregroundColor(Theme.text2)
+        case 2: Text("全裸双膝罚跪 \(tier.kneelSeconds / 60) 分钟，倒计时结束后本步完成。").font(.subheadline).foregroundColor(Theme.text2)
+        case 3: Text("双脚微分、半蹲、双手抱头，保持 \(tier.crouchSeconds / 60) 分钟，倒计时结束后本步完成。").font(.subheadline).foregroundColor(Theme.text2)
+        case 4: Text("抄经 \(tier.scripture) 篇，按章法不得跳读，语音计数结束后本步完成。").font(.subheadline).foregroundColor(Theme.text2)
         default: Text("羞耻姿势摄照 \(tier.shamePhotos) 张；确认后二十秒准备自动拍。\(tier.stripSocks ? "S 档：扒袜后须完成全部羞耻动作并加拍全裸一张。" : "")").font(.subheadline).foregroundColor(Theme.text2)
         }
     }
@@ -147,35 +180,80 @@ struct PenaltyRunnerView: View {
     private var currentAlbumID: String { CultManager.shared.round?.albumID ?? "" }
 
     private func perform() {
+        guard !running, !complete else { return }
+        running = true
+        complete = false
         switch step {
         case 0:
-            count = tier.slaps
-            GuidanceManager.shared.speakSequence((1...tier.slaps).map { "第 \($0) 下" })
-            done = true
+            let total = tier.slaps
+            count = 0
+            GuidanceManager.shared.speakSequence((1...total).map { "第 \($0) 下" })
+            // Each utterance ~1.2s; completion only after the whole sequence.
+            scheduleTicks(total: total, interval: 1.2)
+
         case 1:
-            count = tier.spanks
-            GuidanceManager.shared.speakSequence((1...tier.spanks).map { "打臀 \($0)" })
-            done = true
+            let total = tier.spanks
+            count = 0
+            GuidanceManager.shared.speakSequence((1...total).map { "打臀 \($0)" })
+            scheduleTicks(total: total, interval: 1.2)
+
         case 2, 3:
             remain = step == 2 ? tier.kneelSeconds : tier.crouchSeconds
             GuidanceManager.shared.speak(step == 2 ? "罚跪开始" : "罚蹲开始，双脚微分半蹲，双手抱头")
             timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { t in
-                if remain > 0 { remain -= 1 }
-                else { t.invalidate(); done = true }
+                if self.remain > 0 { self.remain -= 1 }
+                else { t.invalidate(); self.finishStep() }
             }
+
         case 4:
-            count = tier.scripture
-            done = true
+            let total = tier.scripture
+            count = 0
+            GuidanceManager.shared.speakSequence((1...total).map { "第 \($0) 篇" })
+            scheduleTicks(total: total, interval: 1.5)
+
         default:
             showShame = true
-            done = true
         }
+    }
+
+    /// Advance the visible counter in step with the speech sequence; only when
+    /// the last tick fires is the step considered complete.
+    private func scheduleTicks(total: Int, interval: TimeInterval) {
+        guard total > 0 else { finishStep(); return }
+        var fired = 0
+        timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { t in
+            fired += 1
+            self.count = min(fired, total)
+            if fired >= total {
+                t.invalidate()
+                self.finishStep()
+            }
+        }
+    }
+
+    private func finishStep() {
+        running = false
+        complete = true
+    }
+
+    private func resetStep() {
+        timer?.invalidate()
+        GuidanceManager.shared.stop()
+        running = false
+        complete = false
+        count = 0
+        remain = 0
     }
 
     private func advance() {
         timer?.invalidate()
-        if step < steps.count - 1 { step += 1; count = 0; remain = 0; done = false }
-        else { finished = true }
+        GuidanceManager.shared.stop()
+        if step < steps.count - 1 {
+            step += 1
+            count = 0; remain = 0; running = false; complete = false
+        } else {
+            finished = true
+        }
     }
 }
 
@@ -185,6 +263,7 @@ struct ShameCaptureSheet: View {
     @EnvironmentObject var albums: AlbumManager
     let albumID: String
     let count: Int
+    var onComplete: ((Int) -> Void)? = nil
     @State private var poseIndex = 0
     @State private var taken = 0
     @State private var phase = 0
@@ -266,7 +345,7 @@ struct ShameCaptureSheet: View {
             albums.commitAsset(asset)
             DispatchQueue.main.async {
                 taken += 1
-                if taken < count { startPrep() } else { phase = 2 }
+                if taken < count { startPrep() } else { phase = 2; onComplete?(taken) }
             }
         }
     }
