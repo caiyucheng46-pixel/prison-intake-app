@@ -1,0 +1,234 @@
+import Foundation
+
+/// 星寰娱乐 Stellaris Entertainment — pure simulation, adults only.
+/// Simulated USDT payments, talent/private orders, rolling order feed with
+/// rival bidders. All media goes into per-order albums.
+
+enum DressingTier: String, Codable, CaseIterable {
+    case barefoot = "赤脚"
+    case nudeHips = "裸臀"          // 下半身一丝不挂（简称）
+    case fullNude = "全裸"
+    case fullNudeSocks = "全裸穿袜"
+
+    var multiplier: Double {
+        switch self {
+        case .barefoot: return 1.0
+        case .nudeHips: return 2.5
+        case .fullNude: return 4.0
+        case .fullNudeSocks: return 5.0
+        }
+    }
+}
+
+enum TalentType: String, Codable, CaseIterable {
+    case normal = "普通才艺"
+    case kneel = "罚跪"
+    case slap = "掌嘴"
+    case personalInfo = "报个人信息"
+    case socksMouthMasturbate = "嘴叼袜自慰"
+    case pantiesMouthMasturbate = "嘴叼内裤自慰"
+    case bothMouthMasturbate = "嘴叼袜和内裤自慰"
+    case legHugSameFrame = "抱腿卧姿（脸脚肛门性器官同屏）"
+    case climax = "自慰到高潮"
+    case edging = "寸止"
+
+    var fee: Double {
+        switch self {
+        case .normal: return 5
+        case .kneel: return 12
+        case .slap: return 15
+        case .personalInfo: return 8
+        case .socksMouthMasturbate: return 35
+        case .pantiesMouthMasturbate: return 38
+        case .bothMouthMasturbate: return 50
+        case .legHugSameFrame: return 80
+        case .climax: return 45
+        case .edging: return 55
+        }
+    }
+}
+
+enum MediaType: String, Codable, CaseIterable {
+    case photo = "照片"
+    case video = "视频"
+    case both = "照片+视频"
+    var multiplier: Double {
+        switch self { case .photo: return 1.0; case .video: return 1.8; case .both: return 2.5 }
+    }
+}
+
+enum OrderState: String, Codable {
+    case available, takenByRival, accepted, completed
+}
+
+struct AgencyOrder: Codable, Identifiable {
+    var id: String
+    var zone: String                // "talent" or "private"
+    var client: String
+    var dressing: DressingTier
+    var talents: [TalentType]
+    var media: MediaType
+    var photoCount: Int
+    var videoSeconds: Int
+    var price: Double               // simulated USDT
+    var state: OrderState
+    var createdAt: Date
+    var albumID: String?            // created when accepted
+    var rivalName: String?          // who snatched it
+
+    var talentSummary: String {
+        talents.isEmpty ? "无才艺" : talents.map { $0.rawValue }.joined(separator: "、")
+    }
+    var specSummary: String {
+        "\(dressing.rawValue) · \(media.rawValue) · 照\(photoCount)张/片\(videoSeconds)秒"
+    }
+}
+
+struct AgencyLedger: Codable, Identifiable {
+    var id: String
+    var orderID: String
+    var amount: Double
+    var zone: String
+    var at: Date
+    var note: String
+}
+
+final class AgencyManager: ObservableObject {
+    static let shared = AgencyManager()
+    private let storage = StorageManager.shared
+    private let ordersName = "agency-orders"
+    private let ledgerName = "agency-ledger"
+
+    @Published var orders: [AgencyOrder] = []
+    @Published var ledger: [AgencyLedger] = []
+
+    private init() {
+        orders = (try? storage.loadCodable([AgencyOrder].self, name: ordersName)) ?? []
+        ledger = (try? storage.loadCodable([AgencyLedger].self, name: ledgerName)) ?? []
+    }
+
+    var balance: Double { ledger.reduce(0) { $0 + $1.amount } }
+    var talentIncome: Double { ledger.filter { $0.zone == "talent" }.reduce(0) { $0 + $1.amount } }
+    var privateIncome: Double { ledger.filter { $0.zone == "private" }.reduce(0) { $0 + $1.amount } }
+
+    private func persistOrders() { try? storage.saveCodable(orders, as: ordersName) }
+    private func persistLedger() { try? storage.saveCodable(ledger, as: ledgerName) }
+
+    /// 才艺区：便宜，穿衣，按数量种类计价的极低价。
+    @discardableResult
+    func createTalentOrder(dressing: DressingTier, talents: [TalentType], media: MediaType,
+                           photoCount: Int, videoSeconds: Int) -> AgencyOrder {
+        let price = price(dressing: dressing, talents: talents, media: media,
+                          photoCount: photoCount, videoSeconds: videoSeconds, zone: "talent")
+        let o = AgencyOrder(
+            id: "T-\(UUID().uuidString.prefix(8))", zone: "talent",
+            client: "客户-\(Int.random(in: 1000...9999))",
+            dressing: dressing, talents: talents, media: media,
+            photoCount: photoCount, videoSeconds: videoSeconds,
+            price: price, state: .accepted, createdAt: Date()
+        )
+        orders.insert(o, at: 0)
+        let albumID = "agency-\(o.id)"
+        if var idx = orders.firstIndex(where: { $0.id == o.id }) {
+            orders[idx].albumID = albumID
+            ensureAlbum(id: albumID, name: "才艺订单 \(o.id) · \(o.price) USDT", sessionID: o.id)
+        }
+        credit(order: o, note: "才艺区报酬")
+        persistOrders()
+        return orders.first(where: { $0.id == o.id })!
+    }
+
+    /// 私密区随机订单生成（价格普遍很贵）。
+    @discardableResult
+    func generatePrivateOrder() -> AgencyOrder {
+        let dressing = DressingTier.allCases.randomElement()!
+        let allTalents = TalentType.allCases
+        let count = Int.random(in: 1...3)
+        var picked: [TalentType] = []
+        while picked.count < count, let t = allTalents.randomElement() {
+            if !picked.contains(t) { picked.append(t) }
+        }
+        let media = MediaType.allCases.randomElement()!
+        let photos = media == .video ? 0 : Int.random(in: 1...8)
+        let seconds = media == .photo ? 0 : Int.random(in: 10...180)
+        let price = price(dressing: dressing, talents: picked, media: media,
+                          photoCount: photos, videoSeconds: seconds, zone: "private")
+        let o = AgencyOrder(
+            id: "P-\(UUID().uuidString.prefix(8))", zone: "private",
+            client: ["匿名贵宾", "夜枭", "红桃K", "V君", "深渊", "蓝鲸", "无相"][Int.random(in: 0...6)],
+            dressing: dressing, talents: picked, media: media,
+            photoCount: photos, videoSeconds: seconds,
+            price: price, state: .available, createdAt: Date()
+        )
+        orders.insert(o, at: 0)
+        if orders.count > 60 { orders.removeLast(orders.count - 60) }
+        persistOrders()
+        return o
+    }
+
+    /// 计价：私密区整体乘 8，才艺区极低价。
+    private func price(dressing: DressingTier, talents: [TalentType], media: MediaType,
+                       photoCount: Int, videoSeconds: Int, zone: String) -> Double {
+        let talentFee = talents.reduce(0) { $0 + $1.fee }
+        let base = (20 + 40 * dressing.multiplier + talentFee) * media.multiplier
+        let qty = Double(photoCount) * 3 + Double(videoSeconds) * 0.5
+        let raw = base + qty
+        return zone == "private" ? (raw * 8).rounded() : (raw * 0.3).rounded()
+    }
+
+    /// 模拟脚本用户抢单：随机把若干可抢订单标记为被抢。
+    @discardableResult
+    func rivalSnatch() -> AgencyOrder? {
+        let available = orders.filter { $0.zone == "private" && $0.state == .available }
+        guard let target = available.randomElement(),
+              let i = orders.firstIndex(where: { $0.id == target.id }) else { return nil }
+        orders[i].state = .takenByRival
+        orders[i].rivalName = ["抢单狂魔88", "夜行者", "USDT大户", "秒抢机器人", "老司机", "脚本用户047"][Int.random(in: 0...5)]
+        persistOrders()
+        return orders[i]
+    }
+
+    /// 玩家抢单成功：建相册并记账。
+    func accept(orderID: String) -> AgencyOrder? {
+        guard let i = orders.firstIndex(where: { $0.id == orderID }),
+              orders[i].state == .available else { return nil }
+        orders[i].state = .accepted
+        let albumID = "agency-\(orderID)"
+        orders[i].albumID = albumID
+        ensureAlbum(id: albumID, name: "私密订单 \(orderID) · \(orders[i].price) USDT", sessionID: orderID)
+        let accepted = orders[i]
+        credit(order: accepted, note: "私密区抢单")
+        persistOrders()
+        return accepted
+    }
+
+    func complete(orderID: String) {
+        guard let i = orders.firstIndex(where: { $0.id == orderID }) else { return }
+        orders[i].state = .completed
+        persistOrders()
+    }
+
+    private func credit(order: AgencyOrder, note: String) {
+        ledger.insert(AgencyLedger(id: UUID().uuidString, orderID: order.id,
+                                   amount: order.price, zone: order.zone,
+                                   at: Date(), note: note), at: 0)
+        persistLedger()
+    }
+
+    private func ensureAlbum(id: String, name: String, sessionID: String) {
+        AlbumManager.shared.ensureAlbum(
+            id: id, name: name, startTime: Date(), sessionID: sessionID, owner: .agency
+        )
+        _ = try? CryptoManager.shared.albumKey(for: id)
+    }
+
+    var agencyAlbums: [ExamAlbum] {
+        AlbumManager.shared.albums.filter { $0.owner == .agency }.sorted { $0.startTime > $1.startTime }
+    }
+
+    func deleteOrder(_ order: AgencyOrder) {
+        if let aid = order.albumID { AlbumManager.shared.deleteAlbum(id: aid) }
+        orders.removeAll { $0.id == order.id }
+        persistOrders()
+    }
+}
