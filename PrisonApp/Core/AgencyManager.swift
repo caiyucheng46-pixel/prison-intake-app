@@ -155,7 +155,7 @@ final class AgencyManager: ObservableObject {
                           photoCount: photos, videoSeconds: seconds, zone: "private")
         let o = AgencyOrder(
             id: "P-\(UUID().uuidString.prefix(8))", zone: "private",
-            client: ["匿名贵宾", "夜枭", "红桃K", "V君", "深渊", "蓝鲸", "无相"][Int.random(in: 0...6)],
+            client: ["油腻大叔王总", "戴金链子的胖哥", "口臭老张", "油腻中年李老板", "秃头色鬼陈总", "满身香水味的老王", "搓澡师傅赵哥", "县城暴发户刘总", "胖老板周哥", "酒气熏天的孙总"][Int.random(in: 0...9)],
             dressing: dressing, talents: picked, media: media,
             photoCount: photos, videoSeconds: seconds,
             price: price, state: .available, createdAt: Date()
@@ -183,7 +183,7 @@ final class AgencyManager: ObservableObject {
         guard let target = available.randomElement(),
               let i = orders.firstIndex(where: { $0.id == target.id }) else { return nil }
         orders[i].state = .takenByRival
-        orders[i].rivalName = ["抢单狂魔88", "夜行者", "USDT大户", "秒抢机器人", "老司机", "脚本用户047"][Int.random(in: 0...5)]
+        orders[i].rivalName = ["骚货小桃", "浪穴 Lily", "饥渴的喵喵", "翘臀阿紫", "湿滑小美", "骚气娜娜", "撅臀求操的琪琪", "蜜桃穴小花", "浪叫乖乖", "欠操的琳琳", "翘腿骚妹婷婷", "欲火焚身的露露"][Int.random(in: 0...11)]
         persistOrders()
         return orders[i]
     }
@@ -206,6 +206,14 @@ final class AgencyManager: ObservableObject {
         guard let i = orders.firstIndex(where: { $0.id == orderID }) else { return }
         orders[i].state = .completed
         persistOrders()
+    }
+
+    /// 才艺区：不接单，直接按数量计价入账。
+    func directPayout(amount: Double, note: String) {
+        ledger.insert(AgencyLedger(id: UUID().uuidString, orderID: "T-\(UUID().uuidString.prefix(8))",
+                                   amount: amount.rounded(), zone: "talent",
+                                   at: Date(), note: note), at: 0)
+        persistLedger()
     }
 
     private func credit(order: AgencyOrder, note: String) {
