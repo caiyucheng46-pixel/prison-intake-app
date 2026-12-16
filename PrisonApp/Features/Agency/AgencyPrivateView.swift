@@ -12,6 +12,7 @@ struct AgencyPrivateView: View {
     @State private var activeOrder: AgencyOrder?
     @State private var showVerifyGate = false
     @State private var showVerifyForm = false
+    @Environment(\.openProfile) private var openProfile
 
     private var available: [AgencyOrder] {
         ag.orders.filter { $0.zone == "private" && $0.state == .available }
@@ -33,7 +34,19 @@ struct AgencyPrivateView: View {
                             Text("订单随机生成 · 脚本用户同时抢单 · USDT 结算").font(.caption).foregroundColor(Theme.text2)
                         }
                         Spacer()
-                        Circle().fill(Theme.success).frame(width: 10, height: 10)
+                        Button { openProfile() } label: {
+                            Group {
+                                if let img = ag.profileFaceImage {
+                                    Image(uiImage: img).resizable().scaledToFill()
+                                        .frame(width: 36, height: 36).clipped()
+                                } else {
+                                    Image(systemName: "person.crop.circle.fill")
+                                        .font(.title2).foregroundColor(Theme.accent)
+                                }
+                            }
+                            .clipShape(Circle())
+                            .overlay(Circle().stroke(ag.verified ? Theme.success : Theme.text2, lineWidth: 1))
+                        }.accessibilityLabel("进入个人中心")
                     }
 
                     if !rivalFlash.isEmpty {
