@@ -201,3 +201,99 @@ struct CameraQRView: UIViewRepresentable {
         }
     }
 }
+
+struct QRPhotoPicker: View {
+    @Environment(\.dismiss) private var dismiss
+    let onPick: (UIImage) -> Void
+    @State private var item: PhotosPickerItem?
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Theme.bg.ignoresSafeArea()
+                VStack(spacing: 18) {
+                    PhotosPicker(selection: $item, matching: .images) {
+                        Label("选择含二维码的图片", systemImage: "photo")
+                            .foregroundColor(Theme.accent)
+                    }
+                    Text("选一张保存的二维码图片，App 会自动识别。")
+                        .font(.caption).foregroundColor(Theme.text2)
+                }.padding()
+            }
+            .navigationTitle("导入二维码")
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { dismiss() } } }
+            .onChange(of: item) { _, new in
+                guard let new else { return }
+                Task {
+                    if let data = try? await new.loadTransferable(type: Data.self),
+                       let img = UIImage(data: data) {
+                        await MainActor.run { onPick(img); dismiss() }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Bribe 斯波莉娅 before the certificate: select at least three nude images
+/// from the round album as offerings. More is allowed but gives no extra
+/// reward beyond a higher certificate tier.
+struct SpoliaBribeSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject var albums: AlbumManager
+    let cert: CultCertificate
+    let onDone: ([String]) -> Void
+    @State private var selected: Set<String> = []
+    @State private var message = ""
+
+    private var candidates: [MediaAsset] {
+        albums.assets(in: cert.albumID).filter { $0.kind == .photo }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Theme.bg.ignoresSafeArea()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("上供斯波莉娅").font(.title2.bold()).foregroundColor(Theme.text)
+                        Text("至少选 3 张裸照作为贡品。她阅毕大悦，赐二维码与分级证书。多供无额外奖励，只提升证书等级。")
+                            .font(.caption).foregroundColor(Theme.text2)
+                        Text("已选 \(selected.count) 张").font(.subheadline).foregroundColor(Theme.accent)
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
+                            ForEach(candidates) { a in
+                                Button {
+                                    if selected.contains(a.id) { selected.remove(a.id) } else { selected.insert(a.id) }
+                                } label: {
+                                    ZStack(alignment: .topTrailing) {
+                                        if let key = try? CryptoManager.shared.albumKey(for: a.albumID),
+                                           let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
+                                           let img = UIImage(data: d) {
+                                            Image(uiImage: img).resizable().scaledToFill()
+                                                .frame(height: 100).clipped()
+                                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                        } else {
+                                            Rectangle().fill(Theme.surface2).frame(height: 100)
+                                        }
+                                        if selected.contains(a.id) {
+                                            Image(systemName: "checkmark.circle.fill").foregroundColor(Theme.success)
+                                                .padding(4)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if !message.isEmpty { Text(message).font(.caption).foregroundColor(Theme.danger) }
+                        Button {
+                            if selected.count < 3 { message = "至少上供 3 张"; return }
+                            onDone(Array(selected)); dismiss()
+                        } label: { Text("献上 \(selected.count) 张贡品").primaryButton() }
+                            .disabled(selected.count < 3).opacity(selected.count >= 3 ? 1 : 0.5)
+                    }.padding(20)
+                }
+            }
+            .navigationTitle("上供")
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("取消") { dismiss() } } }
+        }
+    }
+}
