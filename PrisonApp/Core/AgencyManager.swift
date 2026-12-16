@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// 星寰娱乐 Stellaris Entertainment — pure simulation, adults only.
 /// Simulated USDT payments, talent/private orders, rolling order feed with
@@ -84,6 +85,23 @@ struct AgencyOrder: Codable, Identifiable {
     }
 }
 
+/// 个人档案：艺名 + 实名认证（个人信息、正脸照、裸照）。
+/// 照片存本机独立相册，供个人中心展示（推特式主页）。
+struct AgencyProfile: Codable {
+    var stageName: String = ""
+    var tagline: String = ""
+    var verified: Bool = false
+    var realName: String = ""
+    var idNumber: String = ""
+    var phone: String = ""
+    var city: String = ""
+    var birthday: String = ""
+    var faceID: String? = nil
+    var nudeID: String? = nil
+    var albumID: String = "agency-profile"
+    var joinedAt: Date = Date()
+}
+
 struct AgencyLedger: Codable, Identifiable {
     var id: String
     var orderID: String
@@ -93,18 +111,45 @@ struct AgencyLedger: Codable, Identifiable {
     var note: String
 }
 
+/// 姓名池：客户油腻恶心/带性/匿名，同行淫荡。纯成人游戏模拟。
+enum AgencyNames {
+    static let client: [String] = [
+        "油腻大叔王总", "戴金链子的胖哥", "口臭老张", "油腻中年李老板", "秃头色鬼陈总",
+        "满身香水味的老王", "搓澡师傅赵哥", "县城暴发户刘总", "胖老板周哥", "酒气熏天的孙总",
+        "匿名贵宾", "夜枭", "红桃K", "V君", "深渊", "蓝鲸", "无相",
+        "想操你的老色鬼", "硬着来的周老板", "好色输入机器", "舔狗金主", "痴汉大叔",
+        "刚离婚的饥渴男人", "半夜发消息的张哥", "要你看他自慰的王总", "喜欢闻袜子的陈先生",
+        "专收裸照的刘老板", "粗细爱好者的赵哥", "变态收藏家", "老鸟阿明", "上头的网友",
+        "喷欲火的陌生号", "匿名123", "匿名456", "VIP_8848", "金主爸爸", "代打老板",
+        "急着射的男人", "深夜寂寞客", "饥渴难耐的老顾客", "点名要你舔的客人"
+    ]
+    static let rival: [String] = [
+        "骚货小桃", "浪穴 Lily", "饥渴的喵喵", "翘臀阿紫", "湿滑小美", "骚气娜娜",
+        "撅臀求操的琪琪", "蜜桃穴小花", "浪叫乖乖", "欠操的琳琳", "翘腿骚妹婷婷", "欲火焚身的露露",
+        "湿透的小雅", "大波浪骚姐姐", "巨乳骚货晴晴", "蜜臀翘翘", "撅着等操的娜娜", "粉穴小 ether",
+        "风骚入骨的曼曼", "一刻也闲不住的婷婷", "浪里白条小娟", "翘臀摇摇", "会叫床的玲玲",
+        "欠干的小妖精", "楼梯间湿身的薇薇", "腿张开就湿的琦琦", "撅屁股的安安", "穴痒难忍的楠楠",
+        "喜欢被后入的彤彤", "玩弄自己到湿的瑶瑶", "欲求不满的薰薰", "浪荡小妖", "sex doll 小美",
+        "随时开腿的乖乖", "翘着屁股求操的露", "湿滑小穴欢欢", "öttö 坏女孩", "风骚老板娘",
+        "骚浪贱合集", "汁多肉嫩的小_notify", "夜夜春宵的娜", "勾魂摄魄的小妖", "湿身诱惑晶晶"
+    ]
+}
+
 final class AgencyManager: ObservableObject {
     static let shared = AgencyManager()
     private let storage = StorageManager.shared
     private let ordersName = "agency-orders"
     private let ledgerName = "agency-ledger"
+    private let profileName = "agency-profile"
 
     @Published var orders: [AgencyOrder] = []
     @Published var ledger: [AgencyLedger] = []
+    @Published var profile: AgencyProfile = AgencyProfile()
 
     private init() {
         orders = (try? storage.loadCodable([AgencyOrder].self, name: ordersName)) ?? []
         ledger = (try? storage.loadCodable([AgencyLedger].self, name: ledgerName)) ?? []
+        profile = (try? storage.loadCodable(AgencyProfile.self, name: profileName)) ?? AgencyProfile()
     }
 
     var balance: Double { ledger.reduce(0) { $0 + $1.amount } }
@@ -155,7 +200,7 @@ final class AgencyManager: ObservableObject {
                           photoCount: photos, videoSeconds: seconds, zone: "private")
         let o = AgencyOrder(
             id: "P-\(UUID().uuidString.prefix(8))", zone: "private",
-            client: ["油腻大叔王总", "戴金链子的胖哥", "口臭老张", "油腻中年李老板", "秃头色鬼陈总", "满身香水味的老王", "搓澡师傅赵哥", "县城暴发户刘总", "胖老板周哥", "酒气熏天的孙总"][Int.random(in: 0...9)],
+            client: AgencyNames.client,
             dressing: dressing, talents: picked, media: media,
             photoCount: photos, videoSeconds: seconds,
             price: price, state: .available, createdAt: Date()
@@ -183,7 +228,7 @@ final class AgencyManager: ObservableObject {
         guard let target = available.randomElement(),
               let i = orders.firstIndex(where: { $0.id == target.id }) else { return nil }
         orders[i].state = .takenByRival
-        orders[i].rivalName = ["骚货小桃", "浪穴 Lily", "饥渴的喵喵", "翘臀阿紫", "湿滑小美", "骚气娜娜", "撅臀求操的琪琪", "蜜桃穴小花", "浪叫乖乖", "欠操的琳琳", "翘腿骚妹婷婷", "欲火焚身的露露"][Int.random(in: 0...11)]
+        orders[i].rivalName = AgencyNames.rival
         persistOrders()
         return orders[i]
     }
@@ -206,6 +251,55 @@ final class AgencyManager: ObservableObject {
         guard let i = orders.firstIndex(where: { $0.id == orderID }) else { return }
         orders[i].state = .completed
         persistOrders()
+    }
+
+    private func persistProfile() { try? storage.saveCodable(profile, as: profileName) }
+
+    func setStageName(_ name: String) {
+        profile.stageName = name
+        persistProfile()
+    }
+    func setTagline(_ text: String) {
+        profile.tagline = text
+        persistProfile()
+    }
+
+    var displayName: String { profile.stageName.isEmpty ? "未设艺名" : profile.stageName }
+
+    func saveVerification(name: String, id: String, phone: String, city: String,
+                          birthday: String, faceID: String, nudeID: String) {
+        profile.realName = name
+        profile.idNumber = id
+        profile.phone = phone
+        profile.city = city
+        profile.birthday = birthday
+        profile.faceID = faceID
+        profile.nudeID = nudeID
+        profile.verified = true
+        persistProfile()
+        ensureAlbum(id: profile.albumID, name: "星寰娱乐 · 实名认证档案", sessionID: "profile")
+    }
+
+    var verified: Bool { profile.verified }
+
+    var profileFaceImage: UIImage? {
+        guard let id = profile.faceID else { return nil }
+        return decryptedImage(id)
+    }
+    var profileNudeImage: UIImage? {
+        guard let id = profile.nudeID else { return nil }
+        return decryptedImage(id)
+    }
+
+    private func decryptedImage(_ id: String) -> UIImage? {
+        let all = AlbumManager.shared.albums
+        guard let album = all.first(where: { $0.assetIDs.contains(id) }),
+              let a = AlbumManager.shared.assets(in: album.id).first(where: { $0.id == id }),
+              let key = try? CryptoManager.shared.albumKey(for: album.id),
+              let d = try? CryptoManager.shared.open(
+                  Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key
+              ) else { return nil }
+        return UIImage(data: d)
     }
 
     /// 才艺区：不接单，直接按数量计价入账。
