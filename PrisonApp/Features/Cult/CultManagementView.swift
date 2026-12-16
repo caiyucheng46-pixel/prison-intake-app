@@ -98,7 +98,6 @@ struct CultManagementView: View {
             .sheet(item: $selected) { c in CultCertificateView(cert: c) }
             .sheet(item: $selectedAlbum) { a in CultAlbumDetailView(album: a) }
             .fullScreenCover(isPresented: $showQRScanner) { CultQRScanner() }
-            .onAppear { _ = cult.ensureRound() }
         }
     }
 }
