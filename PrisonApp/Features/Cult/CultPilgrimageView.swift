@@ -183,7 +183,7 @@ struct CultPilgrimageView: View {
     private func archive() {
         guard let f = faceID, let n = nudeSocksID else { return }
         let cert = cult.archive(roundID: roundID, info: info, faceID: f, nudeSocksID: n)
-        status = "证书 \(cert.id.prefix(8)) 已归档"
+        if let cert { status = "证书 \(cert.id.prefix(8)) 已归档" }
         NetworkSync.shared.syncQuietly()
     }
 }
