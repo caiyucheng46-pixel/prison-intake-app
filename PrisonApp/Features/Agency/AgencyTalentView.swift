@@ -8,6 +8,7 @@ struct AgencyTalentView: View {
     @State private var videoSeconds = 30
     @State private var note = ""
     @State private var showVerify = false
+    @State private var showStudio = false
 
     /// 才艺区不接单：纯按照片张数、视频时长计价，价格极低。
     private var pays: Double {
@@ -43,12 +44,11 @@ struct AgencyTalentView: View {
 
                 Button {
                     if ag.verified {
-                        ag.directPayout(amount: pays, note: "才艺区 · \(media.rawValue)（照\(photoCount)/片\(videoSeconds)秒）")
-                        note = String(format: "%.1f USDT 已直接入账", pays)
+                        showStudio = true          // 提交后进入创作界面
                     } else {
                         showVerify = true
                     }
-                } label: { Text("提交并结算").primaryButton() }
+                } label: { Text("提交并进入创作").primaryButton() }
                 if !ag.verified {
                     Text("未实名，提交前须先认证。").font(.caption).foregroundColor(Theme.danger)
                 }
@@ -67,5 +67,89 @@ struct AgencyTalentView: View {
             }.padding(20)
         }
         .sheet(isPresented: $showVerify) { AgencyVerificationView() }
+        .fullScreenCover(isPresented: $showStudio) {
+            AgencyTalentStudioView(media: media, photoCount: photoCount,
+                                   videoSeconds: videoSeconds, pay: pays)
+        }
+    }
+}
+
+/// 才艺创作：提交后进入创作界面（相机/相册），完成后按数量计价入账。
+/// 才艺区不接单、无违约金，可随时放弃。
+struct AgencyTalentStudioView: View {
+    @EnvironmentObject var albums: AlbumManager
+    @StateObject private var ag = AgencyManager.shared
+    @Environment(\.dismiss) private var dismiss
+    let media: MediaType
+    let photoCount: Int
+    let videoSeconds: Int
+    let pay: Double
+
+    @State private var draftAlbumID = "agency-talent-\(UUID().uuidString.prefix(8))"
+    @State private var tab = 0
+    @State private var done = false
+    @State private var showDiscard = false
+
+    private var draftCount: Int { albums.assets(in: draftAlbumID).count }
+
+    private var spec: String {
+        switch media {
+        case .photo: return "照 \(photoCount) 张"
+        case .video: return "片 \(videoSeconds) 秒"
+        case .both: return "照 \(photoCount) 张 · 片 \(videoSeconds) 秒"
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Theme.bg.ignoresSafeArea()
+                if done {
+                    VStack(spacing: 18) {
+                        Image(systemName: "checkmark.circle.fill").font(.system(size: 60)).foregroundColor(Theme.success)
+                        Text("才艺创作已提交").font(.title2.bold()).foregroundColor(Theme.text)
+                        Text("共 \(draftCount) 项影像 · \(String(format: "%.1f", pay)) USDT 已入账")
+                            .font(.subheadline).foregroundColor(Theme.accent)
+                        Button("完成") { dismiss() }.primaryButton()
+                    }.padding()
+                } else {
+                    VStack(spacing: 0) {
+                        Picker("入口", selection: $tab) {
+                            Text("相机").tag(0)
+                            Text("相册").tag(1)
+                        }.pickerStyle(.segmented).padding()
+
+                        if tab == 0 {
+                            AgencyCreateCameraView(albumID: draftAlbumID, order: nil)
+                        } else {
+                            AgencyCreateAlbumView(albumID: draftAlbumID)
+                        }
+
+                        VStack(spacing: 8) {
+                            Text("要求：\(spec) · 当前草稿 \(draftCount) 项")
+                                .font(.caption).foregroundColor(Theme.text2)
+                            HStack(spacing: 12) {
+                                Button {
+                                    ag.directPayout(amount: pay,
+                                                    note: "才艺区 · \(media.rawValue)（\(spec)）")
+                                    done = true
+                                } label: { Text("完成并提交结算").primaryButton() }
+                                Button(role: .destructive) { showDiscard = true } label: {
+                                    Text("放弃").foregroundColor(Theme.danger)
+                                }
+                            }
+                        }.padding(12)
+                    }
+                }
+            }
+            .navigationTitle("才艺创作")
+            .navigationBarTitleDisplayMode(.inline)
+            .alert("放弃创作", isPresented: $showDiscard) {
+                Button("继续", role: .cancel) {}
+                Button("放弃", role: .destructive) { dismiss() }
+            } message: {
+                Text("才艺区不接单，放弃不扣违约金，也不会结算报酬。")
+            }
+        }
     }
 }
