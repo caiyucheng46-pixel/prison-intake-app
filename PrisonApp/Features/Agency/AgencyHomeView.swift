@@ -118,6 +118,7 @@ struct AgencyEntryView: View {
                 case 0: AgencyTalentView()
                 case 1: AgencyPrivateView()
                 case 2: AgencyBalanceView()
+                case 5: AgencyPublishView()
                 default: AgencyManagementView()
                 }
             }
