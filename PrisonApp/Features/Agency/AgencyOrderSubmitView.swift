@@ -273,8 +273,9 @@ struct AgencyCreateAlbumView: View {
             Button("取消", role: .cancel) {}
             Button("删除", role: .destructive) {
                 if let a = confirmDelete {
-                    try? FileManager.default.removeItem(at: StorageManager.shared.mediaURL(for: a.encryptedFileName))
-                    try? FileManager.default.removeItem(at: StorageManager.shared.indexURLForDelete("asset.\(a.id)"))
+                    CryptoManager.shared.secureWipe(StorageManager.shared.mediaURL(for: a.encryptedFileName))
+                    StorageManager.shared.deleteIndex("asset.\(a.id)")
+                    StorageManager.shared.purgeTempDirectory()
                     var all = albums.albums
                     if let i = all.firstIndex(where: { $0.id == albumID }) {
                         all[i].assetIDs.removeAll { $0 == a.id }
