@@ -136,8 +136,12 @@ final class CourseManager: ObservableObject {
     func save(_ s: CourseSession) { session = s; persist() }
 
     func reset() {
+        if let s = session {
+            AlbumManager.shared.deleteAlbum(id: s.albumID)
+        }
         session = nil
         try? FileManager.default.removeItem(at: storage.indexURLForDelete(name))
+        storage.purgeTempDirectory()
     }
 
     private func persist() {
