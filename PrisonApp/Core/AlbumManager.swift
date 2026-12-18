@@ -187,12 +187,28 @@ final class AlbumManager: ObservableObject {
             sessions[session.id] = cancelled
         }
 
-        for asset in assets(in: id) { storage.secureDelete(asset: asset) }
-        for rid in album.reportIDs { reports.removeValue(forKey: rid) }
-        for sid in album.sessionIDs { sessions.removeValue(forKey: sid) }
+        // Wipe encrypted media + thumbnails, then erase every per-object index
+        // file (assets, sessions, reports) so no stale metadata remains on disk.
+        for asset in assets(in: id) {
+            storage.secureDelete(asset: asset)
+            storage.deleteIndex("asset.\(asset.id)")
+        }
+        for rid in album.reportIDs {
+            reports.removeValue(forKey: rid)
+            storage.deleteIndex("report.\(rid)")
+        }
+        for sid in album.sessionIDs {
+            sessions.removeValue(forKey: sid)
+            storage.deleteIndex("session.\(sid)")
+        }
 
+        // Crypto-shred the album key, wipe any decrypted temp files, then drop
+        // the in-memory/merged indexes.
         try? crypto.destroyAlbumKey(id)
+        storage.purgeTempDirectory()
         storage.deleteIndex(albumsName)
+        storage.deleteIndex(sessionsName)
+        storage.deleteIndex(reportsName)
         albums.removeAll { $0.id == id }
 
         persist()
