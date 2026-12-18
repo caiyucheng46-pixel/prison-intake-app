@@ -138,13 +138,10 @@ final class CultSpoliaManager: ObservableObject {
 
     func clearPhotos(_ s: CultSpolia) {
         for a in assets(for: s) {
-            try? FileManager.default.removeItem(
-                at: StorageManager.shared.mediaURL(for: a.encryptedFileName)
-            )
-            try? FileManager.default.removeItem(
-                at: StorageManager.shared.indexURLForDelete("asset.\(a.id)")
-            )
+            CryptoManager.shared.secureWipe(StorageManager.shared.mediaURL(for: a.encryptedFileName))
+            StorageManager.shared.deleteIndex("asset.\(a.id)")
         }
+        StorageManager.shared.purgeTempDirectory()
         if let i = spolia.firstIndex(where: { $0.id == s.id }) {
             spolia[i].offeredCount = 0
             spolia[i].tier = SpoliaTier.tier(for: 0).rawValue
