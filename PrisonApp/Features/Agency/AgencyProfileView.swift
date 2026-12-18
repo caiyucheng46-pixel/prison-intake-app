@@ -259,11 +259,19 @@ struct AgencyVerifyCapture: View, Identifiable {
 
     private func shoot() {
         capture.captureStill { data in
-            guard let data,
-                  let asset = try? VideoPipeline.shared.savePhoto(
-                      data: data, albumID: albumID,
-                      checkItemID: isFace ? "profile-face" : "profile-nude"
-                  ) else { return }
+            guard let data else { return }
+            // 相册必须在保存前就存在：commitAsset -> addAsset 只会把 assetID
+            // 登记进已存在的相册 roster，否则照片加密写入了却永远不进 assetIDs，
+            // 个人中心 decryptedImage 用 album.assetIDs.contains(id) 查找必然失败。
+            albums.ensureAlbum(
+                id: albumID, name: "星寰娱乐 · 实名认证档案",
+                startTime: Date(), sessionID: "profile", owner: .agency
+            )
+            _ = try? CryptoManager.shared.albumKey(for: albumID)
+            guard let asset = try? VideoPipeline.shared.savePhoto(
+                data: data, albumID: albumID,
+                checkItemID: isFace ? "profile-face" : "profile-nude"
+            ) else { return }
             albums.commitAsset(asset)
             DispatchQueue.main.async { phase = 2; onDone(asset.id); dismiss() }
         }

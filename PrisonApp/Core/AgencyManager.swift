@@ -363,13 +363,24 @@ final class AgencyManager: ObservableObject {
 
     private func decryptedImage(_ id: String) -> UIImage? {
         let all = AlbumManager.shared.albums
-        guard let album = all.first(where: { $0.assetIDs.contains(id) }),
-              let a = AlbumManager.shared.assets(in: album.id).first(where: { $0.id == id }),
-              let key = try? CryptoManager.shared.albumKey(for: album.id),
-              let d = try? CryptoManager.shared.open(
-                  Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key
-              ) else { return nil }
-        return UIImage(data: d)
+        // 正常路径：直接从相册 roster 命中。
+        if let album = all.first(where: { $0.assetIDs.contains(id) }),
+           let a = AlbumManager.shared.assets(in: album.id).first(where: { $0.id == id }),
+           let key = try? CryptoManager.shared.albumKey(for: album.id),
+           let d = try? CryptoManager.shared.open(
+               Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key
+           ), let img = UIImage(data: d) { return img }
+        // 兜底：旧版实名拍照时相册尚未建立，assetID 没进任何 roster，
+        // 但 asset 索引与密文仍在磁盘。遍历相册按 asset.<id> 索引找回并解密。
+        for album in all {
+            guard let a = try? storage.loadCodable(MediaAsset.self, name: "asset.\(id)", albumID: album.id),
+                  let key = try? CryptoManager.shared.albumKey(for: album.id, create: false),
+                  let d = try? CryptoManager.shared.open(
+                      Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key
+                  ), let img = UIImage(data: d) else { continue }
+            return img
+        }
+        return nil
     }
 
     /// 才艺区：不接单，直接按数量计价入账。
