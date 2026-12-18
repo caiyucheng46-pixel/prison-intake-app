@@ -350,7 +350,9 @@ final class VideoPipeline {
         exporter.videoComposition = vc
         exporter.outputURL = output
         exporter.outputFileType = .mp4
-        exporter.shouldOptimizeForNetworkUse = false
+        // Fast-start: front-load the `moov` atom so the byte-range
+        // EncryptedResourceLoader can open and seek long videos immediately.
+        exporter.shouldOptimizeForNetworkUse = true
         let done = DispatchSemaphore(value: 0)
         var exportError: Error?
         exporter.exportAsynchronously {
@@ -467,7 +469,9 @@ final class VideoPipeline {
         exporter.videoComposition = videoComposition
         exporter.outputURL = output
         exporter.outputFileType = .mp4
-        exporter.shouldOptimizeForNetworkUse = false
+        // Fast-start: front-load the `moov` atom so the byte-range
+        // EncryptedResourceLoader can open and seek long videos immediately.
+        exporter.shouldOptimizeForNetworkUse = true
 
         await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
             exporter.exportAsynchronously { c.resume() }
