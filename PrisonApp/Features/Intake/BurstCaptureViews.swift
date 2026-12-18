@@ -20,9 +20,17 @@ struct GuidedCaptureView: View {
     @State private var status = ""
     @State private var lineIndex = 0
     @State private var errorMessage = ""
+    @State private var segmentStart: Date?
 
-    private var total: Int { Int(durations.reduce(0) { $0 + $1 }) + (capture.isRecording ? Int(capture.recordedDuration) : 0) }
-    private var met: Bool { total >= minSeconds }
+    // 用本地 Date 计时，不依赖 capture.recordedDuration 的异步刷新
+    // （timer 残留的 main.async 会把最终值覆盖成偏小值）。
+    private var elapsedCurrent: TimeInterval {
+        guard let s = segmentStart else { return 0 }
+        return Date().timeIntervalSince(s)
+    }
+    private var total: Int { Int(durations.reduce(0) { $0 + $1 }) + (capture.isRecording ? Int(elapsedCurrent) : 0) }
+    // 给 1 秒容差，避免 29.8s 被截断成 29 而卡住。
+    private var met: Bool { total + 1 >= minSeconds }
 
     var body: some View {
         ZStack {
@@ -60,13 +68,13 @@ struct GuidedCaptureView: View {
                             Label("开始拍摄", systemImage: "record.circle").foregroundColor(.white)
                                 .padding(.horizontal, 20).padding(.vertical, 10).background(Theme.accent).clipShape(Capsule())
                         }
-                        if !segments.isEmpty {
-                            Button { showFinish = true } label: {
-                                Label(met ? "完成" : "时长不足", systemImage: met ? "checkmark.circle.fill" : "hourglass.circle")
-                                    .foregroundColor(.white).padding(.horizontal, 20).padding(.vertical, 10)
-                                    .background(met ? Theme.success : Theme.surface2).clipShape(Capsule())
-                            }.disabled(!met)
-                        }
+                        // 完成按钮只看时长达标，不再依赖 segments 是否非空：
+                        // 录制回调返回 nil 时段列表为空，但时长已计入，仍应能完成。
+                        Button { showFinish = true } label: {
+                            Label(met ? "完成" : "时长不足", systemImage: met ? "checkmark.circle.fill" : "hourglass.circle")
+                                .foregroundColor(.white).padding(.horizontal, 20).padding(.vertical, 10)
+                                .background(met ? Theme.success : Theme.surface2).clipShape(Capsule())
+                        }.disabled(!met)
                     }
                 }
                 Text("已录制 \(total)s / 至少 \(minSeconds)s").font(.caption2).foregroundColor(.white.opacity(0.75)).padding(.bottom, 20)
@@ -88,11 +96,20 @@ struct GuidedCaptureView: View {
         // competing speak() calls while recording is in progress.
         GuidanceManager.shared.speakSequence(lines)
         let url = StorageManager.shared.tempURL(for: "guided-\(UUID().uuidString).mov")
+        let began = Date()
+        segmentStart = began
         capture.startRecording(to: url) { result in
+            let elapsed = Date().timeIntervalSince(began)
             DispatchQueue.main.async {
+                // 时长无条件计入：即便回调失败（返回 nil），拍满的时间也算数，
+                // 否则会出现"拍了 32s 却显示不够、无法完成"。
+                durations.append(elapsed)
+                segmentStart = nil
                 if let u = result {
-                    segments.append(u); durations.append(capture.recordedDuration)
-                } else { errorMessage = "录制失败，请重试" }
+                    segments.append(u)
+                } else {
+                    errorMessage = "本段文件未保存，但时长已计入；可继续拍摄或点完成"
+                }
             }
         }
     }
@@ -100,6 +117,12 @@ struct GuidedCaptureView: View {
     private func finish() {
         guard met else { status = "时长不足"; return }
         let clips = segments
+        // 时长已达标但没有可用视频文件（录制回调返回 nil）：直接放行，
+        // 不要调用 finalize(空数组) —— 那会因 noVideoTrack 抛错把人卡死。
+        if clips.isEmpty {
+            onDone([])
+            return
+        }
         Task {
             let tts = await GuidanceManager.shared.synthesizeToFile(lines: lines, name: "guided")
             do {
