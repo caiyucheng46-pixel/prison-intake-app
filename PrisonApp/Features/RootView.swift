@@ -40,7 +40,7 @@ enum AppModule: String, CaseIterable, Identifiable {
 /// Top-level apps shown as icons on the home desktop. Each opens its own
 /// module grid, mirroring a real app launcher.
 enum AppGroup: String, CaseIterable, Identifiable {
-    case prison, course, cult, agency
+    case prison, course, cult, agency, x
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -48,6 +48,7 @@ enum AppGroup: String, CaseIterable, Identifiable {
         case .course: return "公开课"
         case .cult: return "天体教"
         case .agency: return "星寰娱乐"
+        case .x: return "X"
         }
     }
     var subtitle: String {
@@ -56,6 +57,7 @@ enum AppGroup: String, CaseIterable, Identifiable {
         case .course: return "备课 · 上课 · 管理"
         case .cult: return "圣地参拜 · 牌位 · 经书"
         case .agency: return "才艺 · 私密接单 · 报酬 · 管理"
+        case .x: return "互动式相册 · 推特信息流"
         }
     }
     var icon: String {
@@ -64,6 +66,7 @@ enum AppGroup: String, CaseIterable, Identifiable {
         case .course: return "book.closed.fill"
         case .cult: return "moon.stars.fill"
         case .agency: return "sparkles.rectangle.stack.fill"
+        case .x: return "x.circle.fill"
         }
     }
     var gradient: [Color] {
@@ -72,6 +75,7 @@ enum AppGroup: String, CaseIterable, Identifiable {
         case .course: return [Theme.accent, Theme.success]
         case .cult: return [Theme.accent2, Theme.danger]
         case .agency: return [Theme.danger, Theme.accent]
+        case .x: return [.black, Theme.accent2]
         }
     }
     /// Modules shown inside this app. Course has its own dedicated home.
@@ -81,6 +85,7 @@ enum AppGroup: String, CaseIterable, Identifiable {
         case .course: return []
         case .cult: return []
         case .agency: return []
+        case .x: return []
         }
     }
 }
@@ -120,6 +125,9 @@ struct RootView: View {
             case .module:
                 if activeGroup == .agency {
                     AgencyHomeView()
+                        .environment(\.moduleExit) { leaveModule() }
+                } else if activeGroup == .x {
+                    XHomeView()
                         .environment(\.moduleExit) { leaveModule() }
                 } else if activeGroup == .cult {
                     CultHomeView()

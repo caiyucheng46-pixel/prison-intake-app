@@ -57,7 +57,22 @@ struct PublishCard: View {
                 Spacer()
                 Text(set.createdAt.formatted()).font(.caption2).foregroundColor(Theme.text2)
             }
-            Text(set.title).font(.subheadline).foregroundColor(Theme.text)
+            // Twitter-style post body: title as the lead line, intro as copy.
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(set.title).font(.subheadline.bold()).foregroundColor(Theme.text)
+                    if set.isPaid {
+                        Text("付费 \(String(format: "%.0f", set.price)) USDT")
+                            .font(.caption2.bold()).foregroundColor(.white)
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(Theme.danger).clipShape(Capsule())
+                    }
+                }
+                if !set.intro.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(set.intro).font(.subheadline).foregroundColor(Theme.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
             // vertical large frames, Twitter-like media grid
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 8)], spacing: 8) {
                 ForEach(assets) { a in
@@ -110,6 +125,9 @@ struct PublishComposeView: View {
     @EnvironmentObject var albums: AlbumManager
     @StateObject private var ag = AgencyManager.shared
     @State private var title = ""
+    @State private var intro = ""
+    @State private var isPaid = false
+    @State private var price = "50"
     @State private var selected: Set<String> = []
 
     private var candidates: [MediaAsset] {
@@ -134,6 +152,20 @@ struct PublishComposeView: View {
                             .textFieldStyle(.plain).foregroundColor(Theme.text)
                             .padding(10).background(Theme.surface2)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
+                        TextField("文字介绍（选填）", text: $intro, axis: .vertical)
+                            .lineLimit(3...6)
+                            .textFieldStyle(.plain).foregroundColor(Theme.text)
+                            .padding(10).background(Theme.surface2)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                        Toggle("设为付费作品（在 X 买断后解锁）", isOn: $isPaid)
+                            .foregroundColor(Theme.text)
+                        if isPaid {
+                            TextField("买断价（USDT）", text: $price)
+                                .keyboardType(.decimalPad)
+                                .textFieldStyle(.plain).foregroundColor(Theme.text)
+                                .padding(10).background(Theme.surface2)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                        }
                         Text("已选 \(selected.count) 项 · 照片/视频数量不限")
                             .font(.caption).foregroundColor(Theme.text2)
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
@@ -160,7 +192,10 @@ struct PublishComposeView: View {
                         }
                         Button {
                             ag.createPublishSet(title: title.isEmpty ? "无题作品" : title,
-                                                 assetIDs: Array(selected))
+                                                 intro: intro,
+                                                 assetIDs: Array(selected),
+                                                 isPaid: isPaid,
+                                                 price: Double(price) ?? 0)
                             dismiss()
                         } label: { Text("发行这一套").primaryButton() }
                             .disabled(selected.isEmpty).opacity(selected.isEmpty ? 0.5 : 1)
@@ -184,6 +219,9 @@ struct AgencyPublishStudioView: View {
     @State private var draftAlbumID = "agency-publish-\(UUID().uuidString.prefix(8))"
     @State private var tab = 0
     @State private var title = ""
+    @State private var intro = ""
+    @State private var isPaid = false
+    @State private var price = "50"
     @State private var packaged = false
     @State private var showDiscard = false
 
@@ -218,12 +256,28 @@ struct AgencyPublishStudioView: View {
                                 .textFieldStyle(.plain).foregroundColor(Theme.text)
                                 .padding(10).background(Theme.surface2)
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
+                            TextField("文字介绍（选填）", text: $intro, axis: .vertical)
+                                .lineLimit(3...6)
+                                .textFieldStyle(.plain).foregroundColor(Theme.text)
+                                .padding(10).background(Theme.surface2)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                            Toggle("设为付费作品", isOn: $isPaid).foregroundColor(Theme.text)
+                            if isPaid {
+                                TextField("买断价（USDT）", text: $price)
+                                    .keyboardType(.decimalPad)
+                                    .textFieldStyle(.plain).foregroundColor(Theme.text)
+                                    .padding(10).background(Theme.surface2)
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                            }
                             HStack(spacing: 12) {
                                 Button {
                                     let ids = albums.assets(in: draftAlbumID).map { $0.id }
                                     ag.createPublishSet(
                                         title: title.isEmpty ? "无题作品" : title,
-                                        assetIDs: ids
+                                        intro: intro,
+                                        assetIDs: ids,
+                                        isPaid: isPaid,
+                                        price: Double(price) ?? 0
                                     )
                                     packaged = true
                                 } label: { Text("打包发行（\(draftCount) 项）").primaryButton() }

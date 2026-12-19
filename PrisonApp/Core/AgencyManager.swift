@@ -109,9 +109,12 @@ struct AgencyProfile: Codable {
 struct AgencyPublishSet: Codable, Identifiable {
     var id: String
     var title: String
+    var intro: String = ""          // 选填文字介绍，推特式正文展示
     var assetIDs: [String]
     var createdAt: Date
     var likes: Int = 0
+    var isPaid: Bool = false        // 是否在 X 付费买断
+    var price: Double = 0           // 买断价（模拟 USDT）
 }
 
 struct AgencyLedger: Codable, Identifiable {
@@ -398,6 +401,20 @@ final class AgencyManager: ObservableObject {
         persistLedger()
     }
 
+    /// X（互动式相册）付费买断的分成入账：平台抽成 30%，其余 70% 计入星寰余额。
+    /// 每个账号对同一套作品只能买断一次，由 XManager 保证幂等；这里只负责入账。
+    @discardableResult
+    func creditFromX(setID: String, price: Double) -> Double {
+        let commissionRate = 0.30
+        let net = (price * (1 - commissionRate) * 100).rounded() / 100
+        ledger.insert(AgencyLedger(id: UUID().uuidString,
+                                   orderID: "X-\(setID.prefix(8))",
+                                   amount: net, zone: "publish", at: Date(),
+                                   note: "X 买断分成（平台抽成30%后）"), at: 0)
+        persistLedger()
+        return net
+    }
+
     private func ensureAlbum(id: String, name: String, sessionID: String) {
         AlbumManager.shared.ensureAlbum(
             id: id, name: name, startTime: Date(), sessionID: sessionID, owner: .agency
@@ -443,9 +460,11 @@ final class AgencyManager: ObservableObject {
     }
 
     /// 公开发行：一整套为单位，套内自由数量，无偿。
-    func createPublishSet(title: String, assetIDs: [String]) {
-        let set = AgencyPublishSet(id: UUID().uuidString, title: title,
-                                   assetIDs: assetIDs, createdAt: Date())
+    func createPublishSet(title: String, intro: String = "", assetIDs: [String],
+                          isPaid: Bool = false, price: Double = 0) {
+        let set = AgencyPublishSet(id: UUID().uuidString, title: title, intro: intro,
+                                   assetIDs: assetIDs, createdAt: Date(),
+                                   isPaid: isPaid, price: price)
         publishes.insert(set, at: 0)
         try? storage.saveCodable(publishes, as: publishName)
         clearInProgress()

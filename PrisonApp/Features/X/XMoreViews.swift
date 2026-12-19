@@ -1,0 +1,290 @@
+import SwiftUI
+
+/// 实时个人主页：点头像/名字进入。数据直接来自 XManager + 星寰发行区，实时刷新。
+struct XProfileView: View {
+    @StateObject private var x = XManager.shared
+    @StateObject private var ag = AgencyManager.shared
+    let account: XAccount
+    let onProfile: (XAccount) -> Void
+
+    private var isMe: Bool { account.id == x.current?.id }
+    private var posts: [AgencyPublishSet] {
+        if account.isOfficial { return ag.publishes }
+        // 普通账号：展示其点赞/收藏过的作品
+        let ids = Set(account.likedSetIDs + account.bookmarkedSetIDs)
+        return ag.publishes.filter { ids.contains($0.id) }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                XBanner(account: account)
+                HStack(alignment: .top) {
+                    XAvatar(account: account, size: 76)
+                    Spacer()
+                    if isMe {
+                        Button("编辑资料") { }.foregroundColor(XTheme.text2).font(.caption)
+                            .padding(.top, 6)
+                    } else {
+                        Button { x.toggleFollow(account.handle) } label: {
+                            Text(x.isFollowing(account.handle) ? "正在关注" : "关注")
+                                .font(.caption.bold()).foregroundColor(XTheme.bg)
+                                .padding(.horizontal, 18).padding(.vertical, 7)
+                                .background(x.isFollowing(account.handle) ? XTheme.text2 : XTheme.blue)
+                                .clipShape(Capsule())
+                        }.padding(.top, 6)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .offset(y: -30)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 4) {
+                        Text(account.displayName).font(.title3.bold()).foregroundColor(XTheme.text)
+                        if account.isOfficial {
+                            Image(systemName: "checkmark.seal.fill").foregroundColor(XTheme.blue)
+                        }
+                    }
+                    Text("@\(account.handle)").foregroundColor(XTheme.text2)
+                    if !account.bio.isEmpty {
+                        Text(account.bio).foregroundColor(XTheme.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    HStack(spacing: 16) {
+                        Text("\(XCount(account.followingHandles.count)) 正在关注")
+                        Text("\(XCount(ag.publishes.count * 120 + account.likedSetIDs.count)) 关注者")
+                    }.font(.caption).foregroundColor(XTheme.text2)
+                    Text("加入时间 \(account.joinedAt.formatted(date: .abbreviated, time: .omitted))")
+                        .font(.caption).foregroundColor(XTheme.text2)
+                }
+                .padding(.horizontal, 16)
+
+                Divider().background(XTheme.border)
+                Text(posts.isEmpty ? "还没有推文" : "推文")
+                    .font(.headline).foregroundColor(XTheme.text).padding(.horizontal, 16)
+
+                LazyVStack(spacing: 0) {
+                    ForEach(posts) { set in
+                        XTweetCard(set: set, onProfile: onProfile)
+                        Divider().background(XTheme.border)
+                    }
+                }
+            }
+        }
+        .background(XTheme.bg)
+    }
+}
+
+/// 搜索：创作者 / 文字内容，两个 tab。
+struct XSearchView: View {
+    @StateObject private var x = XManager.shared
+    let onProfile: (XAccount) -> Void
+    @State private var query = ""
+    @State private var tab = 0
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Image(systemName: "magnifyingglass").foregroundColor(XTheme.text2)
+                TextField("搜索创作者或内容", text: $query)
+                    .foregroundColor(XTheme.text)
+                    .autocorrectionDisabled()
+            }
+            .padding(10).background(XTheme.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .padding(.horizontal, 16).padding(.top, 8)
+
+            Picker("", selection: $tab) {
+                Text("创作者").tag(0)
+                Text("内容").tag(1)
+            }.pickerStyle(.segmented).padding(.horizontal, 16).padding(.vertical, 10)
+
+            ScrollView {
+                if tab == 0 {
+                    let hits = x.searchAccounts(query)
+                    if hits.isEmpty {
+                        Text("没有匹配的创作者").foregroundColor(XTheme.text2).padding(40)
+                    } else {
+                        ForEach(hits) { a in
+                            XAccountRow(account: a, onProfile: onProfile)
+                            Divider().background(XTheme.border)
+                        }
+                    }
+                } else {
+                    let hits = x.searchSets(query)
+                    if hits.isEmpty {
+                        Text("没有匹配的内容").foregroundColor(XTheme.text2).padding(40)
+                    } else {
+                        ForEach(hits) { set in
+                            Text(set.title).font(.subheadline.bold()).foregroundColor(XTheme.text)
+                            if !set.intro.isEmpty {
+                                Text(set.intro).font(.caption).foregroundColor(XTheme.text2)
+                            }
+                            Divider().background(XTheme.border)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                    }
+                }
+            }
+        }
+        .background(XTheme.bg)
+    }
+}
+
+struct XAccountRow: View {
+    let account: XAccount
+    let onProfile: (XAccount) -> Void
+    var body: some View {
+        HStack(spacing: 12) {
+            XAvatar(account: account, size: 46, onTap: { onProfile(account) })
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
+                    Text(account.displayName).font(.subheadline.bold()).foregroundColor(XTheme.text)
+                    if account.isOfficial {
+                        Image(systemName: "checkmark.seal.fill").foregroundColor(XTheme.blue).font(.caption)
+                    }
+                }
+                Text("@\(account.handle)").font(.subheadline).foregroundColor(XTheme.text2)
+                if !account.bio.isEmpty {
+                    Text(account.bio).font(.caption).foregroundColor(XTheme.text2).lineLimit(2)
+                }
+            }
+            Spacer()
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .contentShape(Rectangle())
+        .onTapGesture { onProfile(account) }
+    }
+}
+
+/// 通知：展示互动提示（本机模拟）。
+struct XNotificationsView: View {
+    @StateObject private var x = XManager.shared
+    var body: some View {
+        ScrollView {
+            if let a = x.current, !a.likedSetIDs.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("你点赞了 \(a.likedSetIDs.count) 条作品", systemImage: "heart.fill")
+                    Label("你收藏了 \(a.bookmarkedSetIDs.count) 条作品", systemImage: "bookmark.fill")
+                    Label("你浏览过 \(a.viewedSetIDs.count) 条作品", systemImage: "eye.fill")
+                }
+                .foregroundColor(XTheme.text).padding(16).frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                Text("暂无通知").foregroundColor(XTheme.text2).padding(40)
+            }
+        }
+        .background(XTheme.bg)
+    }
+}
+
+/// 账号切换：列出所有账号，可新建 / 删除（官方账号不可删）。
+struct XAccountSwitcherView: View {
+    @StateObject private var x = XManager.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var showNew = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(x.accounts) { a in
+                    HStack(spacing: 12) {
+                        XAvatar(account: a, size: 44)
+                        VStack(alignment: .leading) {
+                            Text(a.displayName).font(.subheadline.bold())
+                            Text("@\(a.handle)").font(.caption).foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        if a.id == x.current?.id {
+                            Image(systemName: "checkmark").foregroundColor(.blue)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture { x.switchAccount(a.id); dismiss() }
+                }
+                .onDelete { idx in
+                    for i in idx { x.deleteAccount(x.accounts[i].id) }
+                }
+                Section {
+                    Button { showNew = true } label: {
+                        Label("新建账号", systemImage: "plus.circle.fill")
+                    }
+                }
+            }
+            .navigationTitle("切换账号")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) {
+                Button("完成") { dismiss() }
+            } }
+            .sheet(isPresented: $showNew) { XNewAccountView() }
+        }
+    }
+}
+
+struct XNewAccountView: View {
+    @StateObject private var x = XManager.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var handle = ""
+    @State private var name = ""
+    @State private var bio = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("新账号") {
+                    TextField("用户名 @（字母数字下划线）", text: $handle).autocorrectionDisabled()
+                    TextField("显示名字", text: $name)
+                    TextField("简介（选填）", text: $bio)
+                }
+                Section {
+                    Button("创建并切换") {
+                        x.createAccount(handle: handle, displayName: name, bio: bio)
+                        dismiss()
+                    }
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            .navigationTitle("新建账号")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) {
+                Button("取消") { dismiss() }
+            } }
+        }
+    }
+}
+
+/// 付费墙：确认后由 XManager 买断，抽成入账星寰余额。
+struct XPaywallView: View {
+    @StateObject private var x = XManager.shared
+    @StateObject private var ag = AgencyManager.shared
+    let set: AgencyPublishSet
+    @Environment(\.dismiss) private var dismiss
+    @State private var credited: Double? = nil
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Image(systemName: "lock.circle.fill").font(.system(size: 56)).foregroundColor(XTheme.blue)
+            Text("解锁付费作品").font(.title2.bold()).foregroundColor(XTheme.text)
+            Text(set.title).font(.subheadline).foregroundColor(XTheme.text2)
+            Text("买断价 \(String(format: "%.0f", set.price)) USDT · 一个账号一次买断，永久解锁")
+                .font(.caption).foregroundColor(XTheme.text2).multilineTextAlignment(.center)
+
+            if let net = credited {
+                Text("支付成功，\(String(format: "%.2f", net)) USDT 已分成计入星寰余额")
+                    .font(.caption).foregroundColor(XTheme.green).multilineTextAlignment(.center)
+                Button("完成") { dismiss() }.primaryButton()
+            } else {
+                Button { confirm() } label: {
+                    Text("确认支付 \(String(format: "%.0f", set.price)) USDT").primaryButton()
+                }
+                Button("取消") { dismiss() }.foregroundColor(XTheme.text2)
+            }
+        }
+        .padding(24)
+        .background(XTheme.bg)
+    }
+
+    private func confirm() {
+        credited = x.purchase(set: set)
+    }
+}
