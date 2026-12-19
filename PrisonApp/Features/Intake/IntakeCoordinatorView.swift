@@ -120,10 +120,12 @@ struct IntakeCoordinatorView: View {
                 buttonTitle: "准备完成，开始拍摄衣物"
             ) { advance(.clothesShoot) }
         case .clothesShoot:
-            GuidedCaptureView(
+            // 自主拍照上传：后置摄像头、不限张数、拍完点完成即继续。
+            ManualPhotoUploadView(
                 title: "衣物拍摄", albumID: session?.albumID ?? "",
-                checkItemID: "inventory", minSeconds: 30, autoBurst: false,
-                lines: docs.stages["prep"] ?? []
+                checkItemID: "inventory",
+                hint: "请用后置摄像头逐件拍摄脱下的衣物，张数不限，拍完点“完成”继续。",
+                buttonTitle: "完成，继续下一步"
             ) { ids in assetIDs.append(contentsOf: ids); advance(.nudePrep) }
         case .nudePrep:
             TimedInstructionView(

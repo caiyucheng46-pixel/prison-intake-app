@@ -22,6 +22,7 @@ final class VideoCaptureSession: NSObject, ObservableObject {
     private var audioInput: AVCaptureDeviceInput?
     private var timer: Timer?
     private var stillCompletion: ((Data?) -> Void)?
+    private var stillToken: UUID?
     private var recordingCompletion: ((URL?) -> Void)?
     private var recordStart = Date()
     private let stateLock = NSLock()
@@ -151,9 +152,30 @@ final class VideoCaptureSession: NSObject, ObservableObject {
     }
 
     func captureStill(completion: @escaping (Data?) -> Void) {
-        stillCompletion = completion
+        // 单槽位 completion 必须保证「有且仅有一次」回调，否则上层拍完一张后
+        // shooting 标志永远停在 true，界面卡在 0/5 不再触发后续拍摄。
+        // 用 token 让超时回调与正常回调互斥，谁先到谁生效。
+        let token = UUID()
+        stillToken = token
+        stillCompletion = { data in
+            guard self.stillToken == token else { return }
+            self.stillToken = nil
+            completion(data)
+        }
         let settings = AVCapturePhotoSettings()
-        sessionQueue.async { self.photoOutput.capturePhoto(with: settings, delegate: self) }
+        sessionQueue.async {
+            guard self.session.isRunning else {
+                DispatchQueue.main.async { self.stillCompletion?(nil); self.stillCompletion = nil }
+                return
+            }
+            self.photoOutput.capturePhoto(with: settings, delegate: self)
+        }
+        // 8 秒兜底：设备/会话异常导致 delegate 不回调时，主动结束这次拍摄。
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+            guard let self, self.stillToken == token else { return }
+            self.stillToken = nil
+            completion(nil)
+        }
     }
 }
 

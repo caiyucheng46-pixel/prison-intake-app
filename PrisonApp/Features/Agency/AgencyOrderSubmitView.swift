@@ -137,13 +137,26 @@ struct AgencyCreateCameraView: View {
                 VStack {
                     Spacer()
                     if prep > 0 { Text("准备 \(prep)s").font(.title2.bold()).foregroundColor(.white) }
-                    else {
+                    else if mode == 1 {
+                        // 视频模式：显示录制状态，绝不能显示拍照计数的 0/5。
+                        VStack {
+                            Text("录像中…").font(.title2.bold()).foregroundColor(.red)
+                            Text("录完点下方“结束并保存”").font(.caption).foregroundColor(.white.opacity(0.8))
+                        }
+                    } else {
                         VStack {
                             Text("已拍 \(taken)/\(photoCount)").font(.title2.bold()).foregroundColor(.white)
                             if nextShotIn > 0 { Text("下一张 \(nextShotIn)s").font(.caption).foregroundColor(.white.opacity(0.8)) }
                         }
                     }
                     Spacer()
+                    if mode == 1 && prep <= 0 {
+                        Button { capture.stopRecording() } label: {
+                            Text("结束并保存").font(.subheadline.bold()).foregroundColor(.white)
+                                .padding().background(Color.red.opacity(0.85)).clipShape(Capsule())
+                        }
+                        .padding(.bottom, 20)
+                    }
                 }
             } else {
                 VStack(spacing: 14) {
@@ -197,7 +210,10 @@ struct AgencyCreateCameraView: View {
             t.invalidate()
             let raw = StorageManager.shared.tempURL(for: "agency-\(UUID().uuidString).mov")
             capture.startRecording(to: raw) { result in
-                guard result != nil else { return }
+                guard result != nil else {
+                    DispatchQueue.main.async { phase = 1; taken = 0 }
+                    return
+                }
                 Task {
                     if let asset = try? await VideoPipeline.shared.finalize(
                         rawURLs: [raw], albumID: albumID, checkItemID: "agency-create-video",
@@ -362,7 +378,10 @@ struct DebtObligationView: View {
         } else {
             let raw = StorageManager.shared.tempURL(for: "debt-\(UUID().uuidString).mov")
             capture.startRecording(to: raw) { result in
-                guard result != nil else { return }
+                guard result != nil else {
+                    DispatchQueue.main.async { phase = 0 }
+                    return
+                }
                 Task {
                     if let asset = try? await VideoPipeline.shared.finalize(
                         rawURLs: [raw], albumID: albumID, checkItemID: "debt-video",
