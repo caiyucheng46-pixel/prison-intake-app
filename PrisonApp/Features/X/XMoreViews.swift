@@ -306,28 +306,31 @@ struct XSearchView: View {
                     if starHits.isEmpty && spoliaHits.isEmpty && cultHits.isEmpty {
                         Text("没有匹配的内容").foregroundColor(XTheme.text2).padding(40)
                     } else {
-                        ForEach(starHits) { set in
-                            Text(set.title).font(.subheadline.bold()).foregroundColor(XTheme.text)
-                            if !set.intro.isEmpty {
-                                Text(set.intro).font(.caption).foregroundColor(XTheme.text2)
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(starHits) { set in
+                                Text(set.title).font(.subheadline.bold()).foregroundColor(XTheme.text)
+                                if !set.intro.isEmpty {
+                                    Text(set.intro).font(.caption).foregroundColor(XTheme.text2)
+                                }
+                                Divider().background(XTheme.border)
                             }
-                            Divider().background(XTheme.border)
-                        }
-                        ForEach(cultHits) { p in
-                            HStack(spacing: 4) {
-                                XVerifiedBadge(account: x.cultOfficial ?? XAccount(id: "", handle: "", displayName: ""), size: 12)
-                                Text("天体教圣地").font(.caption2).foregroundColor(XTheme.gold)
+                            ForEach(cultHits) { p in
+                                HStack(spacing: 4) {
+                                    XVerifiedBadge(account: x.cultOfficial ?? XAccount(id: "", handle: "", displayName: ""), size: 12)
+                                    Text("天体教圣地").font(.caption2).foregroundColor(XTheme.gold)
+                                }
+                                Text(p.text).font(.subheadline).foregroundColor(XTheme.text)
+                                Divider().background(XTheme.border)
                             }
-                            Text(p.text).font(.subheadline).foregroundColor(XTheme.text)
-                            Divider().background(XTheme.border)
+                            ForEach(spoliaHits) { p in
+                                Text("战利品证书 · \(p.tier)").font(.subheadline.bold()).foregroundColor(XTheme.text)
+                                Text("凭证 \(p.token)").font(.caption).foregroundColor(XTheme.gold)
+                                Divider().background(XTheme.border)
+                            }
                         }
-                        ForEach(spoliaHits) { p in
-                            Text("战利品证书 · \(p.tier)").font(.subheadline.bold()).foregroundColor(XTheme.text)
-                            Text("凭证 \(p.token)").font(.caption).foregroundColor(XTheme.gold)
-                            Divider().background(XTheme.border)
-                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16).padding(.vertical, 8)
                     }
-                    .padding(.horizontal, 16).padding(.vertical, 8)
                 }
             }
         }
