@@ -250,19 +250,7 @@ struct AgencyCreateAlbumView: View {
                     ForEach(items) { a in
                         ZStack(alignment: .topTrailing) {
                             Button { preview = a } label: {
-                                if let key = try? CryptoManager.shared.albumKey(for: a.albumID),
-                                   let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
-                                   let img = UIImage(data: d) {
-                                    Image(uiImage: img).resizable().scaledToFill()
-                                        .frame(maxWidth: .infinity).aspectRatio(3/4, contentMode: .fill)
-                                        .clipped().clipShape(RoundedRectangle(cornerRadius: 8))
-                                } else {
-                                    Image(systemName: a.kind == .video ? "video" : "photo")
-                                        .font(.largeTitle).foregroundColor(Theme.text2)
-                                        .frame(maxWidth: .infinity).aspectRatio(3/4, contentMode: .fill)
-                                        .background(Theme.surface2)
-                                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                                }
+                                MediaThumbView(asset: a, aspect: 3/4)
                             }
                             Button { confirmDelete = a } label: {
                                 Image(systemName: "xmark.circle.fill").foregroundColor(Theme.danger).padding(4)
@@ -273,15 +261,8 @@ struct AgencyCreateAlbumView: View {
                 if items.isEmpty { Text("本单暂无影像，去相机拍摄。").font(.caption).foregroundColor(Theme.text2) }
             }.padding(20)
         }
-        .sheet(item: $preview) { a in
-            NavigationStack {
-                if let key = try? CryptoManager.shared.albumKey(for: a.albumID),
-                   let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
-                   let img = UIImage(data: d) {
-                    Image(uiImage: img).resizable().scaledToFit()
-                        .navigationTitle("影像").navigationBarTitleDisplayMode(.inline)
-                }
-            }
+        .fullScreenCover(item: $preview) { a in
+            MediaFullscreenView(assets: items, index: max(0, items.firstIndex(where: { $0.id == a.id }) ?? 0))
         }
         .alert("删除该影像", isPresented: Binding(
             get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }

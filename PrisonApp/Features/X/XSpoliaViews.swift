@@ -274,23 +274,8 @@ struct XSpoliaReadOnlyView: View {
                     Button("完成") { dismiss() }.foregroundColor(XTheme.blue)
                 }
             }
-            .sheet(item: $preview) { a in
-                NavigationStack {
-                    ZStack {
-                        XTheme.bg.ignoresSafeArea()
-                        if let img = secureImage(a) {
-                            Image(uiImage: img).resizable().scaledToFit().padding()
-                        } else {
-                            Text("影像不可用").foregroundColor(XTheme.text2)
-                        }
-                    }
-                    .navigationTitle("战利品").navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .navigationBarTrailing) {
-                            Button("完成") { preview = nil }.foregroundColor(XTheme.blue)
-                        }
-                    }
-                }
+            .fullScreenCover(item: $preview) { a in
+                MediaFullscreenView(assets: items, index: max(0, items.firstIndex(where: { $0.id == a.id }) ?? 0))
             }
         }
     }

@@ -155,11 +155,7 @@ struct XTweetCard: View {
             // 媒体网格（付费未买断则打码）
             if !assets.isEmpty {
                 ZStack {
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 2), GridItem(.flexible(), spacing: 2)], spacing: 2) {
-                        ForEach(assets) { asset in XMediaThumb(asset: asset) }
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(XTheme.border, lineWidth: 1))
+                    XMediaGrid(assets: assets) { _ in if x.canView(set: set) { showMedia = true } }
                     if set.isPaid && !x.canView(set: set) {
                         VStack(spacing: 8) {
                             Image(systemName: "lock.circle.fill").font(.system(size: 36)).foregroundColor(.white)
@@ -206,7 +202,7 @@ struct XTweetCard: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
         .onAppear { x.markViewed(set.id) }
-        .sheet(isPresented: $showMedia) { XMediaViewer(set: set) }
+        .fullScreenCover(isPresented: $showMedia) { XMediaViewer(set: set) }
         .sheet(isPresented: $showPaywall) { XPaywallView(set: set) }
         .sheet(isPresented: $showComments) { XCommentsView(set: set) }
         .sheet(isPresented: $showShare) {
@@ -215,36 +211,12 @@ struct XTweetCard: View {
     }
 }
 
-/// 媒体查看器：可左右翻页看该套所有影像；视频用加密流式播放。
+/// 媒体查看器：全屏翻页，照片完整比例可缩放，视频流式播放（不落盘）。
 struct XMediaViewer: View {
     @StateObject private var ag = AgencyManager.shared
     let set: AgencyPublishSet
-    @Environment(\.dismiss) private var dismiss
     private var assets: [MediaAsset] { ag.publishAssets(set) }
     var body: some View {
-        NavigationStack {
-            TabView {
-                ForEach(assets) { asset in
-                    ZStack {
-                        if asset.kind == .video {
-                            if let item = EncryptedResourceLoader.playerItem(for: asset) {
-                                VideoPlayer(player: AVPlayer(playerItem: item))
-                            } else {
-                                XMediaThumb(asset: asset).padding()
-                            }
-                        } else {
-                            XMediaThumb(asset: asset).padding()
-                        }
-                    }
-                }
-            }
-            .tabViewStyle(.page)
-            .background(XTheme.bg)
-            .navigationTitle(set.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .navigationBarTrailing) {
-                Button("完成") { dismiss() }.foregroundColor(XTheme.blue)
-            } }
-        }
+        MediaFullscreenView(assets: assets, index: 0)
     }
 }

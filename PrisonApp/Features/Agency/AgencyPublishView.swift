@@ -79,19 +79,7 @@ struct PublishCard: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 8)], spacing: 8) {
                 ForEach(assets) { a in
                     Button { playing = a } label: {
-                        if let key = try? CryptoManager.shared.albumKey(for: a.albumID),
-                           let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
-                           let img = UIImage(data: d) {
-                            Image(uiImage: img).resizable().scaledToFill()
-                                .frame(maxWidth: .infinity).aspectRatio(3/4, contentMode: .fill)
-                                .clipped().clipShape(RoundedRectangle(cornerRadius: 8))
-                        } else {
-                            Image(systemName: a.kind == .video ? "video" : "photo")
-                                .font(.largeTitle).foregroundColor(Theme.text2)
-                                .frame(maxWidth: .infinity).aspectRatio(3/4, contentMode: .fill)
-                                .background(Theme.surface2)
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                        }
+                        MediaThumbView(asset: a, aspect: 3/4)
                     }
                 }
             }
@@ -116,15 +104,8 @@ struct PublishCard: View {
         }
         .padding(14).background(Theme.surface2)
         .clipShape(RoundedRectangle(cornerRadius: 12))
-        .sheet(item: $playing) { a in
-            NavigationStack {
-                if let key = try? CryptoManager.shared.albumKey(for: a.albumID),
-                   let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
-                   let img = UIImage(data: d) {
-                    Image(uiImage: img).resizable().scaledToFit()
-                        .navigationTitle("作品").navigationBarTitleDisplayMode(.inline)
-                }
-            }
+        .fullScreenCover(item: $playing) { a in
+            MediaFullscreenView(assets: assets, index: max(0, assets.firstIndex(where: { $0.id == a.id }) ?? 0))
         }
     }
 }
@@ -244,15 +225,7 @@ struct PublishComposeView: View {
                                     if selected.contains(a.id) { selected.remove(a.id) } else { selected.insert(a.id) }
                                 } label: {
                                     ZStack(alignment: .topTrailing) {
-                                        if let key = try? CryptoManager.shared.albumKey(for: a.albumID),
-                                           let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
-                                           let img = UIImage(data: d) {
-                                            Image(uiImage: img).resizable().scaledToFill()
-                                                .frame(height: 100).clipped()
-                                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                                        } else {
-                                            Rectangle().fill(Theme.surface2).frame(height: 100)
-                                        }
+                                        MediaThumbView(asset: a, aspect: 1)
                                         if selected.contains(a.id) {
                                             Image(systemName: "checkmark.circle.fill").foregroundColor(Theme.success).padding(4)
                                         }

@@ -266,9 +266,19 @@ final class AlbumManager: ObservableObject {
             sessions[session.id] = cancelled
         }
 
-        // Wipe encrypted media + thumbnails, then erase every per-object index
-        // file (assets, sessions, reports) so no stale metadata remains on disk.
-        for asset in assets(in: id) {
+        // 数据级删除：在销毁 key 之前，用该相册 key 试解所有 asset 索引，
+        // 把所有属于本相册的影像（含从未登记进 roster 的孤儿）全部擦除，
+        // 确保删除后磁盘上不留任何本相册的密文/索引/缩略图。
+        var toWipe: [MediaAsset] = assets(in: id)
+        var seenIDs = Set(toWipe.map { $0.id })
+        for name in storage.allAssetIndexNames() where !seenIDs.contains(name) {
+            if let a = try? storage.loadCodable(MediaAsset.self, name: "asset.\(name)", albumID: id),
+               a.albumID == id {
+                toWipe.append(a)
+                seenIDs.insert(name)
+            }
+        }
+        for asset in toWipe {
             storage.secureDelete(asset: asset)
             storage.deleteIndex("asset.\(asset.id)")
         }

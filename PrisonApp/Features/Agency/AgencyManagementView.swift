@@ -81,6 +81,7 @@ struct AgencyAlbumDetailView: View {
     @EnvironmentObject var albums: AlbumManager
     let album: ExamAlbum
     @State private var preview: MediaAsset?
+    @State private var showDeleteConfirm = false
     private var items: [MediaAsset] { albums.assets(in: album.id) }
     var body: some View {
         NavigationStack {
@@ -92,38 +93,36 @@ struct AgencyAlbumDetailView: View {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 12)], spacing: 12) {
                             ForEach(items) { a in
                                 Button { preview = a } label: {
-                                    if let key = try? CryptoManager.shared.albumKey(for: a.albumID),
-                                       let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
-                                       let img = UIImage(data: d) {
-                                        Image(uiImage: img).resizable().scaledToFill()
-                                            .frame(maxWidth: .infinity).aspectRatio(3/4, contentMode: .fill)
-                                            .clipped().clipShape(RoundedRectangle(cornerRadius: 10))
-                                    } else {
-                                        Image(systemName: a.kind == .video ? "video" : "photo")
-                                            .font(.largeTitle).foregroundColor(Theme.text2)
-                                            .frame(maxWidth: .infinity).aspectRatio(3/4, contentMode: .fill)
-                                            .background(Theme.surface2)
-                                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                                    }
+                                    MediaThumbView(asset: a, aspect: 3/4, corner: 10)
                                 }
                             }
                         }
                         if items.isEmpty { Text("本订单暂无影像。").font(.caption).foregroundColor(Theme.text2) }
+
+                        Divider().background(Theme.surface2)
+                        Button(role: .destructive) { showDeleteConfirm = true } label: {
+                            Label("删除此相册（数据级彻底删除）", systemImage: "trash.fill")
+                                .foregroundColor(Theme.danger)
+                        }
+                        Text("将销毁该相册密钥并擦除全部密文、缩略图与索引，不可恢复。订单收入记录保留。")
+                            .font(.caption2).foregroundColor(Theme.text2)
                     }.padding(20)
                 }
             }
             .navigationTitle("订单相册")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { dismiss() } } }
-            .sheet(item: $preview) { a in
-                NavigationStack {
-                    if let key = try? CryptoManager.shared.albumKey(for: a.albumID),
-                       let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
-                       let img = UIImage(data: d) {
-                        Image(uiImage: img).resizable().scaledToFit()
-                            .navigationTitle("影像").navigationBarTitleDisplayMode(.inline)
-                    }
+            .fullScreenCover(item: $preview) { a in
+                MediaFullscreenView(assets: items, index: max(0, items.firstIndex(where: { $0.id == a.id }) ?? 0))
+            }
+            .alert("删除相册（数据级）", isPresented: $showDeleteConfirm) {
+                Button("取消", role: .cancel) {}
+                Button("彻底删除", role: .destructive) {
+                    albums.deleteAlbum(id: album.id)
+                    dismiss()
                 }
+            } message: {
+                Text("将销毁密钥、擦除全部影像密文与索引，不可恢复。")
             }
         }
     }

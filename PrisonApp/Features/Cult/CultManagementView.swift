@@ -150,22 +150,18 @@ struct CultAlbumDetailView: View {
             .navigationTitle("相册")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { dismiss() } } }
-            .sheet(item: $preview) { a in
-                if let key = try? CryptoManager.shared.albumKey(for: a.albumID),
-                   let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
-                   let img = UIImage(data: d) {
-                    NavigationStack {
-                        Image(uiImage: img).resizable().scaledToFit()
-                            .navigationTitle("影像").navigationBarTitleDisplayMode(.inline)
-                            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { preview = nil } } }
-                    }
-                }
+            .fullScreenCover(item: $preview) { a in
+                MediaFullscreenView(assets: assets, index: max(0, assets.firstIndex(where: { $0.id == a.id }) ?? 0))
             }
         }
     }
 
     private func thumb(_ a: MediaAsset) -> UIImage? {
-        guard let key = try? CryptoManager.shared.albumKey(for: a.albumID),
+        // 缩略图优先（视频是分块加密，不能用 open 解主密文）
+        if let data = try? StorageManager.shared.temporaryPlainThumb(for: a),
+           let img = UIImage(data: data) { return img }
+        guard a.kind != .video,
+              let key = try? CryptoManager.shared.albumKey(for: a.albumID, create: false),
               let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key) else { return nil }
         return UIImage(data: d)
     }
@@ -307,6 +303,16 @@ struct CultCertificateView: View {
         message = "已移除"
     }
 
+    /// 证书里嵌的影像：缩略图优先（视频分块加密，open 解不了主密文）。
+    private func certificateThumb(_ a: MediaAsset) -> UIImage? {
+        if let data = try? StorageManager.shared.temporaryPlainThumb(for: a),
+           let img = UIImage(data: data) { return img }
+        guard a.kind != .video,
+              let key = try? CryptoManager.shared.albumKey(for: a.albumID, create: false),
+              let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key) else { return nil }
+        return UIImage(data: d)
+    }
+
     /// Adaptive long image: header + info + all selected images laid out in
     /// a grid that never overlaps and keeps each image legible.
     private func renderCertificate() -> UIImage? {
@@ -349,10 +355,9 @@ struct CultCertificateView: View {
                                   y: y + CGFloat(row) * (cellH + gap),
                                   width: cellW, height: cellH)
                 UIColor(white: 0.94, alpha: 1).setFill(); ctx.fill(rect)
+                // 缩略图优先（视频是分块加密，open 解不了主密文）
                 if let a = albums.asset(id: id, albumID: cert.albumID),
-                   let key = try? CryptoManager.shared.albumKey(for: cert.albumID),
-                   let d = try? CryptoManager.shared.open(Data(contentsOf: StorageManager.shared.mediaURL(for: a.encryptedFileName)), using: key),
-                   let img = UIImage(data: d) {
+                   let img = certificateThumb(a) {
                     let scale = min(rect.width / img.size.width, rect.height / img.size.height)
                     let dw = img.size.width * scale, dh = img.size.height * scale
                     img.draw(in: CGRect(x: rect.midX - dw / 2, y: rect.midY - dh / 2, width: dw, height: dh))
