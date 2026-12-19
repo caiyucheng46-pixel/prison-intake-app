@@ -72,6 +72,19 @@ final class StorageManager {
     func mediaURL(for fileName: String) -> URL { mediaDir.appendingPathComponent(fileName) }
     func tempURL(for name: String) -> URL { tmpDir.appendingPathComponent(name) }
 
+    /// 沙盒里是否还有本 App 的数据（索引或媒体）。
+    /// 卸载 App 会删除整个 Application Support/vault，但 Keychain 默认保留；
+    /// 重装后若沙盒为空而 Keychain 残留旧 key，就是需要清理的孤儿密钥。
+    func vaultHasData() -> Bool {
+        guard let idx = try? fm.contentsOfDirectory(at: indexDir, includingPropertiesForKeys: nil),
+              idx.contains(where: { $0.pathExtension == "idx" }) else {
+            // 索引目录空，再看媒体目录
+            guard let media = try? fm.contentsOfDirectory(at: mediaDir, includingPropertiesForKeys: nil) else { return false }
+            return !media.isEmpty
+        }
+        return true
+    }
+
     // MARK: - Generic encrypted Codable store
 
     private func indexURL(_ name: String) -> URL { indexDir.appendingPathComponent("\(name).idx") }
@@ -106,6 +119,17 @@ final class StorageManager {
 
     func deleteIndex(_ name: String) {
         try? fm.removeItem(at: indexURL(name))
+    }
+
+    /// 枚举所有 asset 索引名（形如 asset.<id>）。用于找回"拍了但没进相册 roster"
+    /// 的历史影像：密文与索引都在、key 也在，只是 album.assetIDs 没登记。
+    func allAssetIndexNames() -> [String] {
+        guard let files = try? fm.contentsOfDirectory(at: indexDir, includingPropertiesForKeys: nil) else { return [] }
+        return files.compactMap { url in
+            let n = url.lastPathComponent
+            guard n.hasPrefix("asset."), n.hasSuffix(".idx") else { return nil }
+            return String(n.dropFirst(6).dropLast(4))   // 去掉 "asset." 与 ".idx"
+        }
     }
 
     // MARK: - Media file helpers

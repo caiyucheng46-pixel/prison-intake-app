@@ -32,6 +32,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         StorageManager.shared.purgeTempDirectory()
+        // 删除 App 只会清沙盒，Keychain 默认跨卸载保留。若沙盒已空但 Keychain
+        // 还留着旧 key，说明是删除后重装，清掉孤儿密钥，保证删除=彻底清除。
+        if !StorageManager.shared.vaultHasData() && !KeychainManager.shared.allAccounts().isEmpty {
+            KeychainManager.shared.deleteAll()
+        }
+        // 找回历史上"拍了但没进相册 roster"的影像（密文/索引/key 都在，
+        // 只是 assetID 没登记）。启动即补登，草稿相册与管理端都能重新看到。
+        AlbumManager.shared.recoverOrphanAssets()
         UIVisualEffectView.appearance().effect = nil
         return true
     }
