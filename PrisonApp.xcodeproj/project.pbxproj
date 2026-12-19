@@ -67,6 +67,7 @@
 		BFA5DE816A5F57FD91518A91 /* CultRites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E845DAB78235EB1B607CFD1 /* CultRites.swift */; };
 		7835DE42494D5FC89C925D51 /* CultSpoliaAlbumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABA4E137AB5655DAA788809A /* CultSpoliaAlbumView.swift */; };
 		C3178FB8C0405206AA0EFE0A /* CultSpoliaFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCCB7A048BB5472AD6EF4A4 /* CultSpoliaFlow.swift */; };
+		0A08D567FE865B8CABC3D47A /* CultXManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 401828A8BE0B5A4C9D71077A /* CultXManagementView.swift */; };
 		4D12E0E558A15111BCBEF493 /* CultZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A44C55054915AF19E4CFEE6 /* CultZones.swift */; };
 		2B5B81BC82A35B8AA79F9B17 /* AssetDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86A38C0A93F95B949FD1D6B0 /* AssetDetailView.swift */; };
 		A9E4A7FB508D56B6A65D551B /* ConfigEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7525AB5893657F881DB3878 /* ConfigEditorView.swift */; };
@@ -102,6 +103,7 @@
 		9DA5629FA44E59B0B0192EF1 /* XComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA8F3788EA9D5D0D83F5BCC8 /* XComponents.swift */; };
 		AE978D81ABE2508EB0E17FCE /* XHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C421E432DA8152ED9CFABC3A /* XHomeView.swift */; };
 		816C3731423359D1B3C43934 /* XMoreViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77976824B9995B4990F0796D /* XMoreViews.swift */; };
+		FBB1234D4F88553CB52B0598 /* XSpoliaViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD8E0EDF1B15762ADFFFB69 /* XSpoliaViews.swift */; };
 		4B2377EEFC8850CBA5C16376 /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 769A9239EC6359DC83BFBDA6 /* Info.plist */; };
 		5755978C2FFB5B6B8EEBB6D4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A128FD0FE53255DCB5639A17 /* Assets.xcassets */; };
 		8A1660CEC1D45E52A3463FAC /* doctor-config.json in Resources */ = {isa = PBXBuildFile; fileRef = E6386CA873D65F1E8E4ED28B /* doctor-config.json */; };
@@ -172,6 +174,7 @@
 		2E845DAB78235EB1B607CFD1 /* CultRites.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultRites.swift"; sourceTree = "<group>"; };
 		ABA4E137AB5655DAA788809A /* CultSpoliaAlbumView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultSpoliaAlbumView.swift"; sourceTree = "<group>"; };
 		ABCCB7A048BB5472AD6EF4A4 /* CultSpoliaFlow.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultSpoliaFlow.swift"; sourceTree = "<group>"; };
+		401828A8BE0B5A4C9D71077A /* CultXManagementView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultXManagementView.swift"; sourceTree = "<group>"; };
 		6A44C55054915AF19E4CFEE6 /* CultZones.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CultZones.swift"; sourceTree = "<group>"; };
 		86A38C0A93F95B949FD1D6B0 /* AssetDetailView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AssetDetailView.swift"; sourceTree = "<group>"; };
 		D7525AB5893657F881DB3878 /* ConfigEditorView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ConfigEditorView.swift"; sourceTree = "<group>"; };
@@ -207,6 +210,7 @@
 		BA8F3788EA9D5D0D83F5BCC8 /* XComponents.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XComponents.swift"; sourceTree = "<group>"; };
 		C421E432DA8152ED9CFABC3A /* XHomeView.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XHomeView.swift"; sourceTree = "<group>"; };
 		77976824B9995B4990F0796D /* XMoreViews.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XMoreViews.swift"; sourceTree = "<group>"; };
+		5FD8E0EDF1B15762ADFFFB69 /* XSpoliaViews.swift in Sources */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XSpoliaViews.swift"; sourceTree = "<group>"; };
 		A5855B86559D54B8A14132B9 /* PrisonApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PrisonApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		769A9239EC6359DC83BFBDA6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		FF12D99E876A5BA2B69B4345 /* PrisonApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PrisonApp.entitlements; sourceTree = "<group>"; };
@@ -370,6 +374,7 @@
 				2E845DAB78235EB1B607CFD1 /* CultRites.swift */,
 				ABA4E137AB5655DAA788809A /* CultSpoliaAlbumView.swift */,
 				ABCCB7A048BB5472AD6EF4A4 /* CultSpoliaFlow.swift */,
+				401828A8BE0B5A4C9D71077A /* CultXManagementView.swift */,
 				6A44C55054915AF19E4CFEE6 /* CultZones.swift */,
 			);
 			path = Cult;
@@ -396,6 +401,7 @@
 				BA8F3788EA9D5D0D83F5BCC8 /* XComponents.swift */,
 				C421E432DA8152ED9CFABC3A /* XHomeView.swift */,
 				77976824B9995B4990F0796D /* XMoreViews.swift */,
+				5FD8E0EDF1B15762ADFFFB69 /* XSpoliaViews.swift */,
 			);
 			path = X;
 			sourceTree = "<group>";
@@ -577,6 +583,7 @@
 				BFA5DE816A5F57FD91518A91 /* in Sources */,
 				7835DE42494D5FC89C925D51 /* in Sources */,
 				C3178FB8C0405206AA0EFE0A /* in Sources */,
+				0A08D567FE865B8CABC3D47A /* in Sources */,
 				4D12E0E558A15111BCBEF493 /* in Sources */,
 				2B5B81BC82A35B8AA79F9B17 /* in Sources */,
 				A9E4A7FB508D56B6A65D551B /* in Sources */,
@@ -612,6 +619,7 @@
 				9DA5629FA44E59B0B0192EF1 /* in Sources */,
 				AE978D81ABE2508EB0E17FCE /* in Sources */,
 				816C3731423359D1B3C43934 /* in Sources */,
+				FBB1234D4F88553CB52B0598 /* in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -10,6 +10,21 @@ enum XTheme {
     static let text2 = Color(uiColor: UIColor(hex: "#71767B"))
     static let red = Color(uiColor: UIColor(hex: "#F91880"))
     static let green = Color(uiColor: UIColor(hex: "#00BA7C"))
+    /// 天体教官方认证金标（推特金色认证色）
+    static let gold = Color(uiColor: UIColor(hex: "#E2B719"))
+}
+
+/// 认证徽标：天体教官方=金标，星寰官方=蓝标，普通账号不显示。
+struct XVerifiedBadge: View {
+    let account: XAccount
+    var size: CGFloat = 14
+    var body: some View {
+        let cult = XManager.shared.isVerified(account)
+        Image(systemName: "checkmark.seal.fill")
+            .font(.system(size: size))
+            .foregroundColor(cult ? XTheme.gold : XTheme.blue)
+            .accessibilityLabel(cult ? "官方认证（金标）" : "官方认证")
+    }
 }
 
 /// 头像：从星寰相册 assetID 解密；没有则显示 handle 首字母圆形。

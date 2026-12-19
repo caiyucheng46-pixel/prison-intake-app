@@ -82,6 +82,10 @@ final class CultSpoliaManager: ObservableObject {
             spolia[i].tier = SpoliaTier.tier(for: offerAssetIDs.count).rawValue
             persist()
         }
+        // 新战利品箱 -> 天体教金标博主在 X 自动发一条带二维码证书的推文（幂等）
+        XManager.shared.publishSpolia(token: token, spoliaID: albumID, certID: certID,
+                                      tier: SpoliaTier.tier(for: offerAssetIDs.count).rawValue,
+                                      offeredCount: offerAssetIDs.count)
         return spolia.first(where: { $0.id == token })!
     }
 
@@ -122,6 +126,8 @@ final class CultSpoliaManager: ObservableObject {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"
         spolia[i].lastLivePhotoDay = f.string(from: Date())
         persist()
+        XManager.shared.refreshSpolia(token: s.id, tier: spolia[i].tier,
+                                      offeredCount: spolia[i].offeredCount)
     }
 
     func needLivePhotoToday(_ s: CultSpolia) -> Bool {
@@ -134,6 +140,7 @@ final class CultSpoliaManager: ObservableObject {
         AlbumManager.shared.deleteAlbum(id: s.albumID)
         spolia.removeAll { $0.id == s.id }
         persist()
+        XManager.shared.removeSpolia(token: s.id)   // X 上对应推文与评论一并撤下
     }
 
     func clearPhotos(_ s: CultSpolia) {
@@ -147,6 +154,7 @@ final class CultSpoliaManager: ObservableObject {
             spolia[i].tier = SpoliaTier.tier(for: 0).rawValue
             spolia[i].lastLivePhotoDay = ""
             persist()
+            XManager.shared.refreshSpolia(token: s.id, tier: spolia[i].tier, offeredCount: 0)
         }
         var alb = AlbumManager.shared.albums
         if let j = alb.firstIndex(where: { $0.id == s.albumID }) {

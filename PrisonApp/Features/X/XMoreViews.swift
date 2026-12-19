@@ -178,11 +178,23 @@ struct XProfileView: View {
     let onProfile: (XAccount) -> Void
 
     private var isMe: Bool { account.id == x.current?.id }
-    private var posts: [AgencyPublishSet] {
-        if account.isOfficial { return ag.publishes }
-        // 普通账号：展示其点赞/收藏过的作品
-        let ids = Set(account.likedSetIDs + account.bookmarkedSetIDs)
-        return ag.publishes.filter { ids.contains($0.id) }
+    private var isStar: Bool { account.handle == "stellar_official" }
+    private var isCult: Bool { account.handle == "cult_official" }
+    private var feed: [XFeedItem] {
+        var items: [XFeedItem] = []
+        if isStar {
+            items.append(contentsOf: ag.publishes.map { XFeedItem.agency($0) })
+        } else if isCult {
+            items.append(contentsOf: x.spoliaPosts.map { XFeedItem.spolia($0) })
+            items.append(contentsOf: x.cultPosts.map { XFeedItem.cultPost($0) })
+        } else {
+            // 普通账号：展示其点赞/收藏过的作品与动态
+            let ids = Set(account.likedSetIDs + account.bookmarkedSetIDs)
+            items.append(contentsOf: ag.publishes.filter { ids.contains($0.id) }.map { XFeedItem.agency($0) })
+            items.append(contentsOf: x.spoliaPosts.filter { ids.contains($0.id) }.map { XFeedItem.spolia($0) })
+            items.append(contentsOf: x.cultPosts.filter { ids.contains($0.id) }.map { XFeedItem.cultPost($0) })
+        }
+        return items.sorted { $0.createdAt > $1.createdAt }
     }
 
     var body: some View {
@@ -212,7 +224,7 @@ struct XProfileView: View {
                     HStack(spacing: 4) {
                         Text(account.displayName).font(.title3.bold()).foregroundColor(XTheme.text)
                         if account.isOfficial {
-                            Image(systemName: "checkmark.seal.fill").foregroundColor(XTheme.blue)
+                            XVerifiedBadge(account: account, size: 17)
                         }
                     }
                     Text("@\(account.handle)").foregroundColor(XTheme.text2)
@@ -230,12 +242,19 @@ struct XProfileView: View {
                 .padding(.horizontal, 16)
 
                 Divider().background(XTheme.border)
-                Text(posts.isEmpty ? "还没有推文" : "推文")
+                Text(feed.isEmpty ? "还没有推文" : "推文")
                     .font(.headline).foregroundColor(XTheme.text).padding(.horizontal, 16)
 
                 LazyVStack(spacing: 0) {
-                    ForEach(posts) { set in
-                        XTweetCard(set: set, onProfile: onProfile)
+                    ForEach(feed) { item in
+                        switch item {
+                        case .agency(let set):
+                            XTweetCard(set: set, onProfile: onProfile)
+                        case .spolia(let post):
+                            XSpoliaTweetCard(post: post, onProfile: onProfile)
+                        case .cultPost(let post):
+                            XCultPostCard(post: post, onProfile: onProfile)
+                        }
                         Divider().background(XTheme.border)
                     }
                 }
@@ -281,20 +300,34 @@ struct XSearchView: View {
                         }
                     }
                 } else {
-                    let hits = x.searchSets(query)
-                    if hits.isEmpty {
+                    let starHits = x.searchSets(query)
+                    let spoliaHits = x.searchSpoliaPosts(query)
+                    let cultHits = x.searchCultPosts(query)
+                    if starHits.isEmpty && spoliaHits.isEmpty && cultHits.isEmpty {
                         Text("没有匹配的内容").foregroundColor(XTheme.text2).padding(40)
                     } else {
-                        ForEach(hits) { set in
+                        ForEach(starHits) { set in
                             Text(set.title).font(.subheadline.bold()).foregroundColor(XTheme.text)
                             if !set.intro.isEmpty {
                                 Text(set.intro).font(.caption).foregroundColor(XTheme.text2)
                             }
                             Divider().background(XTheme.border)
                         }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
+                        ForEach(cultHits) { p in
+                            HStack(spacing: 4) {
+                                XVerifiedBadge(account: x.cultOfficial ?? XAccount(id: "", handle: "", displayName: ""), size: 12)
+                                Text("天体教圣地").font(.caption2).foregroundColor(XTheme.gold)
+                            }
+                            Text(p.text).font(.subheadline).foregroundColor(XTheme.text)
+                            Divider().background(XTheme.border)
+                        }
+                        ForEach(spoliaHits) { p in
+                            Text("战利品证书 · \(p.tier)").font(.subheadline.bold()).foregroundColor(XTheme.text)
+                            Text("凭证 \(p.token)").font(.caption).foregroundColor(XTheme.gold)
+                            Divider().background(XTheme.border)
+                        }
                     }
+                    .padding(.horizontal, 16).padding(.vertical, 8)
                 }
             }
         }
@@ -312,7 +345,7 @@ struct XAccountRow: View {
                 HStack(spacing: 4) {
                     Text(account.displayName).font(.subheadline.bold()).foregroundColor(XTheme.text)
                     if account.isOfficial {
-                        Image(systemName: "checkmark.seal.fill").foregroundColor(XTheme.blue).font(.caption)
+                        XVerifiedBadge(account: account, size: 14)
                     }
                 }
                 Text("@\(account.handle)").font(.subheadline).foregroundColor(XTheme.text2)

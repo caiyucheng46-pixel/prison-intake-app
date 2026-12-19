@@ -7,6 +7,7 @@ struct CultHomeView: View {
     @StateObject private var cult = CultManager.shared
     @State private var showPicker = false
     @State private var showManagement = false
+    @State private var showXManagement = false
     @State private var activeRoundID: String? = nil
     @State private var showPilgrimage = false
 
@@ -41,6 +42,20 @@ struct CultHomeView: View {
                             Label("管理（文档 · 历史证书）", systemImage: "doc.text.magnifyingglass")
                                 .foregroundColor(Theme.accent)
                         }
+                        Button { showXManagement = true } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "checkmark.seal.fill").foregroundColor(XTheme.gold)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("X 官方账号管理").font(.subheadline.bold())
+                                    Text("金标博主 · 发布动态 / 回复评论")
+                                        .font(.caption).foregroundColor(Theme.text2)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right").foregroundColor(Theme.text2)
+                            }
+                            .padding(14).background(Theme.surface2)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                        }
                     }
                     .padding(24)
                 }
@@ -61,6 +76,7 @@ struct CultHomeView: View {
                 }
             }
             .fullScreenCover(isPresented: $showManagement) { CultManagementView(onExit: { showManagement = false }) }
+            .fullScreenCover(isPresented: $showXManagement) { CultXManagementView() }
         }
     }
 }

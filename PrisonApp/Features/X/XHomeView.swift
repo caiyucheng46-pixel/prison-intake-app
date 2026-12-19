@@ -81,22 +81,32 @@ struct XTimelineView: View {
             }
             Divider().background(XTheme.border)
             LazyVStack(spacing: 0) {
-                ForEach(x.feedSets()) { set in
-                    XTweetCard(set: set, onProfile: onProfile)
+                ForEach(x.feedItems()) { item in
+                    switch item {
+                    case .agency(let set):
+                        XTweetCard(set: set, onProfile: onProfile)
+                    case .spolia(let post):
+                        XSpoliaTweetCard(post: post, onProfile: onProfile)
+                    case .cultPost(let post):
+                        XCultPostCard(post: post, onProfile: onProfile)
+                    }
                     Divider().background(XTheme.border)
                 }
-                if x.feedSets().isEmpty {
+                if x.feedItems().isEmpty {
                     VStack(spacing: 10) {
                         Image(systemName: "person.badge.plus").font(.system(size: 40)).foregroundColor(XTheme.text2)
-                        Text("关注博主后，这里会显示 TA 发布的作品").foregroundColor(XTheme.text2)
-                        Text("去「搜索」找到星寰娱乐，点关注即可。")
+                        Text("关注博主后，这里会显示 TA 发布的动态").foregroundColor(XTheme.text2)
+                        Text("去「搜索」找到星寰娱乐或天体教圣地，点关注即可。")
                             .font(.caption).foregroundColor(XTheme.text2).multilineTextAlignment(.center)
                     }.padding(40)
                 }
             }
         }
         .background(XTheme.bg)
-        .onAppear { x.ensureOfficialFresh() }
+        .onAppear {
+            x.ensureOfficialFresh()
+            x.syncSpoliaFromRegistry()
+        }
     }
 }
 
