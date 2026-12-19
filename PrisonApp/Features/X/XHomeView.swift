@@ -96,7 +96,7 @@ struct XTimelineView: View {
             }
         }
         .background(XTheme.bg)
-        .onAppear { x.syncOfficialAccount() }
+        .onAppear { x.ensureOfficialFresh() }
     }
 }
 

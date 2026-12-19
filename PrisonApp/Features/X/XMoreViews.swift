@@ -411,7 +411,7 @@ struct XNewAccountView: View {
                 }
                 Section {
                     Button("创建并切换") {
-                        x.createAccount(handle: handle, displayName: name, bio: bio)
+                        x.register(handle: handle, displayName: name, bio: bio)
                         dismiss()
                     }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
