@@ -307,6 +307,7 @@
 				B8E2475C3FE15316A842DD8A /* Course */,
 				DBF16DB135A75F7983329309 /* Cult */,
 				1B418E225D9D50ADBDCF0154 /* Agency */,
+				07A95D47E9EC55B49C8E92D7 /* X */,
 				428CC60AA0555CFA8A31114E /* AppEntryGateView.swift */,
 				CD7C6640210D5CE5B68AAB42 /* AuthGateView.swift */,
 				FA775B467AFB5160B91D683E /* LaunchAnimationView.swift */,
@@ -387,6 +388,16 @@
 				A6E86BC78459566E857407F2 /* AgencyTalentView.swift */,
 			);
 			path = Agency;
+			sourceTree = "<group>";
+		};
+		07A95D47E9EC55B49C8E92D7 /* X */ = {
+			isa = PBXGroup;
+			children = (
+				BA8F3788EA9D5D0D83F5BCC8 /* XComponents.swift */,
+				C421E432DA8152ED9CFABC3A /* XHomeView.swift */,
+				77976824B9995B4990F0796D /* XMoreViews.swift */,
+			);
+			path = X;
 			sourceTree = "<group>";
 		};
 		8E6B094E6C935FA2B30E0D50 /* Intake */ = {
