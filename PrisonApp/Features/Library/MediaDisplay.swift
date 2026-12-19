@@ -82,7 +82,7 @@ struct MediaFullscreenView: View {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("关闭") { dismiss() }.foregroundColor(.white)
                 }
-                ToolbarItem(placement: .navigationBarTitle) {
+                ToolbarItem(placement: .principal) {
                     Text(assets.indices.contains(index) ? (assets[index].caption ?? "影像") : "影像")
                         .foregroundColor(.white).font(.subheadline)
                 }
