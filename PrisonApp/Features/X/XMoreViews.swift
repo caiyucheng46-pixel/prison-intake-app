@@ -1,5 +1,175 @@
 import SwiftUI
 
+/// X 登录/注册门禁：账号独立于星寰实名。可无限注册、保留登录凭证、删除账号。
+struct XLoginView: View {
+    @StateObject private var x = XManager.shared
+    @Environment(\.moduleExit) private var exit
+    @State private var mode = 0   // 0 登录, 1 注册
+    @State private var handle = ""
+    @State private var name = ""
+    @State private var bio = ""
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                XTheme.bg.ignoresSafeArea()
+                ScrollView {
+                    VStack(spacing: 22) {
+                        HStack {
+                            Button(action: exit) {
+                                Image(systemName: "chevron.left").foregroundColor(XTheme.text)
+                            }
+                            Spacer()
+                        }.padding(.horizontal, 4)
+
+                        Image(systemName: "x.circle.fill").font(.system(size: 70)).foregroundColor(XTheme.text)
+                        Text("X").font(.largeTitle.bold()).foregroundColor(XTheme.text)
+                        Text("登录到你的 X 账号").font(.subheadline).foregroundColor(XTheme.text2)
+
+                        Picker("", selection: $mode) {
+                            Text("登录").tag(0)
+                            Text("注册").tag(1)
+                        }.pickerStyle(.segmented)
+
+                        if mode == 0 {
+                            if x.loginAccounts.isEmpty {
+                                Text("本机还没有 X 账号，请先注册。")
+                                    .font(.caption).foregroundColor(XTheme.text2).padding(.vertical, 20)
+                            } else {
+                                VStack(spacing: 10) {
+                                    ForEach(x.loginAccounts) { a in
+                                        HStack(spacing: 12) {
+                                            XAvatar(account: a, size: 44)
+                                            VStack(alignment: .leading) {
+                                                Text(a.displayName).font(.subheadline.bold()).foregroundColor(XTheme.text)
+                                                Text("@\(a.handle)").font(.caption).foregroundColor(XTheme.text2)
+                                            }
+                                            Spacer()
+                                            Image(systemName: "chevron.right").foregroundColor(XTheme.text2)
+                                        }
+                                        .padding(12).background(XTheme.surface)
+                                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                                        .contentShape(Rectangle())
+                                        .onTapGesture { x.login(a.id) }
+                                        .swipeActions(edge: .trailing) {
+                                            Button(role: .destructive) { x.deleteAccount(a.id) } label: {
+                                                Label("删除", systemImage: "trash")
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            VStack(spacing: 12) {
+                                TextField("用户名 @（字母数字下划线）", text: $handle)
+                                    .autocorrectionDisabled().textInputAutocapitalization(.never)
+                                TextField("显示名字", text: $name)
+                                TextField("简介（选填）", text: $bio)
+                            }
+                            .textFieldStyle(.plain).foregroundColor(XTheme.text)
+                            .padding(12).background(XTheme.surface)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            Button("注册并登录") {
+                                x.register(handle: handle, displayName: name, bio: bio)
+                                handle = ""; name = ""; bio = ""
+                            }
+                            .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                            .primaryButton()
+                        }
+
+                        if mode == 0 && !x.loginAccounts.isEmpty {
+                            Text("左右滑动账号行可删除（博主账号不可删）")
+                                .font(.caption2).foregroundColor(XTheme.text2)
+                        }
+                        Spacer(minLength: 20)
+                    }.padding(24)
+                }
+            }
+        }
+    }
+}
+
+/// 评论页：X 用户发表评论，星寰博主回复在星寰发行作品卡片上完成，这里也能看到回复。
+struct XCommentsView: View {
+    @StateObject private var x = XManager.shared
+    let set: AgencyPublishSet
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = ""
+
+    private var tops: [XComment] { x.comments(for: set.id).filter { $0.replyTo == nil } }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                XTheme.bg.ignoresSafeArea()
+                VStack(spacing: 0) {
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 14) {
+                            if tops.isEmpty {
+                                Text("还没有评论，来说点什么吧").foregroundColor(XTheme.text2).padding(30)
+                            }
+                            ForEach(tops) { c in
+                                XCommentRow(comment: c, setID: set.id)
+                            }
+                        }.padding(16)
+                    }
+                    HStack {
+                        TextField("发表评论…", text: $text)
+                            .textFieldStyle(.plain).foregroundColor(XTheme.text)
+                            .padding(10).background(XTheme.surface)
+                            .clipShape(RoundedRectangle(cornerRadius: 18))
+                        Button("发送") {
+                            let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                            guard !t.isEmpty else { return }
+                            x.addComment(setID: set.id, text: t)
+                            text = ""
+                        }.foregroundColor(XTheme.blue).disabled(text.isEmpty)
+                    }.padding(12).background(XTheme.surface)
+                }
+            }
+            .navigationTitle("评论")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) {
+                Button("完成") { dismiss() }.foregroundColor(XTheme.blue)
+            } }
+        }
+    }
+}
+
+struct XCommentRow: View {
+    @StateObject private var x = XManager.shared
+    let comment: XComment
+    let setID: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Text(comment.authorName).font(.subheadline.bold()).foregroundColor(XTheme.text)
+                if comment.isAuthorReply {
+                    Text("作者").font(.caption2.bold()).foregroundColor(.white)
+                        .padding(.horizontal, 5).padding(.vertical, 1)
+                        .background(XTheme.blue).clipShape(Capsule())
+                }
+                Text("@\(comment.authorHandle)").font(.caption).foregroundColor(XTheme.text2)
+                Spacer()
+                Text(comment.createdAt.formatted(date: .abbreviated, time: .shortened))
+                    .font(.caption2).foregroundColor(XTheme.text2)
+            }
+            Text(comment.text).font(.body).foregroundColor(XTheme.text)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(x.replies(to: comment.id)) { r in
+                HStack(alignment: .top, spacing: 6) {
+                    Image(systemName: "arrow.turn.down.right").foregroundColor(XTheme.text2).font(.caption)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(r.authorName)（作者）").font(.caption.bold()).foregroundColor(XTheme.blue)
+                        Text(r.text).font(.caption).foregroundColor(XTheme.text)
+                    }
+                }
+                .padding(.leading, 8)
+            }
+        }
+    }
+}
+
 /// 实时个人主页：点头像/名字进入。数据直接来自 XManager + 星寰发行区，实时刷新。
 struct XProfileView: View {
     @StateObject private var x = XManager.shared
@@ -187,7 +357,7 @@ struct XAccountSwitcherView: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach(x.accounts) { a in
+                ForEach(x.loginAccounts) { a in
                     HStack(spacing: 12) {
                         XAvatar(account: a, size: 44)
                         VStack(alignment: .leading) {
@@ -209,6 +379,9 @@ struct XAccountSwitcherView: View {
                     Button { showNew = true } label: {
                         Label("新建账号", systemImage: "plus.circle.fill")
                     }
+                    Button { x.logout(); dismiss() } label: {
+                        Label("退出登录", systemImage: "rectangle.portrait.and.arrow.right")
+                    }.foregroundColor(.red)
                 }
             }
             .navigationTitle("切换账号")

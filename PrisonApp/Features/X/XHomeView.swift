@@ -11,6 +11,16 @@ struct XHomeView: View {
     @State private var navigateProfile: XAccount? = nil
 
     var body: some View {
+        Group {
+            if x.isLoggedIn {
+                mainTabs
+            } else {
+                XLoginView()
+            }
+        }
+    }
+
+    private var mainTabs: some View {
         NavigationStack {
             ZStack {
                 XTheme.bg.ignoresSafeArea()
@@ -58,25 +68,28 @@ struct XTimelineView: View {
 
     var body: some View {
         ScrollView {
-            if let author = x.official {
-                // 推特式「正在关注」头部
-                HStack {
-                    XAvatar(account: author, size: 32, onTap: { onProfile(author) })
+            // 推特式「正在关注」头部：列出已关注的博主头像
+            let followed = x.followingAccounts
+            if !followed.isEmpty {
+                HStack(spacing: 10) {
+                    ForEach(followed.prefix(6)) { a in
+                        XAvatar(account: a, size: 32, onTap: { onProfile(a) })
+                    }
                     Text("正在关注").font(.headline).foregroundColor(XTheme.text)
                     Spacer()
                 }.padding(.horizontal, 16).padding(.top, 8)
             }
             Divider().background(XTheme.border)
             LazyVStack(spacing: 0) {
-                ForEach(ag.publishes) { set in
+                ForEach(x.feedSets()) { set in
                     XTweetCard(set: set, onProfile: onProfile)
                     Divider().background(XTheme.border)
                 }
-                if ag.publishes.isEmpty {
+                if x.feedSets().isEmpty {
                     VStack(spacing: 10) {
-                        Image(systemName: "bubble.left.and.bubble.right").font(.system(size: 40)).foregroundColor(XTheme.text2)
-                        Text("还没有作品").foregroundColor(XTheme.text2)
-                        Text("在星寰娱乐的公开发行区发行一套，就会同步到这里。")
+                        Image(systemName: "person.badge.plus").font(.system(size: 40)).foregroundColor(XTheme.text2)
+                        Text("关注博主后，这里会显示 TA 发布的作品").foregroundColor(XTheme.text2)
+                        Text("去「搜索」找到星寰娱乐，点关注即可。")
                             .font(.caption).foregroundColor(XTheme.text2).multilineTextAlignment(.center)
                     }.padding(40)
                 }
@@ -96,6 +109,7 @@ struct XTweetCard: View {
     @State private var showMedia = false
     @State private var showPaywall = false
     @State private var showShare = false
+    @State private var showComments = false
 
     private var author: XAccount? { x.official }
     private var assets: [MediaAsset] { ag.publishAssets(set) }
@@ -155,8 +169,8 @@ struct XTweetCard: View {
 
             // 互动栏
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Button { } label: {
-                    Label("\(XCount(set.likes))", systemImage: "bubble.left")
+                Button { showComments = true } label: {
+                    Label("\(XCount(x.comments(for: set.id).count))", systemImage: "bubble.left")
                         .foregroundColor(XTheme.text2)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Button { showShare = true } label: {
@@ -184,6 +198,7 @@ struct XTweetCard: View {
         .onAppear { x.markViewed(set.id) }
         .sheet(isPresented: $showMedia) { XMediaViewer(set: set) }
         .sheet(isPresented: $showPaywall) { XPaywallView(set: set) }
+        .sheet(isPresented: $showComments) { XCommentsView(set: set) }
         .sheet(isPresented: $showShare) {
             ShareSheetBridge(items: ["\(set.title) — \(set.intro)"], onFinish: { showShare = false })
         }

@@ -45,8 +45,10 @@ struct AgencyPublishView: View {
 
 struct PublishCard: View {
     @StateObject private var ag = AgencyManager.shared
+    @StateObject private var x = XManager.shared
     let set: AgencyPublishSet
     @State private var playing: MediaAsset?
+    @State private var showComments = false
     private var assets: [MediaAsset] { ag.publishAssets(set) }
 
     var body: some View {
@@ -97,12 +99,20 @@ struct PublishCard: View {
                 Button { ag.likePublishSet(set) } label: {
                     Label("\(set.likes)", systemImage: "heart.fill")
                 }.foregroundColor(Theme.danger)
+                Button { showComments.toggle() } label: {
+                    Label("\(x.comments(for: set.id).count) 条 X 评论", systemImage: "bubble.left")
+                }.foregroundColor(Theme.accent)
                 Text("\(assets.count) 项影像").font(.caption).foregroundColor(Theme.text2)
                 Spacer()
                 Button(role: .destructive) { ag.deletePublishSet(set) } label: {
                     Image(systemName: "trash")
                 }.foregroundColor(Theme.text2)
             }.font(.caption)
+
+            // 星寰侧：查看 X 上的评论并以博主身份回复
+            if showComments {
+                AgencyXCommentsPanel(set: set)
+            }
         }
         .padding(14).background(Theme.surface2)
         .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -116,6 +126,66 @@ struct PublishCard: View {
                 }
             }
         }
+    }
+}
+
+/// 星寰侧：查看 X 上对本作品的评论，并以博主身份回复（回复会显示在 X 的评论下方）。
+struct AgencyXCommentsPanel: View {
+    @StateObject private var x = XManager.shared
+    let set: AgencyPublishSet
+    @State private var replyTo: String? = nil
+    @State private var replyText = ""
+
+    private var tops: [XComment] { x.comments(for: set.id).filter { $0.replyTo == nil } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("X 上的评论").font(.caption.bold()).foregroundColor(Theme.text2)
+            if tops.isEmpty {
+                Text("暂无评论").font(.caption2).foregroundColor(Theme.text2)
+            }
+            ForEach(tops) { c in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 4) {
+                        Text(c.authorName).font(.caption.bold()).foregroundColor(Theme.text)
+                        Text("@\(c.authorHandle)").font(.caption2).foregroundColor(Theme.text2)
+                        Spacer()
+                        Button { replyTo = c.id; replyText = "" } label: {
+                            Image(systemName: "arrowshape.turn.up.left").foregroundColor(Theme.accent)
+                        }
+                    }
+                    Text(c.text).font(.caption).foregroundColor(Theme.text)
+                    ForEach(x.replies(to: c.id)) { r in
+                        HStack(alignment: .top, spacing: 5) {
+                            Image(systemName: "arrow.turn.down.right").font(.caption2).foregroundColor(Theme.accent2)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("你（博主）").font(.caption2.bold()).foregroundColor(Theme.accent)
+                                Text(r.text).font(.caption2).foregroundColor(Theme.text2)
+                            }
+                        }
+                    }
+                }
+                .padding(8).background(Theme.surface).clipShape(RoundedRectangle(cornerRadius: 8))
+            }
+            HStack {
+                TextField(replyTo == nil ? "以博主身份回复（点某条评论的回复箭头）" : "回复内容…", text: $replyText)
+                    .textFieldStyle(.plain).foregroundColor(Theme.text)
+                    .padding(8).background(Theme.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                Button("发送") {
+                    let t = replyText.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !t.isEmpty else { return }
+                    x.replyAsOfficial(setID: set.id, text: t, to: replyTo)
+                    replyText = ""; replyTo = nil
+                }.foregroundColor(Theme.accent).disabled(replyText.isEmpty)
+            }
+            if replyTo != nil {
+                Button("取消回复") { replyTo = nil; replyText = "" }
+                    .font(.caption2).foregroundColor(Theme.text2)
+            }
+        }
+        .padding(10).background(Theme.surface2.opacity(0.5))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 }
 
