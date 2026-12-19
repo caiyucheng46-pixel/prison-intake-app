@@ -53,7 +53,11 @@ final class EncryptedResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
         if let info = loadingRequest.contentInformationRequest {
             info.isByteRangeAccessSupported = true
             info.contentLength = Int64(plainLength)
-            info.contentType = "public.mp4"
+            // "public.mp4" is NOT a valid UTI. AVFoundation on iOS 17 rejects
+            // the resource when contentType isn't a recognized UTI, which
+            // shows up as a black screen / endless buffering. AVFileType.mp4
+            // resolves to the correct "public.mpeg-4".
+            info.contentType = AVFileType.mp4.rawValue
         }
 
         if let data = loadingRequest.dataRequest {

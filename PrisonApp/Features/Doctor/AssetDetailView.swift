@@ -59,7 +59,9 @@ struct AssetDetailView: View {
     // MARK: - Photo: full decrypt first, thumbnail decrypt as fallback
     private func loadPhoto() {
         let enc = StorageManager.shared.mediaURL(for: asset.encryptedFileName)
-        if FileManager.default.fileExists(atPath: enc.path),
+        let fileExists = FileManager.default.fileExists(atPath: enc.path)
+        let keyOK = (try? CryptoManager.shared.albumKey(for: asset.albumID, create: false)) != nil
+        if fileExists,
            let key = try? CryptoManager.shared.albumKey(for: asset.albumID, create: false),
            let data = try? CryptoManager.shared.open(Data(contentsOf: enc), using: key),
            let img = UIImage(data: data) {
@@ -73,7 +75,7 @@ struct AssetDetailView: View {
             image = img
             return
         }
-        errorMessage = "照片密文或密钥缺失（相册：\(asset.albumID)）"
+        errorMessage = "主图文件:\(fileExists ? "有" : "无") 密钥:\(keyOK ? "有" : "无") 相册:\(asset.albumID) 文件:\(asset.encryptedFileName)"
     }
 
     // MARK: - Video: streaming loader first, whole-file decrypt as fallback
@@ -91,7 +93,10 @@ struct AssetDetailView: View {
             player = AVPlayer(playerItem: AVPlayerItem(url: plain))
             player?.play()
         } catch {
-            errorMessage = "视频密文或密钥缺失（相册：\(asset.albumID)）"
+            let enc = StorageManager.shared.mediaURL(for: asset.encryptedFileName)
+            let fileExists = FileManager.default.fileExists(atPath: enc.path)
+            let keyOK = (try? CryptoManager.shared.albumKey(for: asset.albumID, create: false)) != nil
+            errorMessage = "视频文件:\(fileExists ? "有" : "无") 密钥:\(keyOK ? "有" : "无") 相册:\(asset.albumID) 文件:\(asset.encryptedFileName)"
         }
     }
 }
