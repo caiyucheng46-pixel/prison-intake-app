@@ -116,8 +116,7 @@ struct ManualPhotoUploadView: View {
     private func shoot() {
         guard !busy else { return }
         busy = true
-        capture.captureStill { [weak self] data in
-            guard let self else { return }
+        capture.captureStill { data in
             DispatchQueue.main.async {
                 self.busy = false
                 guard let data,
